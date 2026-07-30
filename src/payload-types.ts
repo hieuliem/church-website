@@ -112,10 +112,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    homepage: Homepage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1681,6 +1683,47 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Manage the main homepage and hero presentation.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: number;
+  hero: {
+    eyebrow?: string | null;
+    heading: string;
+    subheading?: string | null;
+    /**
+     * Displayed when no Sunday livestream thumbnail is available.
+     */
+    backgroundImage?: (number | null) | Media;
+    /**
+     * Percentage darkness applied over the background image.
+     */
+    overlayStrength?: number | null;
+    primaryAction?: {
+      label?: string | null;
+      url?: string | null;
+    };
+    secondaryAction?: {
+      label?: string | null;
+      url?: string | null;
+    };
+  };
+  livestream?: {
+    enabled?: boolean | null;
+    /**
+     * Paste the full upcoming YouTube livestream URL.
+     */
+    youtubeURL?: string | null;
+    scheduledAt?: string | null;
+    title?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -1721,6 +1764,44 @@ export interface FooterSelect<T extends boolean = true> {
               label?: T;
             };
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        subheading?: T;
+        backgroundImage?: T;
+        overlayStrength?: T;
+        primaryAction?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        secondaryAction?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+      };
+  livestream?:
+    | T
+    | {
+        enabled?: T;
+        youtubeURL?: T;
+        scheduledAt?: T;
+        title?: T;
       };
   updatedAt?: T;
   createdAt?: T;
