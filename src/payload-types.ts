@@ -1728,6 +1728,54 @@ export interface Homepage {
       url?: string | null;
     };
   };
+  parishInformation?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    massSchedule?: {
+      heading?: string | null;
+      note?: string | null;
+      entries?:
+        | {
+            day: string;
+            times?:
+              | {
+                  time: string;
+                  language?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    bulletin?: {
+      heading?: string | null;
+      title?: string | null;
+      issueDate?: string | null;
+      summary?: string | null;
+      file?: (number | null) | Media;
+      buttonLabel?: string | null;
+      archiveURL?: string | null;
+      archiveLabel?: string | null;
+    };
+    quickNews?: {
+      heading?: string | null;
+      items?:
+        | {
+            title: string;
+            date?: string | null;
+            summary?: string | null;
+            link?: {
+              label?: string | null;
+              url?: string | null;
+            };
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -1828,6 +1876,64 @@ export interface HomepageSelect<T extends boolean = true> {
           | {
               label?: T;
               url?: T;
+            };
+      };
+  parishInformation?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        massSchedule?:
+          | T
+          | {
+              heading?: T;
+              note?: T;
+              entries?:
+                | T
+                | {
+                    day?: T;
+                    times?:
+                      | T
+                      | {
+                          time?: T;
+                          language?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+            };
+        bulletin?:
+          | T
+          | {
+              heading?: T;
+              title?: T;
+              issueDate?: T;
+              summary?: T;
+              file?: T;
+              buttonLabel?: T;
+              archiveURL?: T;
+              archiveLabel?: T;
+            };
+        quickNews?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    date?: T;
+                    summary?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                        };
+                    id?: T;
+                  };
             };
       };
   livestream?:
