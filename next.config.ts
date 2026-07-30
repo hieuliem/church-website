@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
         pathname: '/images/brand/**',
         search: '',
       },
+      {
+        pathname: '/api/media/**',
+        search: '',
+      },
     ],
     qualities: [100],
     remotePatterns: [

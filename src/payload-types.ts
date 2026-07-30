@@ -1711,6 +1711,23 @@ export interface Homepage {
       url?: string | null;
     };
   };
+  pastorWelcome?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    pastorName?: string | null;
+    pastorTitle?: string | null;
+    /**
+     * Use a vertical portrait with the pastor centered in the image.
+     */
+    portrait?: (number | null) | Media;
+    message?: string | null;
+    signature?: string | null;
+    action?: {
+      label?: string | null;
+      url?: string | null;
+    };
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -1789,6 +1806,24 @@ export interface HomepageSelect<T extends boolean = true> {
               url?: T;
             };
         secondaryAction?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+      };
+  pastorWelcome?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        pastorName?: T;
+        pastorTitle?: T;
+        portrait?: T;
+        message?: T;
+        signature?: T;
+        action?:
           | T
           | {
               label?: T;
