@@ -1,10 +1,9 @@
 'use client'
 
-import React, { createContext, useCallback, use, useEffect, useState } from 'react'
+import React, { createContext, use, useCallback, useEffect, useState } from 'react'
 
 import type { Theme, ThemeContextType } from './types'
 
-import canUseDOM from '@/utilities/canUseDOM'
 import { defaultTheme, getImplicitPreference, themeLocalStorageKey } from './shared'
 import { themeIsValid } from './types'
 
@@ -15,43 +14,52 @@ const initialContext: ThemeContextType = {
 
 const ThemeContext = createContext(initialContext)
 
+function getInitialTheme(): Theme {
+  if (typeof window === 'undefined') {
+    return defaultTheme
+  }
+
+  const documentTheme = document.documentElement.getAttribute('data-theme')
+
+  if (themeIsValid(documentTheme)) {
+    return documentTheme
+  }
+
+  const savedPreference = window.localStorage.getItem(themeLocalStorageKey)
+
+  if (themeIsValid(savedPreference)) {
+    return savedPreference
+  }
+
+  return getImplicitPreference() ?? defaultTheme
+}
+
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme | undefined>(
-    canUseDOM ? (document.documentElement.getAttribute('data-theme') as Theme) : undefined,
-  )
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
 
   const setTheme = useCallback((themeToSet: Theme | null) => {
     if (themeToSet === null) {
       window.localStorage.removeItem(themeLocalStorageKey)
-      const implicitPreference = getImplicitPreference()
-      document.documentElement.setAttribute('data-theme', implicitPreference || '')
-      if (implicitPreference) setThemeState(implicitPreference)
-    } else {
-      setThemeState(themeToSet)
-      window.localStorage.setItem(themeLocalStorageKey, themeToSet)
-      document.documentElement.setAttribute('data-theme', themeToSet)
-    }
-  }, [])
 
-  useEffect(() => {
-    let themeToSet: Theme = defaultTheme
-    const preference = window.localStorage.getItem(themeLocalStorageKey)
+      const implicitPreference = getImplicitPreference() ?? defaultTheme
+      setThemeState(implicitPreference)
 
-    if (themeIsValid(preference)) {
-      themeToSet = preference
-    } else {
-      const implicitPreference = getImplicitPreference()
-
-      if (implicitPreference) {
-        themeToSet = implicitPreference
-      }
+      return
     }
 
-    document.documentElement.setAttribute('data-theme', themeToSet)
+    window.localStorage.setItem(themeLocalStorageKey, themeToSet)
     setThemeState(themeToSet)
   }, [])
 
-  return <ThemeContext value={{ setTheme, theme }}>{children}</ThemeContext>
+  return (
+    <ThemeContext value={{ setTheme, theme }}>
+      {children}
+    </ThemeContext>
+  )
 }
 
 export const useTheme = (): ThemeContextType => use(ThemeContext)

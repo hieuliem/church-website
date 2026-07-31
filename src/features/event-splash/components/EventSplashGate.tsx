@@ -1,17 +1,18 @@
+import type { EventSplash as EventSplashData } from '@/payload-types'
+
 import { getActiveEventSplash } from '../lib/getActiveEventSplash'
 import { EventSplash } from './EventSplash'
+import { safeLoad } from '@/lib/safe-loader'
 
 export async function EventSplashGate() {
-    try {
-        const splash = await getActiveEventSplash()
+    const splash = await safeLoad(
+        () => getActiveEventSplash(),
+        'EventSplash',
+    )
 
-        if (!splash) {
-            return null
-        }
-
-        return <EventSplash splash={splash} />
-    } catch (error) {
-        console.error('Unable to load active event splash:', error)
+    if (!splash) {
         return null
     }
+
+    return <EventSplash splash={splash} />
 }

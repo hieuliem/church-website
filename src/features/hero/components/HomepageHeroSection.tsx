@@ -2,22 +2,22 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { HomepageHero } from './HomepageHero'
+import { safeLoad } from '@/lib/safe-loader'
 
 export async function HomepageHeroSection() {
-    try {
-        const payload = await getPayload({
-            config: configPromise,
-        })
+    const homepage = await safeLoad(
+        async () => {
+            const payload = await getPayload({
+                config: configPromise,
+            })
 
-        const homepage = await payload.findGlobal({
-            slug: 'homepage',
-            depth: 1,
-        })
+            return payload.findGlobal({
+                slug: 'homepage',
+                depth: 1,
+            })
+        },
+        'HomepageHero',
+    )
 
-        return <HomepageHero hero={homepage.hero} />
-    } catch (error) {
-        console.error('Unable to load the homepage hero:', error)
-
-        return <HomepageHero />
-    }
+    return <HomepageHero hero={homepage?.hero} />
 }
