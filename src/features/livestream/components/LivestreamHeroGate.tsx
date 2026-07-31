@@ -2,26 +2,24 @@ import { HomepageHeroSection } from '@/features/hero'
 
 import { getFeaturedLivestream } from '../lib/getFeaturedLivestream'
 import { LivestreamHero } from './LivestreamHero'
+import { safeLoad } from '@/lib/safe-loader'
 
 export async function LivestreamHeroGate() {
     const fallbackHero = <HomepageHeroSection />
 
-    try {
-        const livestream = await getFeaturedLivestream()
+    const livestream = await safeLoad(
+        getFeaturedLivestream,
+        'FeaturedLivestream',
+    )
 
-        if (!livestream) {
-            return fallbackHero
-        }
-
-        return (
-            <LivestreamHero
-                livestream={livestream}
-                fallback={fallbackHero}
-            />
-        )
-    } catch (error) {
-        console.error('Unable to load featured livestream:', error)
-
+    if (!livestream) {
         return fallbackHero
     }
+
+    return (
+        <LivestreamHero
+            livestream={livestream}
+            fallback={fallbackHero}
+        />
+    )
 }

@@ -14,33 +14,42 @@ import type { Theme } from './types'
 import { useTheme } from '..'
 import { themeLocalStorageKey } from './types'
 
-export const ThemeSelector: React.FC = () => {
-  const { setTheme } = useTheme()
-  const [value, setValue] = useState('')
+type ThemePreference = Theme | 'auto'
 
-  const onThemeChange = (themeToSet: Theme & 'auto') => {
-    if (themeToSet === 'auto') {
-      setTheme(null)
-      setValue('auto')
-    } else {
-      setTheme(themeToSet)
-      setValue(themeToSet)
-    }
+function getInitialThemePreference(): ThemePreference {
+  if (typeof window === 'undefined') {
+    return 'auto'
   }
 
-  React.useEffect(() => {
-    const preference = window.localStorage.getItem(themeLocalStorageKey)
-    setValue(preference ?? 'auto')
-  }, [])
+  const preference = window.localStorage.getItem(themeLocalStorageKey)
+
+  if (preference === 'light' || preference === 'dark') {
+    return preference
+  }
+
+  return 'auto'
+}
+
+export const ThemeSelector: React.FC = () => {
+  const { setTheme } = useTheme()
+  const [value, setValue] = useState<ThemePreference>(
+    getInitialThemePreference,
+  )
+
+  const onThemeChange = (themeToSet: ThemePreference) => {
+    setTheme(themeToSet === 'auto' ? null : themeToSet)
+    setValue(themeToSet)
+  }
 
   return (
     <Select onValueChange={onThemeChange} value={value}>
       <SelectTrigger
         aria-label="Select a theme"
-        className="w-auto bg-transparent gap-2 pl-0 md:pl-3 border-none"
+        className="w-auto gap-2 border-none bg-transparent pl-0 md:pl-3"
       >
         <SelectValue placeholder="Theme" />
       </SelectTrigger>
+
       <SelectContent>
         <SelectItem value="auto">Auto</SelectItem>
         <SelectItem value="light">Light</SelectItem>
