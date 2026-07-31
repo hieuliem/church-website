@@ -73,6 +73,7 @@ export interface Config {
     categories: Category;
     users: User;
     livestreams: Livestream;
+    'event-splashes': EventSplash;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -96,6 +97,7 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
+    'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -809,6 +811,35 @@ export interface Livestream {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-splashes".
+ */
+export interface EventSplash {
+  id: number;
+  title: string;
+  enabled?: boolean | null;
+  displayMode: 'modal' | 'banner';
+  startsAt: string;
+  endsAt: string;
+  eyebrow?: string | null;
+  heading: string;
+  message?: string | null;
+  image?: (number | null) | Media;
+  buttonLabel?: string | null;
+  buttonURL?: string | null;
+  dismissible?: boolean | null;
+  /**
+   * After dismissal, do not show this splash again in the same browser.
+   */
+  showOnce?: boolean | null;
+  /**
+   * Higher priority appears first when multiple splashes are active.
+   */
+  priority?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1020,6 +1051,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'livestreams';
         value: number | Livestream;
+      } | null)
+    | ({
+        relationTo: 'event-splashes';
+        value: number | EventSplash;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1401,6 +1436,28 @@ export interface LivestreamsSelect<T extends boolean = true> {
   preLiveMessage?: T;
   liveMessage?: T;
   buttonLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-splashes_select".
+ */
+export interface EventSplashesSelect<T extends boolean = true> {
+  title?: T;
+  enabled?: T;
+  displayMode?: T;
+  startsAt?: T;
+  endsAt?: T;
+  eyebrow?: T;
+  heading?: T;
+  message?: T;
+  image?: T;
+  buttonLabel?: T;
+  buttonURL?: T;
+  dismissible?: T;
+  showOnce?: T;
+  priority?: T;
   updatedAt?: T;
   createdAt?: T;
 }
