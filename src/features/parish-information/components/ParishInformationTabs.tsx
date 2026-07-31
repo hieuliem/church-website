@@ -9,6 +9,18 @@ type ParishInformationData = NonNullable<
     Homepage['parishInformation']
 >
 
+type MassScheduleData = NonNullable<
+    ParishInformationData['massSchedule']
+>
+
+type BulletinData = NonNullable<
+    ParishInformationData['bulletin']
+>
+
+type QuickNewsData = NonNullable<
+    ParishInformationData['quickNews']
+>
+
 type TabID = 'mass' | 'bulletin' | 'news'
 
 type ParishInformationTabsProps = {
@@ -16,7 +28,7 @@ type ParishInformationTabsProps = {
 }
 
 function getMediaURL(
-    file: ParishInformationData['bulletin']['file'],
+    file: BulletinData['file'],
 ): string | null {
     if (!file || typeof file === 'string' || typeof file === 'number') {
         return null
@@ -50,9 +62,14 @@ export function ParishInformationTabs({
     const [activeTab, setActiveTab] = useState<TabID>('mass')
     const tabGroupID = useId()
 
-    const massSchedule = data.massSchedule
-    const bulletin = data.bulletin
-    const quickNews = data.quickNews
+    const massSchedule: MassScheduleData =
+        data.massSchedule ?? {}
+
+    const bulletin: BulletinData =
+        data.bulletin ?? {}
+
+    const quickNews: QuickNewsData =
+        data.quickNews ?? {}
 
     const bulletinURL = getMediaURL(bulletin?.file)
     const bulletinDate = formatDate(bulletin?.issueDate)
@@ -203,7 +220,7 @@ export function ParishInformationTabs({
 function MassSchedulePanel({
     data,
 }: {
-    data: ParishInformationData['massSchedule']
+    data: MassScheduleData
 }) {
     const entries = data?.entries ?? []
 
@@ -269,7 +286,7 @@ function BulletinPanel({
     bulletinURL,
     bulletinDate,
 }: {
-    data: ParishInformationData['bulletin']
+    data: BulletinData
     bulletinURL: string | null
     bulletinDate: string | null
 }) {
@@ -332,7 +349,7 @@ function BulletinPanel({
 function QuickNewsPanel({
     data,
 }: {
-    data: ParishInformationData['quickNews']
+    data: QuickNewsData
 }) {
     const items = data?.items ?? []
 

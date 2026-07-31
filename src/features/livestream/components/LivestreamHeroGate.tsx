@@ -20,10 +20,7 @@ export async function LivestreamHeroGate() {
             />
         )
     } catch (error) {
-        console.error(
-            'Unable to load featured livestream:',
-            error,
-        )
+        console.error('Unable to load featured livestream:', error)
 
         return fallbackHero
     }
