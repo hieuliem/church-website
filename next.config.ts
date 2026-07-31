@@ -23,10 +23,21 @@ const nextConfig: NextConfig = {
         pathname: '/images/brand/**',
         search: '',
       },
+      {
+        pathname: '/api/media/file/**',
+        search: '',
+      },
     ],
     qualities: [100],
     remotePatterns: [
-      ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        pathname: '/vi/**',
+      },
+    ],
+    /*remotePatterns: [
+      ...[NEXT_PUBLIC_SERVER_URL].map((item) => {
         const url = new URL(item)
 
         return {
@@ -34,7 +45,7 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
-    ],
+    ],*/
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

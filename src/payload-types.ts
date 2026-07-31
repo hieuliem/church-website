@@ -72,6 +72,7 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    livestreams: Livestream;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -774,6 +776,37 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "livestreams".
+ */
+export interface Livestream {
+  id: number;
+  title: string;
+  enabled?: boolean | null;
+  /**
+   * Paste the full YouTube watch, live, share, or embed URL.
+   */
+  youtubeURL: string;
+  startAt: string;
+  /**
+   * The homepage returns to the standard Hero after this time.
+   */
+  endAt: string;
+  /**
+   * Optional. Show the upcoming livestream before its scheduled start.
+   */
+  promotionStartsAt?: string | null;
+  /**
+   * Optional. When empty, the standard YouTube thumbnail is used.
+   */
+  thumbnail?: (number | null) | Media;
+  preLiveMessage?: string | null;
+  liveMessage?: string | null;
+  buttonLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -981,6 +1014,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'livestreams';
+        value: number | Livestream;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1346,6 +1383,24 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "livestreams_select".
+ */
+export interface LivestreamsSelect<T extends boolean = true> {
+  title?: T;
+  enabled?: T;
+  youtubeURL?: T;
+  startAt?: T;
+  endAt?: T;
+  promotionStartsAt?: T;
+  thumbnail?: T;
+  preLiveMessage?: T;
+  liveMessage?: T;
+  buttonLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
