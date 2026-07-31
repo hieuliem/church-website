@@ -19,5 +19,5 @@ export async function ParishInformationLoader() {
         'ParishInformationSection',
     )
 
-    return <ParishInformationSection data={homepage?.pastorWelcome} />
+    return <ParishInformationSection data={homepage?.parishInformation} />
 }
