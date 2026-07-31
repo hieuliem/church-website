@@ -70,14 +70,14 @@ export function EventSplash({ splash }: EventSplashProps) {
         <div
             aria-labelledby={titleID}
             aria-modal="true"
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
             role="dialog"
         >
-            <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="relative max-h-[90vh] w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl">
                 {splash.dismissible && (
                     <button
                         aria-label="Close announcement"
-                        className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-2xl text-white transition hover:bg-black"
+                        className="absolute right-4 top-4 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-2xl text-white transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-white"
                         onClick={closeSplash}
                         type="button"
                     >
@@ -85,63 +85,82 @@ export function EventSplash({ splash }: EventSplashProps) {
                     </button>
                 )}
 
-                {imageURL && (
-                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-t-2xl">
-                        <Image
-                            alt={
-                                typeof splash.image === 'object'
-                                    ? splash.image?.alt || splash.heading
-                                    : splash.heading
-                            }
-                            className="object-cover"
-                            fill
-                            priority
-                            sizes="(max-width: 768px) 100vw, 896px"
-                            src={imageURL}
-                        />
+                <div className="grid max-h-[90vh] grid-cols-1 overflow-y-auto md:grid-cols-2 md:overflow-hidden">
+                    {/* Left image card */}
+                    <div className="relative min-h-[280px] bg-gray-100 md:min-h-[600px]">
+                        {imageURL ? (
+                            <>
+                                <Image
+                                    alt={
+                                        typeof splash.image === 'object'
+                                            ? splash.image?.alt || splash.heading
+                                            : splash.heading
+                                    }
+                                    className="object-cover"
+                                    fill
+                                    priority
+                                    sizes="(max-width: 767px) 100vw, 50vw"
+                                    src={imageURL}
+                                />
+
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"
+                                />
+                            </>
+                        ) : (
+                            <div className="flex h-full min-h-[280px] items-center justify-center p-8 text-center md:min-h-[600px]">
+                                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-gray-500">
+                                    {splash.eyebrow || 'Parish Event'}
+                                </p>
+                            </div>
+                        )}
                     </div>
-                )}
 
-                <div className="p-6 text-center md:p-10">
-                    {splash.eyebrow && (
-                        <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em]">
-                            {splash.eyebrow}
-                        </p>
-                    )}
+                    {/* Right event card */}
+                    <div className="flex max-h-[90vh] flex-col overflow-y-auto p-7 md:p-10 lg:p-12">
+                        <div className="my-auto">
+                            {splash.eyebrow && (
+                                <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-gray-600">
+                                    {splash.eyebrow}
+                                </p>
+                            )}
 
-                    <h2
-                        className="text-3xl font-bold md:text-5xl"
-                        id={titleID}
-                    >
-                        {splash.heading}
-                    </h2>
-
-                    {splash.message && (
-                        <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-gray-700">
-                            {splash.message}
-                        </p>
-                    )}
-
-                    <div className="mt-8 flex flex-wrap justify-center gap-3">
-                        {splash.buttonURL && (
-                            <Link
-                                className="rounded-full bg-black px-6 py-3 font-semibold text-white transition hover:bg-gray-800"
-                                href={splash.buttonURL}
-                                onClick={closeSplash}
+                            <h2
+                                className="text-3xl font-bold leading-tight text-gray-950 md:text-4xl lg:text-5xl"
+                                id={titleID}
                             >
-                                {splash.buttonLabel || 'Learn More'}
-                            </Link>
-                        )}
+                                {splash.heading}
+                            </h2>
 
-                        {splash.dismissible && (
-                            <button
-                                className="rounded-full border border-gray-300 px-6 py-3 font-semibold transition hover:bg-gray-100"
-                                onClick={closeSplash}
-                                type="button"
-                            >
-                                Close
-                            </button>
-                        )}
+                            {splash.message && (
+                                <p className="mt-5 text-base leading-7 text-gray-700 md:text-lg md:leading-8">
+                                    {splash.message}
+                                </p>
+                            )}
+
+                            <div className="mt-8 flex flex-wrap gap-3">
+                                {splash.buttonURL && (
+                                    <Link
+                                        className="inline-flex min-h-12 items-center justify-center rounded-full bg-black px-6 py-3 font-semibold text-white transition hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2"
+                                        href={splash.buttonURL}
+                                        onClick={closeSplash}
+                                    >
+                                        {splash.buttonLabel || 'Learn More'}
+                                    </Link>
+                                )}
+
+                                {splash.dismissible && (
+                                    <button
+                                        className="inline-flex min-h-12 items-center justify-center rounded-full border border-gray-300 px-6 py-3 font-semibold text-gray-900 transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                                        onClick={closeSplash}
+                                        type="button"
+                                    >
+                                        Close
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
