@@ -114,10 +114,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    homepage: Homepage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    homepage: HomepageSelect<false> | HomepageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1736,6 +1738,112 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Manage the main homepage and hero presentation.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage".
+ */
+export interface Homepage {
+  id: number;
+  hero: {
+    eyebrow?: string | null;
+    heading: string;
+    subheading?: string | null;
+    /**
+     * Displayed when no Sunday livestream thumbnail is available.
+     */
+    backgroundImage?: (number | null) | Media;
+    /**
+     * Percentage darkness applied over the background image.
+     */
+    overlayStrength?: number | null;
+    primaryAction?: {
+      label?: string | null;
+      url?: string | null;
+    };
+    secondaryAction?: {
+      label?: string | null;
+      url?: string | null;
+    };
+  };
+  pastorWelcome?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    pastorName?: string | null;
+    pastorTitle?: string | null;
+    /**
+     * Use a vertical portrait with the pastor centered in the image.
+     */
+    portrait?: (number | null) | Media;
+    message?: string | null;
+    signature?: string | null;
+    action?: {
+      label?: string | null;
+      url?: string | null;
+    };
+  };
+  parishInformation?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    massSchedule?: {
+      heading?: string | null;
+      note?: string | null;
+      entries?:
+        | {
+            day: string;
+            times?:
+              | {
+                  time: string;
+                  language?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    bulletin?: {
+      heading?: string | null;
+      title?: string | null;
+      issueDate?: string | null;
+      summary?: string | null;
+      file?: (number | null) | Media;
+      buttonLabel?: string | null;
+      archiveURL?: string | null;
+      archiveLabel?: string | null;
+    };
+    quickNews?: {
+      heading?: string | null;
+      items?:
+        | {
+            title: string;
+            date?: string | null;
+            summary?: string | null;
+            link?: {
+              label?: string | null;
+              url?: string | null;
+            };
+            id?: string | null;
+          }[]
+        | null;
+    };
+  };
+  livestream?: {
+    enabled?: boolean | null;
+    /**
+     * Paste the full upcoming YouTube livestream URL.
+     */
+    youtubeURL?: string | null;
+    scheduledAt?: string | null;
+    title?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -1776,6 +1884,120 @@ export interface FooterSelect<T extends boolean = true> {
               label?: T;
             };
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homepage_select".
+ */
+export interface HomepageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        subheading?: T;
+        backgroundImage?: T;
+        overlayStrength?: T;
+        primaryAction?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        secondaryAction?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+      };
+  pastorWelcome?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        pastorName?: T;
+        pastorTitle?: T;
+        portrait?: T;
+        message?: T;
+        signature?: T;
+        action?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+      };
+  parishInformation?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        massSchedule?:
+          | T
+          | {
+              heading?: T;
+              note?: T;
+              entries?:
+                | T
+                | {
+                    day?: T;
+                    times?:
+                      | T
+                      | {
+                          time?: T;
+                          language?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+            };
+        bulletin?:
+          | T
+          | {
+              heading?: T;
+              title?: T;
+              issueDate?: T;
+              summary?: T;
+              file?: T;
+              buttonLabel?: T;
+              archiveURL?: T;
+              archiveLabel?: T;
+            };
+        quickNews?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    date?: T;
+                    summary?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                        };
+                    id?: T;
+                  };
+            };
+      };
+  livestream?:
+    | T
+    | {
+        enabled?: T;
+        youtubeURL?: T;
+        scheduledAt?: T;
+        title?: T;
       };
   updatedAt?: T;
   createdAt?: T;
