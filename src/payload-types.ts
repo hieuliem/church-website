@@ -1888,6 +1888,21 @@ export interface Homepage {
         | null;
     };
   };
+  featuredArticle?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    /**
+     * Choose a published post to feature on the homepage.
+     */
+    article?: (number | null) | Post;
+    /**
+     * Optional. Leave blank to use the selected article SEO description.
+     */
+    customSummary?: string | null;
+    buttonLabel?: string | null;
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -2047,6 +2062,17 @@ export interface HomepageSelect<T extends boolean = true> {
                     id?: T;
                   };
             };
+      };
+  featuredArticle?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        article?: T;
+        customSummary?: T;
+        buttonLabel?: T;
       };
   livestream?:
     | T

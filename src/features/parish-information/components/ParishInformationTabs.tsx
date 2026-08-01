@@ -137,7 +137,7 @@ export function ParishInformationTabs({
     }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="h-full overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div
                 role="tablist"
                 aria-label="Parish information"
@@ -178,7 +178,7 @@ export function ParishInformationTabs({
                 })}
             </div>
 
-            <div className="min-h-[390px] p-6 sm:p-8 lg:p-10">
+            <div className="min-h-[390px] p-6 sm:p-8 lg:min-h-[620px] lg:p-10">
                 <div
                     id={getPanelID('mass')}
                     role="tabpanel"
