@@ -1,7 +1,14 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { EditorialSignature, SectionDivider } from '@/design-system'
+
 import type { Homepage, Media, Post } from '@/payload-types'
+
+import {
+  EditorialEyebrow,
+  EditorialHeading,
+  EditorialSignature,
+  SectionDivider,
+} from '@/design-system'
 
 type FeaturedArticleData = NonNullable<Homepage['featuredArticle']>
 type PostMetaImage = NonNullable<Post['meta']>['image']
@@ -158,15 +165,13 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
           </span>
 
           <div className="relative">
-            {data.eyebrow && (
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-                {data.eyebrow}
-              </p>
-            )}
+            {data.eyebrow ? (
+              <EditorialEyebrow className="tracking-[0.24em]">{data.eyebrow}</EditorialEyebrow>
+            ) : null}
 
-            <h3 className="mt-6 max-w-[15ch] text-balance font-serif text-3xl font-semibold leading-[1.04] tracking-[-0.025em] text-foreground sm:text-4xl lg:text-5xl">
+            <EditorialHeading as="h3" className="mt-6 max-w-[15ch]" size="lg">
               {article.title}
-            </h3>
+            </EditorialHeading>
 
             {metaItems.length > 0 && (
               <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
