@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { Homepage, Media, Post } from '@/payload-types'
 
 import {
+  ArticleMeta,
   EditorialEyebrow,
   EditorialHeading,
   EditorialSignature,
@@ -117,8 +118,6 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
   const buttonLabel = data.buttonLabel || 'Continue Reading'
   const articleURL = `/posts/${article.slug}`
 
-  const metaItems = [publishedDate, `${readTime} min read`, authorName].filter(Boolean)
-
   return (
     <article className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
       <div className="grid lg:grid-cols-[minmax(0,1.12fr)_minmax(360px,0.88fr)]">
@@ -173,19 +172,12 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
               {article.title}
             </EditorialHeading>
 
-            {metaItems.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                {metaItems.map((item, index) => (
-                  <span key={item} className="flex items-center gap-3">
-                    {index > 0 && (
-                      <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent" />
-                    )}
-
-                    {item}
-                  </span>
-                ))}
-              </div>
-            )}
+            <ArticleMeta
+              author={authorName ? `By ${authorName}` : null}
+              className="mt-6"
+              date={publishedDate}
+              readingTime={`${readTime} min read`}
+            />
 
             <SectionDivider className="mt-8" ornament />
 
