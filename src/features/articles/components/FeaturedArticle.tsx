@@ -7,7 +7,7 @@ import {
   ArticleMeta,
   EditorialEyebrow,
   EditorialHeading,
-  EditorialSignature,
+  ReflectionQuote,
   SectionDivider,
 } from '@/design-system'
 
@@ -186,27 +186,7 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
             </p>
 
             {data.pullQuote ? (
-              <blockquote className="group/quote relative mt-12 max-w-xl">
-                <EditorialSignature variant="reflection" />
-
-                <div className="mt-8 text-center">
-                  <div
-                    aria-hidden="true"
-                    className="font-serif text-7xl leading-none text-accent/30 transition-colors duration-500 group-hover/quote:text-accent/45"
-                  >
-                    ❝
-                  </div>
-
-                  <p className="mx-auto mt-4 max-w-lg text-pretty font-serif text-2xl italic leading-[1.45] text-foreground sm:text-3xl">
-                    {data.pullQuote}
-                  </p>
-                </div>
-
-                <SectionDivider
-                  align="center"
-                  className="mt-8 origin-center transition-transform duration-500 group-hover/quote:scale-x-125"
-                />
-              </blockquote>
+              <ReflectionQuote className="mt-12">{data.pullQuote}</ReflectionQuote>
             ) : null}
 
             <div className="mt-10">
