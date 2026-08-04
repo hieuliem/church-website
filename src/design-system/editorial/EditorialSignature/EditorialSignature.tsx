@@ -1,5 +1,5 @@
 import type { ElementType, HTMLAttributes } from 'react'
-
+import { SectionDivider, SectionDividerWidth } from '../SectionDivider'
 import { cn } from '@/utilities/ui'
 
 export type EditorialSignatureVariant = 'default' | 'minimal' | 'reflection' | 'featured'
@@ -10,6 +10,13 @@ export type EditorialSignatureProps = Omit<HTMLAttributes<HTMLElement>, 'title'>
   variant?: EditorialSignatureVariant
   as?: ElementType
 }
+
+const dividerWidth = {
+  default: 'md',
+  minimal: 'sm',
+  reflection: 'md',
+  featured: 'lg',
+} satisfies Record<EditorialSignatureVariant, SectionDividerWidth>
 
 const variantStyles: Record<
   EditorialSignatureVariant,
@@ -67,7 +74,11 @@ export function EditorialSignature({
     >
       <p className={styles.title}>{title}</p>
 
-      <div aria-hidden="true" className={cn('h-px bg-accent', styles.divider)} />
+      <SectionDivider
+        className={styles.divider}
+        variant="editorial"
+        width={dividerWidth[variant]}
+      />
 
       {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
     </Component>

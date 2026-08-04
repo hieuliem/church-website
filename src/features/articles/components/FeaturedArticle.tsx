@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { EditorialSignature } from '@/design-system'
+import { EditorialSignature, SectionDivider } from '@/design-system'
 import type { Homepage, Media, Post } from '@/payload-types'
 
 type FeaturedArticleData = NonNullable<Homepage['featuredArticle']>
@@ -182,10 +182,7 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
               </div>
             )}
 
-            <div aria-hidden="true" className="mt-8 flex items-center gap-3">
-              <span className="h-px w-20 bg-accent" />
-              <span className="h-1.5 w-1.5 rotate-45 bg-accent" />
-            </div>
+            <SectionDivider className="mt-8" ornament />
 
             <p className="mt-8 max-w-xl text-pretty text-lg leading-8 text-muted-foreground">
               {summary}
@@ -208,9 +205,9 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
                   </p>
                 </div>
 
-                <div
-                  aria-hidden="true"
-                  className="mx-auto mt-8 h-px w-20 origin-center bg-accent transition-transform duration-500 group-hover/quote:scale-x-125"
+                <SectionDivider
+                  align="center"
+                  className="mt-8 origin-center transition-transform duration-500 group-hover/quote:scale-x-125"
                 />
               </blockquote>
             ) : null}
