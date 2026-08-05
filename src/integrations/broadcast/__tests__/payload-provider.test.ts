@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { Livestream } from '@/payload-types'
 
-import { mapPayloadLivestreamToBroadcast } from '@/integrations/broadcast'
+import { mapPayloadLivestreamToBroadcast } from '@/integrations/broadcast/server'
 
 const baseLivestream: Livestream = {
   id: 42,
   title: 'Sunday Mass',
   enabled: true,
-  youtubeURL: 'https://www.youtube.com/watch?v=abc123xyz00',
+  youtubeURL: 'https://www.youtube.com/watch?v=CKuQ6kpvN7s',
   startAt: '2026-08-09T12:00:00.000Z',
   endAt: '2026-08-09T14:00:00.000Z',
   promotionStartsAt: '2026-08-08T12:00:00.000Z',
@@ -38,10 +38,10 @@ describe('mapPayloadLivestreamToBroadcast', () => {
       actualStartTime: null,
       actualEndTime: null,
       media: {
-        videoId: 'abc123xyz00',
-        watchURL: 'https://www.youtube.com/watch?v=abc123xyz00',
-        embedURL: 'https://www.youtube.com/embed/abc123xyz00',
-        thumbnailURL: 'https://i.ytimg.com/vi/abc123xyz00/maxresdefault.jpg',
+        videoId: 'CKuQ6kpvN7s',
+        watchURL: 'https://www.youtube.com/watch?v=CKuQ6kpvN7s',
+        embedURL: 'https://www.youtube.com/embed/CKuQ6kpvN7s',
+        thumbnailURL: 'https://i.ytimg.com/vi/CKuQ6kpvN7s/maxresdefault.jpg',
       },
     })
   })
