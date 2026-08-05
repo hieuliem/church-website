@@ -38,6 +38,43 @@ export const Media: CollectionConfig = {
         },
       }),
     },
+    {
+      name: 'editorialCaption',
+      type: 'textarea',
+      label: 'Editorial Caption',
+      admin: {
+        description: 'Describe the moment, people, or story shown in the photograph.',
+        rows: 3,
+      },
+    },
+    {
+      name: 'credit',
+      type: 'text',
+      label: 'Photo Credit',
+      admin: {
+        description: 'Photographer, parish ministry, archive, or original source.',
+      },
+    },
+    {
+      name: 'location',
+      type: 'text',
+      label: 'Location',
+      admin: {
+        description: 'Where the photograph was taken, such as Richmond, Virginia.',
+      },
+    },
+    {
+      name: 'takenAt',
+      type: 'date',
+      label: 'Date Taken',
+      admin: {
+        description: 'The date the photograph was taken, when known.',
+        date: {
+          pickerAppearance: 'dayOnly',
+          displayFormat: 'MMMM d, yyyy',
+        },
+      },
+    },
   ],
   upload: {
     // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload

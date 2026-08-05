@@ -7,6 +7,7 @@ import {
   ArticleMeta,
   EditorialEyebrow,
   EditorialHeading,
+  PhotoCaption,
   ReflectionQuote,
   SectionDivider,
 } from '@/design-system'
@@ -40,6 +41,30 @@ function getMediaAlt(media: Post['heroImage'] | PostMetaImage, fallback: string)
   }
 
   return fallback
+}
+
+function getMediaCaption(media: Post['heroImage'] | PostMetaImage): string | null {
+  if (!media || typeof media === 'string' || typeof media === 'number') {
+    return null
+  }
+
+  return (media as Media).editorialCaption ?? null
+}
+
+function getMediaCredit(media: Post['heroImage'] | PostMetaImage): string | null {
+  if (!media || typeof media === 'string' || typeof media === 'number') {
+    return null
+  }
+
+  return (media as Media).credit ?? null
+}
+
+function getMediaLocation(media: Post['heroImage'] | PostMetaImage): string | null {
+  if (!media || typeof media === 'string' || typeof media === 'number') {
+    return null
+  }
+
+  return (media as Media).location ?? null
 }
 
 function formatPublicationDate(value?: string | null): string | null {
@@ -105,6 +130,9 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
   const image = article.heroImage || article.meta?.image
   const imageURL = getMediaURL(image)
   const imageAlt = getMediaAlt(image, article.title)
+  const imageCaption = getMediaCaption(image)
+  const imageCredit = getMediaCredit(image) || 'Parish Media'
+  const imageLocation = getMediaLocation(image)
 
   const summary =
     data.customSummary ||
@@ -150,9 +178,14 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
             />
           </div>
 
-          <figcaption className="border-t border-border/70 bg-card px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            Photo: Parish Media
-          </figcaption>
+          <PhotoCaption
+            className="border-t border-border/70 bg-card px-6 py-3"
+            credit={imageCredit}
+            location={imageLocation}
+            uppercase={!imageCaption}
+          >
+            {imageCaption}
+          </PhotoCaption>
         </figure>
 
         <div className="relative flex flex-col justify-center overflow-hidden p-7 sm:p-10 lg:p-14 xl:p-16">

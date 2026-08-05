@@ -298,6 +298,22 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Describe the moment, people, or story shown in the photograph.
+   */
+  editorialCaption?: string | null;
+  /**
+   * Photographer, parish ministry, archive, or original source.
+   */
+  credit?: string | null;
+  /**
+   * Where the photograph was taken, such as Richmond, Virginia.
+   */
+  location?: string | null;
+  /**
+   * The date the photograph was taken, when known.
+   */
+  takenAt?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -1291,6 +1307,10 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  editorialCaption?: T;
+  credit?: T;
+  location?: T;
+  takenAt?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1902,6 +1922,10 @@ export interface Homepage {
      */
     customSummary?: string | null;
     buttonLabel?: string | null;
+    /**
+     * Optional short quotation displayed as the visual centerpiece of the featured article.
+     */
+    pullQuote?: string | null;
   };
   livestream?: {
     enabled?: boolean | null;
@@ -2073,6 +2097,7 @@ export interface HomepageSelect<T extends boolean = true> {
         article?: T;
         customSummary?: T;
         buttonLabel?: T;
+        pullQuote?: T;
       };
   livestream?:
     | T

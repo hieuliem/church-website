@@ -1,4 +1,5 @@
 export * from './ArticleMeta'
 export * from './EditorialSignature'
+export * from './PhotoCaption'
 export * from './ReflectionQuote'
 export * from './SectionDivider'
