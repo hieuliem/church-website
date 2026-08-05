@@ -25,7 +25,6 @@ const nextConfig: NextConfig = {
       },
       {
         pathname: '/api/media/file/**',
-        search: '',
       },
     ],
     qualities: [100],

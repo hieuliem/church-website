@@ -30,7 +30,18 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin'],
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeDashboard: ['/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard'],
+      views: {
+        broadcastCenter: {
+          Component: '/admin/broadcast-center/BroadcastCenter#BroadcastCenter',
+          path: '/broadcast-center',
+          exact: true,
+          meta: {
+            title: 'Broadcast Center',
+            description: 'Monitor the CHỨNG NHÂN broadcast system.',
+          },
+        },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),

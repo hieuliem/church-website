@@ -1,25 +1,28 @@
 import { HomepageHeroSection } from '@/features/hero'
-
-import { getFeaturedLivestream } from '../lib/getFeaturedLivestream'
-import { LivestreamHero } from './LivestreamHero'
+import {
+    getCurrentBroadcast,
+} from '@/integrations/broadcast/server'
 import { safeLoad } from '@/lib/safe-loader'
+
+import { LivestreamHero } from './LivestreamHero'
 
 export async function LivestreamHeroGate() {
     const fallbackHero = <HomepageHeroSection />
 
-    const livestream = await safeLoad(
-        getFeaturedLivestream,
-        'FeaturedLivestream',
+    const resolution = await safeLoad(
+        () => getCurrentBroadcast(),
+        'CurrentBroadcast',
     )
 
-    if (!livestream) {
+    const broadcast = resolution?.broadcast
+
+    if (!broadcast) {
         return fallbackHero
     }
 
     return (
         <LivestreamHero
-            livestream={livestream}
-            fallback={fallbackHero}
+            broadcast={broadcast}
         />
     )
 }

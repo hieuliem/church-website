@@ -59,8 +59,7 @@ export const featuredArticleField: Field = {
       label: 'Homepage Summary Override',
       admin: {
         condition: (_, siblingData) => siblingData?.enabled !== false,
-        description:
-          'Optional. Leave blank to use the selected article SEO description.',
+        description: 'Optional. Leave blank to use the selected article SEO description.',
         rows: 4,
       },
     },
@@ -71,6 +70,17 @@ export const featuredArticleField: Field = {
       defaultValue: 'Read Full Article',
       admin: {
         condition: (_, siblingData) => siblingData?.enabled !== false,
+      },
+    },
+    {
+      name: 'pullQuote',
+      type: 'textarea',
+      label: 'Editorial Pull Quote',
+      admin: {
+        condition: (_, siblingData) => siblingData?.enabled !== false,
+        description:
+          'Optional short quotation displayed as the visual centerpiece of the featured article.',
+        rows: 3,
       },
     },
   ],
