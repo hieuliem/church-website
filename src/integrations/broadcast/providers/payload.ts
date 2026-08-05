@@ -62,8 +62,10 @@ export function mapPayloadLivestreamToBroadcast(
 
     title: livestream.title,
     description: getDescription(livestream, state),
+    ctaLabel: livestream.buttonLabel ?? null,
 
     scheduledStartTime: livestream.startAt,
+    scheduledEndTime: livestream.endAt,
     actualStartTime: null,
     actualEndTime: null,
 

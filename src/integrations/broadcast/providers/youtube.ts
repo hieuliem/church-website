@@ -108,8 +108,10 @@ function mapYouTubeVideoToBroadcast(video: YouTubeChannelVideo): Broadcast {
 
     title: video.title,
     description: video.description,
+    ctaLabel: null,
 
     scheduledStartTime: video.scheduledStartTime,
+    scheduledEndTime: video.scheduledEndTime,
     actualStartTime: video.actualStartTime,
     actualEndTime: video.actualEndTime,
 

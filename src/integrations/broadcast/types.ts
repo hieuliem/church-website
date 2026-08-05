@@ -19,8 +19,10 @@ export type Broadcast = {
 
   title: string
   description: string | null
+  ctaLabel: string | null
 
   scheduledStartTime: string | null
+  scheduledEndTime: string | null
   actualStartTime: string | null
   actualEndTime: string | null
 
@@ -49,4 +51,13 @@ export type BroadcastResolution = {
 export type BroadcastResolverOptions = {
   sourceMode?: BroadcastSourceMode
   now?: Date
+}
+
+export type BroadcastHealthStatus = 'healthy' | 'degraded' | 'offline' | 'hidden'
+
+export type BroadcastHealth = {
+  status: BroadcastHealthStatus
+  resolution: BroadcastResolution
+  message: string
+  checkedAt: string
 }

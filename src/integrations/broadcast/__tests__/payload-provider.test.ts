@@ -33,8 +33,10 @@ describe('mapPayloadLivestreamToBroadcast', () => {
       state: 'upcoming',
       confidence: 'medium',
       title: 'Sunday Mass',
+      ctaLabel: 'Watch on YouTube',
       description: 'Join us for Sunday Mass',
       scheduledStartTime: '2026-08-09T12:00:00.000Z',
+      scheduledEndTime: '2026-08-09T14:00:00.000Z',
       actualStartTime: null,
       actualEndTime: null,
       media: {

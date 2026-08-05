@@ -3,6 +3,8 @@ export { createBroadcastResolver, type BroadcastResolverDependencies } from './r
 export type {
   Broadcast,
   BroadcastConfidence,
+  BroadcastHealth,
+  BroadcastHealthStatus,
   BroadcastMedia,
   BroadcastResolution,
   BroadcastResolutionReason,

@@ -8,6 +8,7 @@ const fixedNow = new Date('2026-08-09T12:00:00.000Z')
 
 function makeBroadcast(overrides: Partial<Broadcast> = {}): Broadcast {
   return {
+    ctaLabel: null,
     id: 'youtube-video-1',
     source: 'youtube',
     state: 'live',
@@ -17,6 +18,7 @@ function makeBroadcast(overrides: Partial<Broadcast> = {}): Broadcast {
     scheduledStartTime: '2026-08-09T12:00:00.000Z',
     actualStartTime: '2026-08-09T12:00:00.000Z',
     actualEndTime: null,
+    scheduledEndTime: null,
     media: {
       videoId: 'youtube-video-1',
       watchURL: 'https://www.youtube.com/watch?v=youtube-video-1',

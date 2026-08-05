@@ -96,6 +96,8 @@ describe('mapYouTubeVideoToBroadcast', () => {
     expect(result.source).toBe('youtube')
     expect(result.state).toBe('live')
     expect(result.confidence).toBe('high')
+    expect(result.ctaLabel).toBeNull()
+    expect(result.scheduledEndTime).toBeNull()
 
     expect(result.media).toEqual({
       videoId: 'live-video',
