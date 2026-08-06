@@ -1,9 +1,10 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import { safeLoad } from '@/lib/safe-loader'
-import { PastorParishPanel } from './PastorParishPanel'
 import { FeaturedArticleSection } from '@/features/articles'
+import { safeLoad } from '@/lib/safe-loader'
+
+import { PastorParishPanel } from './PastorParishPanel'
 
 export async function HomepageContent() {
   const homepage = await safeLoad(async () => {
@@ -28,9 +29,7 @@ export async function HomepageContent() {
         parishInformation={homepage.parishInformation}
       />
 
-      <FeaturedArticleSection
-        data={homepage.featuredArticle}
-      />
+      <FeaturedArticleSection data={homepage.featuredArticle} />
     </>
   )
 }
