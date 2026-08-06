@@ -48,7 +48,7 @@ function formatDate(value?: string | null): string | null {
 }
 
 export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
-  const [activeTab, setActiveTab] = useState<TabID>('mass')
+  const [activeTab, setActiveTab] = useState<TabID>('bulletin')
   const tabGroupID = useId()
 
   const massSchedule: MassScheduleData = data.massSchedule ?? {}
@@ -248,61 +248,68 @@ function MassSchedulePanel({ data }: { data: MassScheduleData }) {
   )
 }
 
-function BulletinPanel({
-  data,
-  bulletinURL,
-  bulletinDate,
-}: {
-  data: BulletinData
-  bulletinURL: string | null
-  bulletinDate: string | null
-}) {
+type BulletinPanelProps = {
+  data?: BulletinData | null
+  bulletinURL?: string | null
+  bulletinDate?: string | null
+}
+
+function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) {
+  const title = data?.title ?? 'Latest Parish Bulletin'
+  const summary = data?.summary
+  const buttonLabel = data?.buttonLabel ?? 'Open Bulletin'
+  const archiveURL = data?.archiveURL
+  const archiveLabel = data?.archiveLabel ?? 'Bulletin Archive'
+
   return (
-    <div>
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">This Week</p>
+    <section aria-labelledby="weekly-bulletin-heading">
+      <EditorialEyebrow>{data?.heading ?? 'This Week'}</EditorialEyebrow>
 
-      <h3 className="mt-3 font-serif text-2xl font-semibold text-foreground sm:text-3xl">
-        {data?.title || 'Latest Parish Bulletin'}
-      </h3>
+      <EditorialHeading id="weekly-bulletin-heading" as="h3" size="sm" className="mt-3">
+        {title}
+      </EditorialHeading>
 
-      {bulletinDate ? (
-        <p className="mt-2 text-sm font-medium text-muted-foreground">{bulletinDate}</p>
-      ) : null}
+      {bulletinDate ? <p className="mt-3 text-sm text-muted-foreground">{bulletinDate}</p> : null}
 
-      {data?.summary ? (
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">{data.summary}</p>
+      {summary ? <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">{summary}</p> : null}
+
+      {bulletinURL ? (
+        <>
+          <div className="mt-7 overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
+            <iframe
+              src={`${bulletinURL}#view=FitH&toolbar=1&navpanes=0`}
+              title={title}
+              loading="lazy"
+              className="h-[600px] w-full sm:h-[720px] lg:h-[820px]"
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href={bulletinURL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+            >
+              {buttonLabel}
+            </a>
+
+            {archiveURL ? (
+              <a
+                href={archiveURL}
+                className="inline-flex items-center justify-center rounded-full border border-border px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-muted"
+              >
+                {archiveLabel}
+              </a>
+            ) : null}
+          </div>
+        </>
       ) : (
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-          Read this week&apos;s parish announcements, liturgical information, and upcoming events.
+        <p className="mt-7 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
+          The latest parish bulletin will be available soon.
         </p>
       )}
-
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-        {bulletinURL ? (
-          <a
-            href={bulletinURL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-12 items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            {data?.buttonLabel || 'View Bulletin'}
-          </a>
-        ) : (
-          <span className="inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-md bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground">
-            Bulletin Coming Soon
-          </span>
-        )}
-
-        {data?.archiveURL && data.archiveLabel ? (
-          <Link
-            href={data.archiveURL}
-            className="inline-flex min-h-12 items-center justify-center rounded-md border border-border bg-background px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
-            {data.archiveLabel}
-          </Link>
-        ) : null}
-      </div>
-    </div>
+    </section>
   )
 }
 
