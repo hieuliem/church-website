@@ -8,8 +8,11 @@ export {
 export { getYouTubeChannelVideos } from './getChannelVideos'
 
 export type {
+  YouTubeChannelListResponse,
   YouTubeChannelVideo,
+  YouTubePlaylistItemsResponse,
   YouTubeThumbnail,
   YouTubeThumbnails,
   YouTubeVideoResource,
+  YouTubeVideosListResponse,
 } from './types'

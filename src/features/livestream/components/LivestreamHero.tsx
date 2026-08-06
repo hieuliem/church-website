@@ -10,6 +10,7 @@ import { getCountdownParts } from '../lib/countdown'
 
 type LivestreamHeroProps = {
   broadcast: Broadcast
+  initialNow: string
 }
 
 type DisplayStatus = 'upcoming' | 'live' | 'replay'
@@ -68,15 +69,17 @@ function formatScheduledTime(value: string): string {
   }).format(date)
 }
 
-export function LivestreamHero({ broadcast }: LivestreamHeroProps) {
-  const [now, setNow] = useState(() => new Date())
+export function LivestreamHero({ broadcast, initialNow }: LivestreamHeroProps) {
+  const [now, setNow] = useState(() => new Date(initialNow))
 
   useEffect(() => {
     const interval = window.setInterval(() => {
       setNow(new Date())
     }, 1000)
 
-    return () => window.clearInterval(interval)
+    return () => {
+      window.clearInterval(interval)
+    }
   }, [])
 
   const status = getCurrentStatus(broadcast, now)
