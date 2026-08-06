@@ -3,10 +3,15 @@ import { cn } from '@/utilities/ui'
 
 export type CommunityTruthProps = {
   children: string
+  caption?: string
   className?: string
 }
 
-export function CommunityTruth({ children, className }: CommunityTruthProps) {
+export function CommunityTruth({
+  children,
+  caption = 'Every prayer offered, every song lifted, every child guided, and every hand extended in service helps our parish become the living Body of Christ.',
+  className,
+}: CommunityTruthProps) {
   return (
     <figure
       className={cn(
@@ -40,8 +45,7 @@ export function CommunityTruth({ children, className }: CommunityTruthProps) {
       <SectionDivider align="center" className="mt-10" ornament variant="celebration" width="lg" />
 
       <figcaption className="mx-auto mt-8 max-w-2xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-        Every prayer offered, every song lifted, every child guided, and every hand extended in
-        service helps our parish become the living Body of Christ.
+        {caption}
       </figcaption>
     </figure>
   )

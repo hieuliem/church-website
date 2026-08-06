@@ -38,3 +38,19 @@ Refine forever.
 Code should be invisible.
 
 The experience should be unforgettable.
+
+---
+
+# Contributor's Covenant
+
+Every contribution to CHỨNG NHÂN should make the platform more welcoming, more resilient, and more beautiful in service of the Gospel.
+
+We value clarity over cleverness.
+
+We value hospitality over novelty.
+
+We value craftsmanship over speed.
+
+We build not merely for today's parish, but for the generations who will continue this work.
+
+May every line of code, every photograph, every article, and every design decision help someone feel that they have already begun to belong.
