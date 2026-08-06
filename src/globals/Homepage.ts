@@ -4,6 +4,7 @@ import { heroField } from './Homepage/fields/hero'
 import { pastorWelcomeField } from './Homepage/fields/pastorWelcome'
 import { parishInformation } from './Homepage/fields/parishInformation'
 import { featuredArticleField } from './Homepage/fields/featuredArticle'
+import { communityField } from './Homepage/fields/community'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
@@ -19,5 +20,12 @@ export const Homepage: GlobalConfig = {
     read: () => true,
   },
 
-  fields: [heroField, pastorWelcomeField, parishInformation, featuredArticleField, livestreamField],
+  fields: [
+    heroField,
+    pastorWelcomeField,
+    parishInformation,
+    featuredArticleField,
+    communityField,
+    livestreamField,
+  ],
 }

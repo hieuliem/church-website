@@ -1,4 +1,5 @@
-export * from './components'
+export { CommunitySection } from './components'
+export { mapHomepageCommunity } from './lib/mapHomepageCommunity'
 
 export type {
   CommunityImage,

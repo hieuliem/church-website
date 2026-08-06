@@ -1927,6 +1927,43 @@ export interface Homepage {
      */
     pullQuote?: string | null;
   };
+  community?: {
+    enabled?: boolean | null;
+    truth?: string | null;
+    truthCaption?: string | null;
+    featuredStory?: {
+      eyebrow?: string | null;
+      title: string;
+      description: string;
+      image?: (number | null) | Media;
+      href: string;
+      ctaLabel: string;
+    };
+    /**
+     * Add up to three invitation cards. The homepage intentionally displays no more than three.
+     */
+    ministries?:
+      | {
+          /**
+           * Stable identifier such as music, faith-formation, or service.
+           */
+          key: string;
+          eyebrow: string;
+          title: string;
+          description: string;
+          image?: (number | null) | Media;
+          href: string;
+          ctaLabel: string;
+          id?: string | null;
+        }[]
+      | null;
+    closing?: {
+      heading: string;
+      description: string;
+      href: string;
+      ctaLabel: string;
+    };
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -2098,6 +2135,43 @@ export interface HomepageSelect<T extends boolean = true> {
         customSummary?: T;
         buttonLabel?: T;
         pullQuote?: T;
+      };
+  community?:
+    | T
+    | {
+        enabled?: T;
+        truth?: T;
+        truthCaption?: T;
+        featuredStory?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              href?: T;
+              ctaLabel?: T;
+            };
+        ministries?:
+          | T
+          | {
+              key?: T;
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              href?: T;
+              ctaLabel?: T;
+              id?: T;
+            };
+        closing?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              href?: T;
+              ctaLabel?: T;
+            };
       };
   livestream?:
     | T
