@@ -70,7 +70,7 @@ export function CommunitySection({ data = defaultCommunityData }: CommunitySecti
   return (
     <section
       aria-labelledby="community-heading"
-      className="relative overflow-hidden bg-background pb-24 sm:pb-28 lg:pb-36"
+      className="relative overflow-hidden bg-background/92 pb-24 backdrop-blur-[2px] sm:pb-28 lg:pb-36"
       data-scene="belonging"
       data-community-section
     >

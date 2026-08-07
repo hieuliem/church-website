@@ -80,7 +80,7 @@ export function VisitSection({ data = defaultVisitData }: VisitSectionProps) {
   return (
     <section
       aria-labelledby="visit-heading"
-      className="relative isolate overflow-hidden bg-stone-100 py-24 dark:bg-neutral-900 sm:py-28 lg:py-36"
+      className="relative isolate overflow-hidden bg-[rgb(var(--editorial-paper)/0.94)] py-24 backdrop-blur-[2px] dark:bg-neutral-900/94 sm:py-28 lg:py-36"
       data-scene="invitation"
       data-visit-section
     >
