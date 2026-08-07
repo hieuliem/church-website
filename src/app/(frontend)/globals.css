@@ -123,6 +123,17 @@
   --success: oklch(78% 0.08 200deg);
   --warning: oklch(89% 0.1 75deg);
   --error: oklch(75% 0.15 25deg);
+
+  --editorial-gold: 184 145 72;
+  --editorial-paper: 250 248 243;
+  --editorial-warm: 245 239 228;
+  --editorial-night: 10 10 9;
+
+  --editorial-duration-fast: 240ms;
+  --editorial-duration-normal: 420ms;
+  --editorial-duration-slow: 800ms;
+
+  --editorial-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme='dark'] {
@@ -211,6 +222,8 @@
   }
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
+
+    background-color: rgb(var(--editorial-paper));
   }
 }
 

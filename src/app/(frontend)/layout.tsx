@@ -18,6 +18,7 @@ import { EventSplashGate } from '@/features/event-splash'
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import Script from 'next/script'
+import { EditorialAtmosphere } from '@/features/editorial-atmosphere'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
@@ -37,6 +38,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <Providers>
+          <EditorialAtmosphere />
+
           <AdminBar
             adminBarProps={{
               preview: isEnabled,
