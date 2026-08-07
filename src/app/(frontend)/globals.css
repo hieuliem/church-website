@@ -133,7 +133,42 @@
   --editorial-duration-normal: 420ms;
   --editorial-duration-slow: 800ms;
 
+  --editorial-duration-breathe: 36s;
+  --editorial-duration-drift: 48s;
+
   --editorial-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --editorial-ease-breathe: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+@keyframes editorial-light-drift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(1.5%, 1%, 0) scale(1.035);
+  }
+
+  100% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+}
+
+@keyframes editorial-light-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-editorial-light] {
+    animation: none !important;
+  }
 }
 
 [data-theme='dark'] {
