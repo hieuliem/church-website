@@ -1964,6 +1964,50 @@ export interface Homepage {
       ctaLabel: string;
     };
   };
+  visit: {
+    enabled?: boolean | null;
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    parishName: string;
+    address: string;
+    directionsURL: string;
+    /**
+     * Mass schedule displayed in the Plan Your Visit information panel.
+     */
+    massTimes?:
+      | {
+          day: string;
+          times?:
+            | {
+                time: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Add up to three reassuring details for first-time visitors.
+     */
+    details?:
+      | {
+          /**
+           * Stable identifier such as arrival, families, or worship.
+           */
+          key: string;
+          icon: 'church' | 'clock' | 'map' | 'users';
+          eyebrow: string;
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    primaryCTALabel: string;
+    primaryCTAHref: string;
+    secondaryCTALabel: string;
+    secondaryCTAHref: string;
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -2172,6 +2216,43 @@ export interface HomepageSelect<T extends boolean = true> {
               href?: T;
               ctaLabel?: T;
             };
+      };
+  visit?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        parishName?: T;
+        address?: T;
+        directionsURL?: T;
+        massTimes?:
+          | T
+          | {
+              day?: T;
+              times?:
+                | T
+                | {
+                    time?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        details?:
+          | T
+          | {
+              key?: T;
+              icon?: T;
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        primaryCTALabel?: T;
+        primaryCTAHref?: T;
+        secondaryCTALabel?: T;
+        secondaryCTAHref?: T;
       };
   livestream?:
     | T

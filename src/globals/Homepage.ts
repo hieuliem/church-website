@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { visitField } from './Homepage/fields/visit'
 import { livestreamField } from './Homepage/fields/livestream'
 import { heroField } from './Homepage/fields/hero'
 import { pastorWelcomeField } from './Homepage/fields/pastorWelcome'
@@ -26,6 +27,7 @@ export const Homepage: GlobalConfig = {
     parishInformation,
     featuredArticleField,
     communityField,
+    visitField,
     livestreamField,
   ],
 }
