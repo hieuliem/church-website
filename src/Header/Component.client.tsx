@@ -1,7 +1,7 @@
 'use client'
 
+import { siteIdentity } from '@/features/brand'
 import type { Header } from '@/payload-types'
-import { ChurchLogo, siteIdentity } from '@/features/brand'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -15,6 +15,7 @@ interface HeaderClientProps {
 
 export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
+
   const pathname = usePathname()
 
   useEffect(() => {
@@ -23,26 +24,19 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-border/70 bg-background/95 shadow-sm backdrop-blur-md"
+      className="sticky top-0 z-50 -mb-10 border-b border-white/[0.08] bg-neutral-950/25 text-white backdrop-blur-xl backdrop-saturate-150"
+      data-editorial-header
       {...(headerTheme ? { 'data-theme': headerTheme } : {})}
     >
-      <div className="container flex min-h-20 items-center justify-between gap-6 py-2">
+      <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label={`${siteIdentity.nameUppercase} — Trang chủ`}
-          className="flex items-center gap-3"
+          className="inline-flex shrink-0 items-center"
         >
-          <ChurchLogo loading="eager" priority="high" />
-
-          <div className="hidden sm:block">
-            <div className="font-serif text-xl font-semibold tracking-wide text-primary lg:text-2xl">
-              {siteIdentity.nameUppercase}
-            </div>
-
-            <div className="text-[0.65rem] font-medium uppercase tracking-[0.2em] text-muted-foreground lg:text-xs">
-              {siteIdentity.englishName}
-            </div>
-          </div>
+          <span className="font-serif text-[11px] font-semibold tracking-[0.22em] text-white/90 transition-colors duration-300 hover:text-white sm:text-xs">
+            {siteIdentity.nameUppercase}
+          </span>
         </Link>
 
         <HeaderNav data={data} />
