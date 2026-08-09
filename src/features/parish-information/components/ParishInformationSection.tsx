@@ -36,7 +36,7 @@ export function ParishInformationSection({ data }: ParishInformationSectionProps
           <SectionDivider className="mt-6" ornament />
 
           {description ? (
-            <p className="mt-5 text-pretty text-lg leading-8 text-muted-foreground">
+            <p className="mt-8 text-pretty text-lg leading-8 text-muted-foreground">
               {description}
             </p>
           ) : null}

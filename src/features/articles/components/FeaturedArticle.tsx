@@ -11,6 +11,7 @@ import {
   ReflectionQuote,
   SectionDivider,
 } from '@/design-system'
+import { splitEditorialTitle } from '@/features/editorial/lib/splitEditorialTitle'
 
 type FeaturedArticleData = NonNullable<Homepage['featuredArticle']>
 type PostMetaImage = NonNullable<Post['meta']>['image']
@@ -146,6 +147,8 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
   const buttonLabel = data.buttonLabel || 'Continue Reading'
   const articleURL = `/posts/${article.slug}`
 
+  const { title, subtitle } = splitEditorialTitle(article.title)
+
   return (
     <article className="group overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
       <div className="grid lg:grid-cols-[minmax(0,1.12fr)_minmax(360px,0.88fr)]">
@@ -197,12 +200,34 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
           </span>
 
           <div className="relative">
-            {data.eyebrow ? (
-              <EditorialEyebrow className="tracking-[0.24em]">{data.eyebrow}</EditorialEyebrow>
-            ) : null}
+            {data.eyebrow ? <EditorialEyebrow>{data.eyebrow}</EditorialEyebrow> : null}
 
-            <EditorialHeading as="h3" className="mt-6 max-w-[15ch]" size="lg">
-              {article.title}
+            <EditorialHeading as="h3" className="mt-4 max-w-[15ch]" size="lg">
+              <p
+                className="
+      font-serif
+      text-2xl
+      leading-tight
+      lg:text-3xl
+    "
+              >
+                {title}
+              </p>
+
+              {subtitle && (
+                <p
+                  className="
+        mt-2
+        text-xs
+        font-semibold
+        uppercase
+        tracking-[0.24em]
+        text-muted-foreground
+      "
+                >
+                  {subtitle}
+                </p>
+              )}
             </EditorialHeading>
 
             <ArticleMeta

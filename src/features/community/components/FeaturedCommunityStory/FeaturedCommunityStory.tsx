@@ -58,7 +58,7 @@ export function FeaturedCommunityStory({ story, className }: FeaturedCommunitySt
           <div className="relative">
             <EditorialEyebrow tone="inverse">{story.eyebrow}</EditorialEyebrow>
 
-            <EditorialHeading as="h3" className="mt-5 max-w-[13ch]" size="xl" tone="inverse">
+            <EditorialHeading as="h3" className="mt-4 max-w-[13ch]" size="xl" tone="inverse">
               {story.title}
             </EditorialHeading>
 
