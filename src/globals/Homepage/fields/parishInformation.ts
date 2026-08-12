@@ -178,8 +178,8 @@ export const parishInformation: Field = {
         {
           name: 'archiveLabel',
           type: 'text',
-          label: 'Archive Link Label',
-          defaultValue: 'View All Bulletins',
+          label: 'Bulletins Page Button Label',
+          defaultValue: 'View Bulletins',
         },
       ],
     },

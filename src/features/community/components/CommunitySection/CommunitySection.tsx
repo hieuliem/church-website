@@ -10,7 +10,7 @@ export type CommunitySectionProps = {
   data?: CommunitySectionData
 }
 
-const defaultCommunityData: CommunitySectionData = {
+export const defaultCommunityData: CommunitySectionData = {
   truth: 'The Church is not built by walls, but by the people who gather within them.',
 
   truthCaption:

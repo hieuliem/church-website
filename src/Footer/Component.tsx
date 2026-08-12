@@ -30,15 +30,20 @@ export async function Footer() {
 
   return (
     <>
-      <SceneTransition className="-mb-px" glow size="md" variant="light-to-dark" />
+      <SceneTransition
+        className="-my-px bg-gradient-to-b from-background via-neutral-950/80 to-neutral-950"
+        glow
+        size="sm"
+        variant="light-to-dark"
+      />
       <footer className="relative overflow-hidden bg-neutral-950 text-white" data-editorial-footer>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(184,145,72,0.13),transparent_38%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(184,145,72,0.1),transparent_34%)]"
         />
 
-        <div className="relative mx-auto max-w-7xl px-6 pb-10 pt-20 sm:px-8 sm:pt-24 lg:px-10 lg:pt-28">
-          <div className="grid gap-14 border-b border-white/10 pb-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-20">
+        <div className="relative mx-auto max-w-7xl px-6 pb-8 pt-16 sm:px-8 sm:pt-20 lg:px-10 lg:pt-24">
+          <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
             <div className="max-w-xl">
               <Link
                 href="/"
@@ -114,7 +119,7 @@ export async function Footer() {
             </div>
           </div>
 
-          <div className="py-16 text-center sm:py-20">
+          <div className="py-12 text-center sm:py-16">
             <p className="mx-auto max-w-3xl text-balance font-serif text-3xl leading-tight text-white sm:text-4xl lg:text-5xl">
               {blessing}
             </p>
@@ -124,7 +129,7 @@ export async function Footer() {
             <p className="mx-auto mt-7 max-w-xl text-sm leading-7 text-white/50">{signature}</p>
           </div>
 
-          <div className="flex flex-col gap-5 border-t border-white/10 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
             <p>
               © {year} {siteIdentity.englishName}. All rights reserved.
             </p>

@@ -11,6 +11,7 @@ function makeVideo(overrides: Partial<YouTubeChannelVideo> = {}): YouTubeChannel
     description: 'A reflection on the Sunday Gospel.',
     publishedAt: '2026-08-02T15:00:00.000Z',
     duration: 'PT18M',
+    viewCount: '1234',
     thumbnailURL: 'https://i.ytimg.com/vi/video-1/maxresdefault.jpg',
 
     scheduledStartTime: null,
@@ -116,6 +117,7 @@ describe('selectLatestVideos', () => {
     expect(result.featured?.watchURL).toBe('https://www.youtube.com/watch?v=abc123')
 
     expect(result.featured?.embedURL).toBe('https://www.youtube.com/embed/abc123')
+    expect(result.featured?.viewCount).toBe('1234')
   })
 
   it('returns an empty selection safely', () => {

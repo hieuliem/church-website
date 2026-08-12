@@ -141,7 +141,7 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={[
-                'relative min-h-14 px-4 py-4 text-sm font-semibold transition',
+                'relative min-h-12 px-2 py-2 text-sm font-semibold transition sm:min-h-14 sm:px-4 sm:py-4',
                 'focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                 selected
                   ? 'bg-card text-primary'
@@ -161,7 +161,7 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
         })}
       </div>
 
-      <div className="min-h-[390px] p-6 sm:p-8 lg:min-h-[620px] lg:p-10">
+      <div className="min-h-[390px] p-3 sm:p-8 lg:min-h-[620px] lg:p-10">
         <div
           id={getPanelID('mass')}
           role="tabpanel"
@@ -257,9 +257,12 @@ type BulletinPanelProps = {
 function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) {
   const title = data?.title ?? 'Latest Parish Bulletin'
   const summary = data?.summary
-  const buttonLabel = data?.buttonLabel ?? 'Open Bulletin'
-  const archiveURL = data?.archiveURL
-  const archiveLabel = data?.archiveLabel ?? 'Bulletin Archive'
+  const bulletinsURL = data?.archiveURL || '/bulletins'
+  const configuredLabel = data?.archiveLabel?.trim()
+  const bulletinsLabel =
+    !configuredLabel || configuredLabel === 'View All Bulletins'
+      ? 'View Bulletins'
+      : configuredLabel
 
   return (
     <section aria-labelledby="weekly-bulletin-heading">
@@ -284,24 +287,13 @@ function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) 
             />
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5">
             <a
-              href={bulletinURL}
-              target="_blank"
-              rel="noreferrer"
+              href={bulletinsURL}
               className="inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
-              {buttonLabel}
+              {bulletinsLabel}
             </a>
-
-            {archiveURL ? (
-              <a
-                href={archiveURL}
-                className="inline-flex items-center justify-center rounded-full border border-border px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-muted"
-              >
-                {archiveLabel}
-              </a>
-            ) : null}
           </div>
         </>
       ) : (

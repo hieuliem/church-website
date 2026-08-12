@@ -33,6 +33,7 @@ function mapVideo(video: YouTubeVideoResource): YouTubeChannelVideo | null {
     description: video.snippet.description?.trim() || null,
     publishedAt: video.snippet.publishedAt ?? null,
     duration: video.contentDetails?.duration ?? null,
+    viewCount: video.statistics?.viewCount ?? null,
     thumbnailURL: getBestThumbnail(video.snippet.thumbnails),
 
     scheduledStartTime: live?.scheduledStartTime ?? null,
@@ -101,7 +102,7 @@ export async function getYouTubeChannelVideos(maxResults = 20): Promise<YouTubeC
   const response = await fetchYouTubeAPI<YouTubeVideosListResponse>(
     'videos',
     {
-      part: 'snippet,contentDetails,liveStreamingDetails',
+      part: 'snippet,contentDetails,liveStreamingDetails,statistics',
       id: videoIds.join(','),
     },
     {

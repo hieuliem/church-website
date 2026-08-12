@@ -1,10 +1,18 @@
-import { ArrowUpRight, Play } from 'lucide-react'
+'use client'
+
+import { Play } from 'lucide-react'
 import Image from 'next/image'
+import { useState } from 'react'
 
 import { ArticleMeta, EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
+import { splitEditorialTitle } from '@/features/editorial/lib/splitEditorialTitle'
 
 import type { LatestVideo } from '../../types'
-import { formatVideoDate, formatVideoDuration } from '../../lib/formatVideoMeta'
+import {
+  formatVideoDate,
+  formatVideoDuration,
+  formatVideoViewCount,
+} from '../../lib/formatVideoMeta'
 
 export type FeaturedVideoProps = {
   video: LatestVideo
@@ -32,16 +40,34 @@ function getDescription(video: LatestVideo): string {
   )
 }
 
+function getPlaybackURL(embedURL: string): string {
+  const url = new URL(embedURL)
+
+  if (url.hostname === 'www.youtube.com' || url.hostname === 'youtube.com') {
+    url.hostname = 'www.youtube-nocookie.com'
+  }
+
+  url.searchParams.set('autoplay', '1')
+  url.searchParams.set('rel', '0')
+
+  return url.toString()
+}
+
 export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: FeaturedVideoProps) {
+  const [isPlaying, setIsPlaying] = useState(false)
   const isCinematic = tone === 'cinematic'
   const publishedDate = getVideoDate(video)
   const duration = formatVideoDuration(video.duration)
+  const viewCount = formatVideoViewCount(video.viewCount)
+  const playerID = `featured-video-player-${video.id}`
+  const { title, subtitle } = splitEditorialTitle(video.title)
 
   const metaItems = [
     {
       key: 'type',
       label: video.state === 'replay' ? 'Replay' : 'Video',
     },
+    ...(viewCount ? [{ key: 'views', label: viewCount }] : []),
   ]
 
   return (
@@ -55,58 +81,72 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
       data-featured-video
     >
       <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,0.7fr)]">
-        <a
-          aria-label={`${getVideoLabel(video)}: ${video.title}`}
-          className="relative block min-h-[300px] overflow-hidden bg-neutral-950 sm:min-h-[440px] lg:min-h-[620px]"
-          href={video.watchURL}
-          rel="noreferrer"
-          target="_blank"
+        <div
+          className="relative min-h-[300px] overflow-hidden bg-neutral-950 sm:min-h-[440px] lg:min-h-[620px]"
+          id={playerID}
         >
-          {video.thumbnailURL ? (
-            <Image
-              src={video.thumbnailURL}
-              alt=""
-              fill
-              priority={false}
-              sizes="(max-width: 1023px) 100vw, 65vw"
-              className="object-cover transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.035]"
+          {isPlaying ? (
+            <iframe
+              src={getPlaybackURL(video.embedURL)}
+              title={`${getVideoLabel(video)}: ${video.title}`}
+              className="absolute inset-0 h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-neutral-950" />
-          )}
+            <>
+              {video.thumbnailURL ? (
+                <Image
+                  src={video.thumbnailURL}
+                  alt=""
+                  fill
+                  priority={false}
+                  sizes="(max-width: 1023px) 100vw, 65vw"
+                  className="object-cover transition-transform duration-700 ease-out motion-reduce:transition-none group-hover:scale-[1.035]"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-neutral-950" />
+              )}
 
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/20"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/15"
-          />
-
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full border border-white/45 bg-black/35 text-white shadow-2xl backdrop-blur-md transition duration-500 motion-reduce:transition-none group-hover:scale-105 group-hover:border-white/70 group-hover:bg-black/50 sm:h-24 sm:w-24">
-              <Play
+              <div
                 aria-hidden="true"
-                className="ml-1 h-8 w-8 fill-current sm:h-10 sm:w-10"
-                strokeWidth={1.5}
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/20"
               />
-            </span>
-          </div>
 
-          <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-6 sm:p-8">
-            <span className="rounded-full border border-white/25 bg-black/35 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-              {video.state === 'replay' ? 'Replay' : 'Watch'}
-            </span>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/15"
+              />
 
-            {duration ? (
-              <span className="rounded-full border border-white/25 bg-black/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md">
-                {duration}
-              </span>
-            ) : null}
-          </div>
-        </a>
+              <button
+                type="button"
+                aria-label={`${getVideoLabel(video)} here: ${video.title}`}
+                className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                onClick={() => setIsPlaying(true)}
+              >
+                <span className="flex h-20 w-20 items-center justify-center rounded-full border border-white/45 bg-black/35 text-white shadow-2xl backdrop-blur-md transition duration-500 motion-reduce:transition-none group-hover:scale-105 group-hover:border-white/70 group-hover:bg-black/50 sm:h-24 sm:w-24">
+                  <Play
+                    aria-hidden="true"
+                    className="ml-1 h-8 w-8 fill-current sm:h-10 sm:w-10"
+                    strokeWidth={1.5}
+                  />
+                </span>
+              </button>
+
+              <div className="pointer-events-none absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-6 sm:p-8">
+                <span className="rounded-full border border-white/25 bg-black/35 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                  {video.state === 'replay' ? 'Replay' : 'Watch'}
+                </span>
+
+                {duration ? (
+                  <span className="rounded-full border border-white/25 bg-black/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-md">
+                    {duration}
+                  </span>
+                ) : null}
+              </div>
+            </>
+          )}
+        </div>
 
         <div
           className={[
@@ -128,11 +168,22 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
 
             <EditorialHeading
               as="h3"
-              className="mt-5 max-w-[16ch]"
+              className="mt-5 max-w-[18ch]"
               size="lg"
               tone={isCinematic ? 'inverse' : 'default'}
             >
-              {video.title}
+              <span className="block">{title}</span>
+
+              {subtitle ? (
+                <span
+                  className={[
+                    'mt-3 block font-sans text-sm font-semibold uppercase leading-6 tracking-[0.2em] sm:text-base',
+                    isCinematic ? 'text-accent/85' : 'text-primary/70',
+                  ].join(' ')}
+                >
+                  {subtitle}
+                </span>
+              ) : null}
             </EditorialHeading>
 
             <ArticleMeta
@@ -154,22 +205,29 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
               {getDescription(video)}
             </p>
 
-            <a
-              aria-label={`${getVideoLabel(video)}: ${video.title}`}
+            <button
+              type="button"
+              aria-label={
+                isPlaying
+                  ? `Now playing: ${video.title}`
+                  : `${getVideoLabel(video)}: ${video.title}`
+              }
+              aria-controls={playerID}
+              disabled={isPlaying}
               className={[
-                'mt-9 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-semibold uppercase tracking-[0.13em] transition-colors duration-300 motion-reduce:transition-none',
+                'mt-9 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-semibold uppercase tracking-[0.13em] transition-colors duration-300 motion-reduce:transition-none disabled:cursor-default disabled:opacity-70',
                 isCinematic
                   ? 'border-accent/50 text-accent hover:border-accent'
                   : 'border-primary/30 text-primary hover:border-primary',
               ].join(' ')}
-              href={video.watchURL}
-              rel="noreferrer"
-              target="_blank"
+              onClick={() => setIsPlaying(true)}
             >
-              {getVideoLabel(video)}
+              {isPlaying ? 'Playing in this page' : getVideoLabel(video)}
 
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-            </a>
+              {!isPlaying ? (
+                <Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+              ) : null}
+            </button>
           </div>
         </div>
       </div>

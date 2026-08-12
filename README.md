@@ -12,6 +12,18 @@ Every page should welcome.
 Every story should inspire.  
 Every visitor should encounter hope.
 
+## Before You Begin
+
+Please read:
+
+- CRAFTSMANSHIP.md
+
+before making UI or UX changes.
+
+Code explains how.
+
+Craftsmanship explains why.
+
 ## Mission
 
 To create a digital parish experience that inspires faith before it delivers information.
@@ -71,6 +83,21 @@ The interface is composed from reusable editorial building blocks:
 - Vercel
 
 Technology supports the mission. It never defines it.
+
+## Production Deployment
+
+The intended production stack is Vercel, PostgreSQL, and Vercel Blob. The project uses pnpm exclusively.
+
+Before the first deployment:
+
+1. Create the production PostgreSQL database and set `DATABASE_URL`.
+2. Connect a Vercel Blob store so Vercel provides `BLOB_READ_WRITE_TOKEN`.
+3. Set every required value from `.env.example` in the deployment environment.
+4. Use `pnpm run ci` as the deployment build command. It applies committed Payload migrations before building the site.
+5. Copy the existing `public/media` files into Blob and preserve their filenames before opening the site to visitors.
+6. Configure SMTP and verify the Contact Page recipients in Payload Admin before enabling the public contact form.
+
+For normal local development, `pnpm dev` continues to use PostgreSQL and stores uploads in `public/media` when no Blob token is set.
 
 ## Documentation
 

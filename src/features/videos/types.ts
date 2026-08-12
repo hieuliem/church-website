@@ -15,6 +15,7 @@ export type LatestVideo = {
   thumbnailURL: string | null
 
   publishedAt: string | null
+  viewCount: string | null
   scheduledStartTime: string | null
   scheduledEndTime: string | null
   actualStartTime: string | null

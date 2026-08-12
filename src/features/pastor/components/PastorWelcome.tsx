@@ -52,7 +52,7 @@ export function PastorWelcome({ data }: PastorWelcomeProps) {
   return (
     <section
       aria-labelledby="pastor-welcome-heading"
-      className="bg-background py-16 sm:py-20 lg:py-28"
+      className="bg-background py-14 sm:py-16 lg:py-24"
     >
       <SiteContainer>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)] lg:gap-16">

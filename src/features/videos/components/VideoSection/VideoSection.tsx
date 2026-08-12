@@ -82,6 +82,7 @@ export async function VideoSection({
             <div className="mt-14 border-t border-white/10 pt-10 sm:mt-16 sm:pt-12 lg:ml-auto lg:max-w-5xl">
               <VideoStory
                 className="border-white/10 bg-white/[0.04] text-white shadow-none backdrop-blur-sm"
+                tone="cinematic"
                 video={selection.secondary}
               />
             </div>

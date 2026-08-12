@@ -9,15 +9,12 @@ type FeaturedArticleSectionProps = {
   data?: FeaturedArticleData | null
 }
 
-export function FeaturedArticleSection({
-  data,
-}: FeaturedArticleSectionProps) {
+export function FeaturedArticleSection({ data }: FeaturedArticleSectionProps) {
   if (!data || data.enabled === false || !data.article) {
     return null
   }
 
-  const heading =
-    data.heading || 'Faith, Community and Parish Life'
+  const heading = data.heading || 'Faith, Community and Parish Life'
 
   const description =
     data.description ||
@@ -26,7 +23,7 @@ export function FeaturedArticleSection({
   return (
     <section
       aria-labelledby="featured-parish-article-heading"
-      className="bg-background py-16 sm:py-20 lg:py-28"
+      className="bg-background py-20 sm:py-24 lg:py-28"
     >
       <SiteContainer>
         <div className="mx-auto mb-10 max-w-3xl text-center sm:mb-12">

@@ -1,2 +1,6 @@
-export { CommunitySection, type CommunitySectionProps } from './CommunitySection'
+export {
+  CommunitySection,
+  defaultCommunityData,
+  type CommunitySectionProps,
+} from './CommunitySection'
 export { CommunitySectionLoader } from './CommunitySectionLoader'

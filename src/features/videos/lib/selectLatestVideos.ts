@@ -74,6 +74,7 @@ function mapLatestVideo(video: YouTubeChannelVideo, role: LatestVideo['role']): 
     thumbnailURL: video.thumbnailURL,
 
     publishedAt: video.publishedAt,
+    viewCount: video.viewCount,
     scheduledStartTime: video.scheduledStartTime,
     scheduledEndTime: video.scheduledEndTime,
     actualStartTime: video.actualStartTime,

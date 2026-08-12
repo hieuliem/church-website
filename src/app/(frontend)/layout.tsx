@@ -19,6 +19,7 @@ import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import Script from 'next/script'
 import { EditorialAtmosphere } from '@/features/editorial-atmosphere'
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/utilities/siteMetadata'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
@@ -57,10 +58,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 }
 
 export const metadata: Metadata = {
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(getServerSideURL()),
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
-    creator: '@payloadcms',
   },
 }

@@ -10,9 +10,14 @@ import type { MinistryInvitation as MinistryInvitationData } from '../../types'
 export type MinistryInvitationProps = {
   ministry: MinistryInvitationData
   className?: string
+  showLink?: boolean
 }
 
-export function MinistryInvitation({ ministry, className }: MinistryInvitationProps) {
+export function MinistryInvitation({
+  ministry,
+  className,
+  showLink = true,
+}: MinistryInvitationProps) {
   return (
     <article
       className={cn(
@@ -49,14 +54,16 @@ export function MinistryInvitation({ ministry, className }: MinistryInvitationPr
           {ministry.description}
         </p>
 
-        <Link
-          className="mt-7 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent transition-[gap] duration-300 group-hover:gap-3 motion-reduce:transition-none"
-          href={ministry.href}
-        >
-          {ministry.ctaLabel}
+        {showLink ? (
+          <Link
+            className="mt-7 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-accent transition-[gap] duration-300 group-hover:gap-3 motion-reduce:transition-none"
+            href={ministry.href}
+          >
+            {ministry.ctaLabel}
 
-          <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-        </Link>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
+          </Link>
+        ) : null}
       </div>
     </article>
   )

@@ -11,6 +11,7 @@ function makeVideo(overrides: Partial<YouTubeChannelVideo> = {}): YouTubeChannel
     description: 'Join our parish community.',
     publishedAt: '2026-08-09T10:00:00.000Z',
     duration: 'PT1H20M',
+    viewCount: '1234',
     thumbnailURL: 'https://i.ytimg.com/vi/video-1/maxresdefault.jpg',
 
     scheduledStartTime: '2026-08-09T12:00:00.000Z',

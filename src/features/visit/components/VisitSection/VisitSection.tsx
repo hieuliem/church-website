@@ -109,7 +109,7 @@ export function VisitSection({ data = defaultVisitData }: VisitSectionProps) {
               {data.introduction}
             </p>
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-14 flex flex-col gap-3 sm:flex-row">
               <a
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.11em] text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none"
                 href={data.primaryCTAHref}

@@ -49,3 +49,14 @@ export function formatVideoDuration(value: string | null): string | null {
 
   return null
 }
+
+export function formatVideoViewCount(value: string | null): string | null {
+  if (!value || !/^\d+$/.test(value)) {
+    return null
+  }
+
+  const viewCount = BigInt(value)
+  const formattedCount = new Intl.NumberFormat('en-US').format(viewCount)
+
+  return `${formattedCount} ${viewCount === 1n ? 'view' : 'views'}`
+}

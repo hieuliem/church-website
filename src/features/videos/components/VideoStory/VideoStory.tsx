@@ -2,23 +2,37 @@ import { ArrowUpRight, Play } from 'lucide-react'
 import Image from 'next/image'
 
 import { ArticleMeta, EditorialEyebrow, EditorialHeading } from '@/design-system'
+import { splitEditorialTitle } from '@/features/editorial/lib/splitEditorialTitle'
 
-import { formatVideoDate, formatVideoDuration } from '../../lib/formatVideoMeta'
+import {
+  formatVideoDate,
+  formatVideoDuration,
+  formatVideoViewCount,
+} from '../../lib/formatVideoMeta'
 import type { LatestVideo } from '../../types'
 
 export type VideoStoryProps = {
   video: LatestVideo
   eyebrow?: string
   className?: string
+  tone?: 'default' | 'cinematic'
 }
 
 function getVideoDate(video: LatestVideo): string | null {
   return formatVideoDate(video.actualEndTime ?? video.actualStartTime ?? video.publishedAt)
 }
 
-export function VideoStory({ video, eyebrow = 'Parish Update', className }: VideoStoryProps) {
+export function VideoStory({
+  video,
+  eyebrow = 'Parish Update',
+  className,
+  tone = 'default',
+}: VideoStoryProps) {
+  const isCinematic = tone === 'cinematic'
   const publishedDate = getVideoDate(video)
   const duration = formatVideoDuration(video.duration)
+  const viewCount = formatVideoViewCount(video.viewCount)
+  const { title, subtitle } = splitEditorialTitle(video.title)
 
   return (
     <article
@@ -68,23 +82,55 @@ export function VideoStory({ video, eyebrow = 'Parish Update', className }: Vide
       </a>
 
       <div className="flex flex-col justify-center p-7 sm:p-9 lg:p-10">
-        <EditorialEyebrow>{eyebrow}</EditorialEyebrow>
+        <EditorialEyebrow tone={isCinematic ? 'inverse' : 'primary'}>{eyebrow}</EditorialEyebrow>
 
-        <EditorialHeading as="h3" className="mt-4 max-w-[22ch]" size="sm">
-          {video.title}
+        <EditorialHeading
+          as="h3"
+          className="mt-4 max-w-[22ch]"
+          size="sm"
+          tone={isCinematic ? 'inverse' : 'default'}
+        >
+          <span className="block">{title}</span>
+
+          {subtitle ? (
+            <span
+              className={[
+                'mt-2 block font-sans text-xs font-semibold uppercase leading-5 tracking-[0.18em] sm:text-sm',
+                isCinematic ? 'text-accent/85' : 'text-primary/70',
+              ].join(' ')}
+            >
+              {subtitle}
+            </span>
+          ) : null}
         </EditorialHeading>
 
-        <ArticleMeta className="mt-5" date={publishedDate} readingTime={duration} />
+        <ArticleMeta
+          className="mt-5"
+          date={publishedDate}
+          items={viewCount ? [{ key: 'views', label: viewCount }] : []}
+          readingTime={duration}
+          tone={isCinematic ? 'inverse' : 'muted'}
+        />
 
         {video.description ? (
-          <p className="mt-6 max-h-24 overflow-hidden text-pretty text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
+          <p
+            className={[
+              'mt-6 max-h-24 overflow-hidden text-pretty text-sm leading-6 sm:text-base sm:leading-7',
+              isCinematic ? 'text-white/60' : 'text-muted-foreground',
+            ].join(' ')}
+          >
             {video.description}
           </p>
         ) : null}
 
         <a
           aria-label={`Watch video: ${video.title}`}
-          className="mt-7 inline-flex w-fit items-center gap-2 border-b border-primary/30 pb-1 text-xs font-semibold uppercase tracking-[0.13em] text-primary transition-colors duration-300 hover:border-primary motion-reduce:transition-none"
+          className={[
+            'mt-7 inline-flex w-fit items-center gap-2 border-b pb-1 text-xs font-semibold uppercase tracking-[0.13em] transition-colors duration-300 motion-reduce:transition-none',
+            isCinematic
+              ? 'border-accent/40 text-accent hover:border-accent'
+              : 'border-primary/30 text-primary hover:border-primary',
+          ].join(' ')}
           href={video.watchURL}
           rel="noreferrer"
           target="_blank"

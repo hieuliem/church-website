@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 
+import { splitEditorialTitle } from '@/features/editorial/lib/splitEditorialTitle'
 import type { Broadcast } from '@/integrations/broadcast'
 import { SiteContainer } from '@/shared/components'
 
@@ -95,8 +96,13 @@ export function LivestreamHero({ broadcast, initialNow }: LivestreamHeroProps) {
   return (
     <section
       aria-labelledby="livestream-heading"
-      className="relative isolate min-h-[620px] overflow-hidden bg-neutral-950 text-white"
+      className="relative isolate min-h-[620px] overflow-hidden bg-neutral-900 text-white"
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(184,145,72,0.2),transparent_38%),radial-gradient(circle_at_88%_72%,rgba(255,255,255,0.08),transparent_34%),linear-gradient(to_bottom,#37332c_0%,#282624_52%,#1c1b1a_100%)]"
+      />
+
       {status === 'upcoming' && thumbnailURL ? (
         <Image
           src={thumbnailURL}
@@ -104,7 +110,7 @@ export function LivestreamHero({ broadcast, initialNow }: LivestreamHeroProps) {
           fill
           priority
           sizes="100vw"
-          className="object-cover opacity-55"
+          className="object-cover opacity-65"
         />
       ) : null}
 
@@ -112,12 +118,12 @@ export function LivestreamHero({ broadcast, initialNow }: LivestreamHeroProps) {
         <>
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/30"
+            className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/15"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25"
+            className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15"
           />
         </>
       ) : null}
@@ -148,6 +154,7 @@ function UpcomingBroadcast({ broadcast, countdown }: UpcomingBroadcastProps) {
   const scheduledTime = broadcast.scheduledStartTime
     ? formatScheduledTime(broadcast.scheduledStartTime)
     : ''
+  const { title, subtitle } = splitEditorialTitle(broadcast.title)
 
   return (
     <div className="max-w-3xl">
@@ -162,9 +169,15 @@ function UpcomingBroadcast({ broadcast, countdown }: UpcomingBroadcastProps) {
 
       <h1
         id="livestream-heading"
-        className="mt-4 text-balance font-serif text-4xl font-semibold leading-tight sm:text-5xl lg:text-7xl"
+        className="mt-4 font-serif text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl"
       >
-        {broadcast.title}
+        <span className="block lg:whitespace-nowrap">{title}</span>
+
+        {subtitle ? (
+          <span className="mt-3 block font-sans text-sm font-semibold uppercase leading-6 tracking-[0.2em] text-accent sm:text-base lg:text-lg">
+            {subtitle}
+          </span>
+        ) : null}
       </h1>
 
       {scheduledTime ? (
@@ -196,9 +209,8 @@ function BroadcastPlayer({ broadcast, status }: BroadcastPlayerProps) {
   const badgeLabel = isLive ? 'Live' : 'Replay'
 
   const heading =
-    broadcast.description ||
-    broadcast.title ||
-    (isLive ? 'Sunday Mass is live now' : 'Watch the latest parish broadcast')
+    broadcast.title || (isLive ? 'Sunday Mass is live now' : 'Watch the latest parish broadcast')
+  const { title, subtitle } = splitEditorialTitle(heading)
 
   return (
     <div className="w-full">
@@ -226,10 +238,22 @@ function BroadcastPlayer({ broadcast, status }: BroadcastPlayerProps) {
 
             <h1
               id="livestream-heading"
-              className="mt-4 font-serif text-3xl font-semibold sm:text-4xl lg:text-5xl"
+              className="mt-4 font-serif text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl"
             >
-              {heading}
+              <span className="block lg:whitespace-nowrap">{title}</span>
+
+              {subtitle ? (
+                <span className="mt-2 block font-sans text-xs font-semibold uppercase leading-5 tracking-[0.18em] text-accent sm:text-sm lg:text-base">
+                  {subtitle}
+                </span>
+              ) : null}
             </h1>
+
+            {broadcast.description ? (
+              <p className="mt-4 max-w-3xl text-pretty text-sm leading-6 text-white/65 sm:text-base sm:leading-7">
+                {broadcast.description}
+              </p>
+            ) : null}
           </div>
 
           <a

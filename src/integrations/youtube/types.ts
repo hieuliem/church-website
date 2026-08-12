@@ -51,6 +51,10 @@ export type YouTubeVideoResource = {
     duration?: string
   }
 
+  statistics?: {
+    viewCount?: string
+  }
+
   liveStreamingDetails?: {
     actualStartTime?: string
     actualEndTime?: string
@@ -70,6 +74,7 @@ export type YouTubeChannelVideo = {
   description: string | null
   publishedAt: string | null
   duration: string | null
+  viewCount: string | null
   thumbnailURL: string | null
 
   scheduledStartTime: string | null

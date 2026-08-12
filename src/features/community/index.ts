@@ -1,4 +1,4 @@
-export { CommunitySection } from './components'
+export { CommunitySection, CommunitySectionLoader } from './components'
 export { mapHomepageCommunity } from './lib/mapHomepageCommunity'
 
 export type {
