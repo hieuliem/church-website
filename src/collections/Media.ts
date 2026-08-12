@@ -88,7 +88,9 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
-    formatOptions: webpFormatOptions,
+    // Client uploads write the source directly to Vercel Blob before Payload
+    // processes it. Keep that source filename and format in sync with Blob;
+    // the responsive sizes below are still generated as optimized WebP files.
     resizeOptions: {
       width: 1920,
       withoutEnlargement: true,
