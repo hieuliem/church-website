@@ -1,11 +1,14 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import sharp from 'sharp'
 import path from 'path'
 import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { Bulletins } from './collections/Bulletins'
 import { Livestreams } from './collections/Livestreams'
+import { EventSplashes } from './collections/EventSplashes'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -17,9 +20,38 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 
 import { Homepage } from './globals/Homepage'
+import { ContactPage } from './globals/ContactPage'
+import { contactEndpoint } from './endpoints/contact'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const smtpHost = process.env.SMTP_HOST
+const smtpPort = Number(process.env.SMTP_PORT || 587)
+const smtpUser = process.env.SMTP_USER
+const smtpPassword = process.env.SMTP_PASSWORD
+
+const emailAdapter = smtpHost
+  ? nodemailerAdapter({
+      defaultFromAddress: process.env.SMTP_FROM_ADDRESS || smtpUser || 'website@chungnhan.org',
+      defaultFromName: process.env.SMTP_FROM_NAME || 'CHỨNG NHÂN Website',
+      transportOptions: {
+        host: smtpHost,
+        port: smtpPort,
+        secure: process.env.SMTP_SECURE === 'true',
+        ...(smtpUser && smtpPassword
+          ? {
+              auth: {
+                user: smtpUser,
+                pass: smtpPassword,
+              },
+            }
+          : {}),
+      },
+    })
+  : process.env.NODE_ENV === 'development'
+    ? nodemailerAdapter()
+    : undefined
 
 export default buildConfig({
   admin: {
@@ -29,7 +61,18 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin'],
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeDashboard: ['/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard'],
+      views: {
+        broadcastCenter: {
+          Component: '/admin/broadcast-center/BroadcastCenter#BroadcastCenter',
+          path: '/broadcast-center',
+          exact: true,
+          meta: {
+            title: 'Broadcast Center',
+            description: 'Monitor the CHỨNG NHÂN broadcast system.',
+          },
+        },
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -60,14 +103,16 @@ export default buildConfig({
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
+  email: emailAdapter,
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Livestreams],
+  collections: [Pages, Posts, Bulletins, Media, Categories, Users, Livestreams, EventSplashes],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, Homepage],
+  globals: [Header, Footer, Homepage, ContactPage],
+  endpoints: [contactEndpoint],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

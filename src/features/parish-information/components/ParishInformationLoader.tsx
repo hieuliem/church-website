@@ -2,26 +2,19 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { ParishInformationSection } from './ParishInformationSection'
+import { safeLoad } from '@/lib/safe-loader'
 
 export async function ParishInformationLoader() {
-    try {
-        const payload = await getPayload({
-            config: configPromise,
-        })
+  const homepage = await safeLoad(async () => {
+    const payload = await getPayload({
+      config: configPromise,
+    })
 
-        const homepage = await payload.findGlobal({
-            slug: 'homepage',
-            depth: 1,
-        })
+    return payload.findGlobal({
+      slug: 'homepage',
+      depth: 1,
+    })
+  }, 'ParishInformationSection')
 
-        return (
-            <ParishInformationSection
-                data={homepage.parishInformation}
-            />
-        )
-    } catch (error) {
-        console.error('Unable to load parish information:', error)
-
-        return null
-    }
+  return <ParishInformationSection data={homepage?.pastorWelcome} />
 }

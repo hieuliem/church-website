@@ -1,4 +1,5 @@
 import type { StaticImageData } from 'next/image'
+import type { ComponentProps } from 'react'
 
 import { cn } from '@/utilities/ui'
 import React from 'react'
@@ -30,7 +31,15 @@ export const MediaBlock: React.FC<Props> = (props) => {
   } = props
 
   let caption
-  if (media && typeof media === 'object') caption = media.caption
+
+  if (media && typeof media === 'object') {
+    caption = media.caption
+  }
+
+  type RichTextData = ComponentProps<typeof RichText>['data']
+
+  const richTextCaption: RichTextData | null =
+    caption && typeof caption === 'object' && 'root' in caption ? (caption as RichTextData) : null
 
   return (
     <div
@@ -49,7 +58,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
           src={staticImage}
         />
       )}
-      {caption && (
+      {richTextCaption ? (
         <div
           className={cn(
             'mt-6',
@@ -59,9 +68,9 @@ export const MediaBlock: React.FC<Props> = (props) => {
             captionClassName,
           )}
         >
-          <RichText data={caption} enableGutter={false} />
+          <RichText data={richTextCaption} enableGutter={false} />
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

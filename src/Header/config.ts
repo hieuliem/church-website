@@ -5,13 +5,32 @@ import { revalidateHeader } from './hooks/revalidateHeader'
 
 export const Header: GlobalConfig = {
   slug: 'header',
+
+  label: 'Top Navigation',
+
   access: {
     read: () => true,
   },
+
+  admin: {
+    group: 'Church Website',
+    description:
+      'Manage the primary navigation. When empty, the established site journey is used automatically.',
+  },
+
   fields: [
     {
       name: 'navItems',
       type: 'array',
+      label: 'Navigation Links',
+      defaultValue: [
+        { link: { type: 'custom', label: 'Reflections', url: '/posts' } },
+        { link: { type: 'custom', label: 'Bulletins', url: '/bulletins' } },
+        { link: { type: 'custom', label: 'Livestream', url: '/livestream' } },
+        { link: { type: 'custom', label: 'Ministries', url: '/ministries' } },
+        { link: { type: 'custom', label: 'Our Pastor', url: '/about/pastor' } },
+        { link: { type: 'custom', label: 'Contact', url: '/contact' } },
+      ],
       fields: [
         link({
           appearances: false,
@@ -19,7 +38,8 @@ export const Header: GlobalConfig = {
       ],
       maxRows: 6,
       admin: {
-        initCollapsed: true,
+        description: 'Add up to six quiet, clear destinations to the site header.',
+        initCollapsed: false,
         components: {
           RowLabel: '@/Header/RowLabel#RowLabel',
         },

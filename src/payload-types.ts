@@ -69,10 +69,12 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    bulletins: Bulletin;
     media: Media;
     categories: Category;
     users: User;
     livestreams: Livestream;
+    'event-splashes': EventSplash;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -92,10 +94,12 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    bulletins: BulletinsSelect<false> | BulletinsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
+    'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -115,11 +119,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     homepage: Homepage;
+    'contact-page': ContactPage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -296,6 +302,23 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Describe the moment, people, or story shown in the photograph.
+   */
+  editorialCaption?: string | null;
+  /**
+   * Photographer, parish ministry, archive, or original source.
+   */
+  credit?: string | null;
+  /**
+   * Where the photograph was taken, such as Richmond, Virginia.
+   */
+  location?: string | null;
+  /**
+   * The date the photograph was taken, when known.
+   */
+  takenAt?: string | null;
+  prefix?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -777,6 +800,25 @@ export interface Form {
   createdAt: string;
 }
 /**
+ * Publish the current parish bulletin and maintain the public archive.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bulletins".
+ */
+export interface Bulletin {
+  id: number;
+  title: string;
+  issueDate: string;
+  file: number | Media;
+  /**
+   * Optional introduction shown in the public bulletin archive.
+   */
+  summary?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "livestreams".
  */
@@ -804,6 +846,35 @@ export interface Livestream {
   preLiveMessage?: string | null;
   liveMessage?: string | null;
   buttonLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-splashes".
+ */
+export interface EventSplash {
+  id: number;
+  title: string;
+  enabled?: boolean | null;
+  displayMode: 'modal' | 'banner';
+  startsAt: string;
+  endsAt: string;
+  eyebrow?: string | null;
+  heading: string;
+  message?: string | null;
+  image?: (number | null) | Media;
+  buttonLabel?: string | null;
+  buttonURL?: string | null;
+  dismissible?: boolean | null;
+  /**
+   * After dismissal, do not show this splash again in the same browser.
+   */
+  showOnce?: boolean | null;
+  /**
+   * Higher priority appears first when multiple splashes are active.
+   */
+  priority?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1006,6 +1077,10 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'bulletins';
+        value: number | Bulletin;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -1020,6 +1095,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'livestreams';
         value: number | Livestream;
+      } | null)
+    | ({
+        relationTo: 'event-splashes';
+        value: number | EventSplash;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1251,11 +1330,29 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bulletins_select".
+ */
+export interface BulletinsSelect<T extends boolean = true> {
+  title?: T;
+  issueDate?: T;
+  file?: T;
+  summary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  editorialCaption?: T;
+  credit?: T;
+  location?: T;
+  takenAt?: T;
+  prefix?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1401,6 +1498,28 @@ export interface LivestreamsSelect<T extends boolean = true> {
   preLiveMessage?: T;
   liveMessage?: T;
   buttonLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-splashes_select".
+ */
+export interface EventSplashesSelect<T extends boolean = true> {
+  title?: T;
+  enabled?: T;
+  displayMode?: T;
+  startsAt?: T;
+  endsAt?: T;
+  eyebrow?: T;
+  heading?: T;
+  message?: T;
+  image?: T;
+  buttonLabel?: T;
+  buttonURL?: T;
+  dismissible?: T;
+  showOnce?: T;
+  priority?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1680,11 +1799,16 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Manage the primary navigation. When empty, the established site journey is used automatically.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
 export interface Header {
   id: number;
+  /**
+   * Add up to six quiet, clear destinations to the site header.
+   */
   navItems?:
     | {
         link: {
@@ -1709,11 +1833,49 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
+ * Manage the closing experience, navigation, blessing, and editorial signature.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: number;
+  enabled?: boolean | null;
+  introduction?: string | null;
+  /**
+   * Create up to three small navigation groups such as Worship, Parish Life, and Visit.
+   */
+  navigationGroups?:
+    | {
+        label: string;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  blessing?: string | null;
+  signature?: string | null;
+  /**
+   * Existing footer links. These are used as a fallback until Footer Navigation is configured.
+   */
   navItems?:
     | {
         link: {
@@ -1831,6 +1993,106 @@ export interface Homepage {
         | null;
     };
   };
+  featuredArticle?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    /**
+     * Choose a published post to feature on the homepage.
+     */
+    article?: (number | null) | Post;
+    /**
+     * Optional. Leave blank to use the selected article SEO description.
+     */
+    customSummary?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * Optional short quotation displayed as the visual centerpiece of the featured article.
+     */
+    pullQuote?: string | null;
+  };
+  community?: {
+    enabled?: boolean | null;
+    truth?: string | null;
+    truthCaption?: string | null;
+    featuredStory?: {
+      eyebrow?: string | null;
+      title: string;
+      description: string;
+      image?: (number | null) | Media;
+      href: string;
+      ctaLabel: string;
+    };
+    /**
+     * Add up to three invitation cards. The homepage intentionally displays no more than three.
+     */
+    ministries?:
+      | {
+          /**
+           * Stable identifier such as music, faith-formation, or service.
+           */
+          key: string;
+          eyebrow: string;
+          title: string;
+          description: string;
+          image?: (number | null) | Media;
+          href: string;
+          ctaLabel: string;
+          id?: string | null;
+        }[]
+      | null;
+    closing?: {
+      heading: string;
+      description: string;
+      href: string;
+      ctaLabel: string;
+    };
+  };
+  visit: {
+    enabled?: boolean | null;
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    parishName: string;
+    address: string;
+    directionsURL: string;
+    /**
+     * Mass schedule displayed in the Plan Your Visit information panel.
+     */
+    massTimes?:
+      | {
+          day: string;
+          times?:
+            | {
+                time: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Add up to three reassuring details for first-time visitors.
+     */
+    details?:
+      | {
+          /**
+           * Stable identifier such as arrival, families, or worship.
+           */
+          key: string;
+          icon: 'church' | 'clock' | 'map' | 'users';
+          eyebrow: string;
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    primaryCTALabel: string;
+    primaryCTAHref: string;
+    secondaryCTALabel: string;
+    secondaryCTAHref: string;
+  };
   livestream?: {
     enabled?: boolean | null;
     /**
@@ -1840,6 +2102,37 @@ export interface Homepage {
     scheduledAt?: string | null;
     title?: string | null;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Manage the public contact page and the parish recipients visitors may choose from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page".
+ */
+export interface ContactPage {
+  id: number;
+  eyebrow?: string | null;
+  heading?: string | null;
+  description?: string | null;
+  formHeading?: string | null;
+  formDescription?: string | null;
+  /**
+   * Visitors see the recipient name and description. Email addresses remain private and are validated on the server.
+   */
+  recipients: {
+    enabled?: boolean | null;
+    label: string;
+    description?: string | null;
+    /**
+     * Private. This address is never sent to the visitor’s browser.
+     */
+    email: string;
+    id?: string | null;
+  }[];
+  confirmationHeading?: string | null;
+  confirmationMessage?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1871,6 +2164,30 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
+  enabled?: T;
+  introduction?: T;
+  navigationGroups?:
+    | T
+    | {
+        label?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  blessing?: T;
+  signature?: T;
   navItems?:
     | T
     | {
@@ -1991,6 +2308,92 @@ export interface HomepageSelect<T extends boolean = true> {
                   };
             };
       };
+  featuredArticle?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        article?: T;
+        customSummary?: T;
+        buttonLabel?: T;
+        pullQuote?: T;
+      };
+  community?:
+    | T
+    | {
+        enabled?: T;
+        truth?: T;
+        truthCaption?: T;
+        featuredStory?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              href?: T;
+              ctaLabel?: T;
+            };
+        ministries?:
+          | T
+          | {
+              key?: T;
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              href?: T;
+              ctaLabel?: T;
+              id?: T;
+            };
+        closing?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              href?: T;
+              ctaLabel?: T;
+            };
+      };
+  visit?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        parishName?: T;
+        address?: T;
+        directionsURL?: T;
+        massTimes?:
+          | T
+          | {
+              day?: T;
+              times?:
+                | T
+                | {
+                    time?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        details?:
+          | T
+          | {
+              key?: T;
+              icon?: T;
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        primaryCTALabel?: T;
+        primaryCTAHref?: T;
+        secondaryCTALabel?: T;
+        secondaryCTAHref?: T;
+      };
   livestream?:
     | T
     | {
@@ -1999,6 +2402,31 @@ export interface HomepageSelect<T extends boolean = true> {
         scheduledAt?: T;
         title?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-page_select".
+ */
+export interface ContactPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  description?: T;
+  formHeading?: T;
+  formDescription?: T;
+  recipients?:
+    | T
+    | {
+        enabled?: T;
+        label?: T;
+        description?: T;
+        email?: T;
+        id?: T;
+      };
+  confirmationHeading?: T;
+  confirmationMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2029,6 +2457,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'bulletins';
+          value: number | Bulletin;
         } | null);
     global?: string | null;
     user?: (number | null) | User;

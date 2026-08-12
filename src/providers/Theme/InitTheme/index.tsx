@@ -1,50 +1,28 @@
-import Script from 'next/script'
-import React from 'react'
+import { defaultTheme, themeLocalStorageKey } from '../shared'
 
-import { defaultTheme, themeLocalStorageKey } from '../ThemeSelector/types'
+export const initThemeScript = `
+(function () {
+  try {
+    var storedTheme = window.localStorage.getItem(
+      ${JSON.stringify(themeLocalStorageKey)}
+    );
 
-export const InitTheme: React.FC = () => {
-  return (
-    // eslint-disable-next-line @next/next/no-before-interactive-script-outside-document
-    <Script
-      dangerouslySetInnerHTML={{
-        __html: `
-  (function () {
-    function getImplicitPreference() {
-      var mediaQuery = '(prefers-color-scheme: dark)'
-      var mql = window.matchMedia(mediaQuery)
-      var hasImplicitPreference = typeof mql.matches === 'boolean'
+    var theme = storedTheme;
 
-      if (hasImplicitPreference) {
-        return mql.matches ? 'dark' : 'light'
-      }
+    if (theme !== 'light' && theme !== 'dark') {
+      var prefersDark = window.matchMedia(
+        '(prefers-color-scheme: dark)'
+      ).matches;
 
-      return null
+      theme = prefersDark ? 'dark' : ${JSON.stringify(defaultTheme)};
     }
 
-    function themeIsValid(theme) {
-      return theme === 'light' || theme === 'dark'
-    }
-
-    var themeToSet = '${defaultTheme}'
-    var preference = window.localStorage.getItem('${themeLocalStorageKey}')
-
-    if (themeIsValid(preference)) {
-      themeToSet = preference
-    } else {
-      var implicitPreference = getImplicitPreference()
-
-      if (implicitPreference) {
-        themeToSet = implicitPreference
-      }
-    }
-
-    document.documentElement.setAttribute('data-theme', themeToSet)
-  })();
-  `,
-      }}
-      id="theme-script"
-      strategy="beforeInteractive"
-    />
-  )
-}
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (error) {
+    document.documentElement.setAttribute(
+      'data-theme',
+      ${JSON.stringify(defaultTheme)}
+    );
+  }
+})();
+`

@@ -1,17 +1,26 @@
-import { PastorWelcomeSection } from '@/features/pastor'
-import PageTemplate, { generateMetadata } from './[slug]/page'
-import { HomepageHeroSection } from '@/features/hero'
-import { ParishInformationLoader } from '@/features/parish-information'
+import { LivestreamHeroGate } from '@/features/livestream/components/LivestreamHeroGate'
+import { CommunitySectionLoader } from '@/features/community'
+import { FeaturedArticleSection } from '@/features/articles'
+import { HomepageContent } from '@/features/homepage'
+import { VideoSection } from '@/features/videos'
+import { VisitSectionLoader } from '@/features/visit'
 
 export default function HomePage() {
-    return (
-        <main>
-            <HomepageHeroSection />
-            <PastorWelcomeSection />
-            <ParishInformationLoader />
-            {/* Existing homepage content can remain below temporarily. */}
-        </main>
-    )
+  return (
+    <main>
+      <LivestreamHeroGate />
+
+      <HomepageContent />
+
+      <FeaturedArticleSection />
+
+      <VideoSection />
+
+      <CommunitySectionLoader />
+
+      <VisitSectionLoader />
+    </main>
+  )
 }
 
-export { generateMetadata }
+export { generateMetadata } from './[slug]/page'
