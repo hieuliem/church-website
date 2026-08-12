@@ -22,6 +22,7 @@ import { getServerSideURL } from './utilities/getURL'
 import { Homepage } from './globals/Homepage'
 import { ContactPage } from './globals/ContactPage'
 import { contactEndpoint } from './endpoints/contact'
+import { migrationTransferEndpoint } from './endpoints/migrationTransfer'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -112,7 +113,7 @@ export default buildConfig({
   collections: [Pages, Posts, Bulletins, Media, Categories, Users, Livestreams, EventSplashes],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Homepage, ContactPage],
-  endpoints: [contactEndpoint],
+  endpoints: [contactEndpoint, migrationTransferEndpoint],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
