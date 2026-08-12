@@ -14,6 +14,13 @@ import { authenticated } from '../access/authenticated'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const webpFormatOptions = {
+  format: 'webp' as const,
+  options: {
+    quality: 82,
+  },
+}
+
 export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
@@ -81,37 +88,49 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(dirname, '../../public/media'),
     adminThumbnail: 'thumbnail',
     focalPoint: true,
+    formatOptions: webpFormatOptions,
+    resizeOptions: {
+      width: 1920,
+      withoutEnlargement: true,
+    },
     imageSizes: [
       {
         name: 'thumbnail',
         width: 300,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'square',
         width: 500,
         height: 500,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'small',
         width: 600,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'medium',
         width: 900,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'large',
         width: 1400,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'xlarge',
         width: 1920,
+        formatOptions: webpFormatOptions,
       },
       {
         name: 'og',
         width: 1200,
         height: 630,
         crop: 'center',
+        formatOptions: webpFormatOptions,
       },
     ],
   },
