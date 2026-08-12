@@ -37,7 +37,31 @@ export const migrationTransferEndpoint: Endpoint = {
     }
 
     try {
-      const body = (req.data || (req.json ? await req.json() : {})) as MigrationBody
+      const contentType = req.headers.get('content-type') || ''
+      let body: MigrationBody
+      let uploadedFile = req.file
+
+      if (contentType.includes('multipart/form-data')) {
+        if (!req.formData) {
+          return Response.json({ message: 'Invalid multipart request.' }, { status: 400 })
+        }
+        const form = await req.formData()
+        const payloadValue = form.get('_payload')
+        body = JSON.parse(typeof payloadValue === 'string' ? payloadValue : '{}') as MigrationBody
+
+        const fileValue = form.get('file')
+        if (fileValue instanceof File) {
+          const data = Buffer.from(await fileValue.arrayBuffer())
+          uploadedFile = {
+            name: fileValue.name,
+            data,
+            mimetype: fileValue.type,
+            size: data.byteLength,
+          }
+        }
+      } else {
+        body = (req.data || (req.json ? await req.json() : {})) as MigrationBody
+      }
 
       if (body.action === 'users') {
         const result = await req.payload.find({
@@ -53,7 +77,7 @@ export const migrationTransferEndpoint: Endpoint = {
       }
 
       if (body.action === 'media') {
-        if (!req.file) {
+        if (!uploadedFile) {
           return Response.json({ message: 'A media file is required.' }, { status: 400 })
         }
 
@@ -62,7 +86,7 @@ export const migrationTransferEndpoint: Endpoint = {
           depth: 0,
           limit: 1,
           overrideAccess: true,
-          where: { filename: { equals: req.file.name } },
+          where: { filename: { equals: uploadedFile.name } },
         })
 
         if (existing.docs[0]) return Response.json({ doc: existing.docs[0], reused: true })
@@ -72,7 +96,7 @@ export const migrationTransferEndpoint: Endpoint = {
           context: { disableRevalidate: true },
           data: body.data || {},
           depth: 0,
-          file: req.file,
+          file: uploadedFile,
           overrideAccess: true,
         })
 
