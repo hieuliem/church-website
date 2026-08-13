@@ -22,7 +22,6 @@ import { getServerSideURL } from './utilities/getURL'
 import { Homepage } from './globals/Homepage'
 import { ContactPage } from './globals/ContactPage'
 import { contactEndpoint } from './endpoints/contact'
-import { ministryMediaTransferEndpoint } from './endpoints/ministryMediaTransfer'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -113,7 +112,7 @@ export default buildConfig({
   collections: [Pages, Posts, Bulletins, Media, Categories, Users, Livestreams, EventSplashes],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Homepage, ContactPage],
-  endpoints: [contactEndpoint, ministryMediaTransferEndpoint],
+  endpoints: [contactEndpoint],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,
