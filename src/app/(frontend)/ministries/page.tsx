@@ -8,6 +8,7 @@ import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-sys
 import { defaultCommunityData } from '@/features/community/components/CommunitySection'
 import { MinistryInvitation } from '@/features/community/components/MinistryInvitation'
 import { mapHomepageCommunity } from '@/features/community/lib/mapHomepageCommunity'
+import { getMinistryGroups, MinistryGroupGallery } from '@/features/ministry-groups'
 import { safeLoad } from '@/lib/safe-loader'
 import { SiteContainer } from '@/shared/components'
 
@@ -31,7 +32,7 @@ async function getMinistriesPageData() {
 }
 
 export default async function MinistriesPage() {
-  const data = await getMinistriesPageData()
+  const [data, ministryGroups] = await Promise.all([getMinistriesPageData(), getMinistryGroups()])
 
   return (
     <main>
@@ -96,6 +97,8 @@ export default async function MinistriesPage() {
               ))}
             </div>
           ) : null}
+
+          <MinistryGroupGallery groups={ministryGroups} />
 
           <div className="mx-auto mt-16 max-w-3xl border-t border-border pt-12 text-center sm:mt-20 sm:pt-16">
             <EditorialHeading as="h2" align="center" size="lg">

@@ -8,7 +8,12 @@ function isVisitDetailIcon(value: unknown): value is VisitDetailIcon {
   return typeof value === 'string' && visitIcons.includes(value as VisitDetailIcon)
 }
 
-export function mapHomepageVisit(visit: Homepage['visit']): VisitSectionData | null {
+type ParishMassSchedule = NonNullable<Homepage['parishInformation']>['massSchedule']
+
+export function mapHomepageVisit(
+  visit: Homepage['visit'],
+  massSchedule?: ParishMassSchedule | null,
+): VisitSectionData | null {
   if (
     !visit ||
     visit.enabled === false ||
@@ -35,7 +40,7 @@ export function mapHomepageVisit(visit: Homepage['visit']): VisitSectionData | n
     address: visit.address,
     directionsURL: visit.directionsURL,
 
-    massTimes: (visit.massTimes ?? [])
+    massTimes: (massSchedule?.entries ?? [])
       .filter(
         (
           entry,
@@ -46,8 +51,11 @@ export function mapHomepageVisit(visit: Homepage['visit']): VisitSectionData | n
       .map((entry) => ({
         day: entry.day,
         times: (entry.times ?? [])
-          .map((item) => item.time)
-          .filter((time): time is string => Boolean(time)),
+          .filter((item): item is typeof item & { time: string } => Boolean(item.time))
+          .map((item) => ({
+            time: item.time,
+            ...(item.language ? { language: item.language } : {}),
+          })),
       }))
       .filter((entry) => entry.times.length > 0),
 

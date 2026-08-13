@@ -94,8 +94,9 @@ export const visitField: Field = {
       label: 'Mass Schedule',
       minRows: 0,
       admin: {
-        condition: enabledCondition,
-        description: 'Mass schedule displayed in the Plan Your Visit information panel.',
+        hidden: true,
+        description:
+          'The Plan Your Visit schedule is managed in Parish Information → Mass Schedule.',
       },
       fields: [
         {

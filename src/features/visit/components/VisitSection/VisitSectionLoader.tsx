@@ -22,7 +22,7 @@ export async function VisitSectionLoader() {
     return null
   }
 
-  const visit = mapHomepageVisit(homepage.visit)
+  const visit = mapHomepageVisit(homepage.visit, homepage.parishInformation?.massSchedule)
 
   if (!visit) {
     return null

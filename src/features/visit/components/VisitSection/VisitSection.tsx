@@ -29,15 +29,15 @@ const defaultVisitData: VisitSectionData = {
   massTimes: [
     {
       day: 'Saturday Vigil',
-      times: ['8:00 PM'],
+      times: [{ time: '8:00 PM' }],
     },
     {
       day: 'Sunday',
-      times: ['8:00 AM', '10:30 AM'],
+      times: [{ time: '8:00 AM' }, { time: '10:30 AM' }],
     },
     {
       day: 'Monday–Friday',
-      times: ['8:00 AM'],
+      times: [{ time: '8:00 AM' }],
     },
   ],
 
@@ -166,9 +166,21 @@ export function VisitSection({ data = defaultVisitData }: VisitSectionProps) {
                   >
                     <p className="font-serif text-lg font-semibold text-foreground">{entry.day}</p>
 
-                    <p className="text-sm font-semibold text-muted-foreground">
-                      {entry.times.join(' · ')}
-                    </p>
+                    <div className="space-y-2 sm:text-right">
+                      {entry.times.map((item, index) => (
+                        <p key={`${entry.day}-${item.time}-${index}`}>
+                          <span className="text-sm font-semibold text-muted-foreground">
+                            {item.time}
+                          </span>
+
+                          {item.language ? (
+                            <span className="mt-0.5 block text-xs leading-5 text-muted-foreground/75">
+                              {item.language}
+                            </span>
+                          ) : null}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>

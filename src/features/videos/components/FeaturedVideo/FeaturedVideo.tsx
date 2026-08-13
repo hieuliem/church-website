@@ -188,7 +188,8 @@ export function FeaturedVideo({
 
               <EditorialHeading
                 as="h3"
-                className="mt-5 max-w-[18ch]"
+                balance={false}
+                className="mt-5 max-w-none text-3xl sm:text-4xl lg:text-[clamp(1.35rem,2.1vw,2rem)]"
                 size="lg"
                 tone={isCinematic ? 'inverse' : 'default'}
               >

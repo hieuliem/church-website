@@ -2,9 +2,10 @@ import Link from 'next/link'
 
 import { CMSLink } from '@/components/Link'
 import { ChurchLogo, siteIdentity } from '@/features/brand'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { SceneTransition } from '@/design-system'
+
+import { CopyrightBar } from './CopyrightBar'
 
 export async function Footer() {
   const footerData = await getCachedGlobal('footer', 1)()
@@ -25,8 +26,6 @@ export async function Footer() {
 
   const signature =
     footerData?.signature ?? 'Crafted with faith. Designed with purpose. Built to bear witness.'
-
-  const year = new Date().getFullYear()
 
   return (
     <>
@@ -129,17 +128,7 @@ export async function Footer() {
             <p className="mx-auto mt-7 max-w-xl text-sm leading-7 text-white/50">{signature}</p>
           </div>
 
-          <div className="flex flex-col gap-5 border-t border-white/10 pt-6 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © {year} {siteIdentity.englishName}. All rights reserved.
-            </p>
-
-            <div className="flex items-center gap-4">
-              <span className="hidden sm:inline">{siteIdentity.fullVietnameseName}</span>
-
-              <ThemeSelector />
-            </div>
-          </div>
+          <CopyrightBar />
         </div>
       </footer>
     </>

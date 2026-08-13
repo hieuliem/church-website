@@ -2062,7 +2062,7 @@ export interface Homepage {
     address: string;
     directionsURL: string;
     /**
-     * Mass schedule displayed in the Plan Your Visit information panel.
+     * The Plan Your Visit schedule is managed in Parish Information → Mass Schedule.
      */
     massTimes?:
       | {
