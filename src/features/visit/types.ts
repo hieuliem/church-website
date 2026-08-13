@@ -10,7 +10,10 @@ export type VisitDetailData = {
 
 export type VisitMassTime = {
   day: string
-  times: string[]
+  times: {
+    time: string
+    language?: string
+  }[]
 }
 
 export type VisitSectionData = {

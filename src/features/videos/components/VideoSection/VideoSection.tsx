@@ -28,7 +28,7 @@ export async function VideoSection({
     <>
       <SceneTransition glow size="lg" variant="light-to-dark" />
 
-      <section className="relative isolate -mt-px overflow-hidden bg-neutral-950 pb-24 text-white sm:pb-28 lg:pb-36">
+      <section className="relative isolate -mt-px overflow-hidden bg-neutral-950 pb-12 text-white sm:pb-16 lg:pb-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(184,145,72,0.17),transparent_31%),radial-gradient(circle_at_84%_72%,rgba(255,255,255,0.055),transparent_32%)]"

@@ -7,6 +7,8 @@ import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
+import { CompactFooter } from '@/Footer/CompactFooter'
+import { RouteAwareFooter } from '@/Footer/RouteAwareFooter'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
 import { initThemeScript } from '@/providers/Theme/InitTheme'
@@ -50,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           <Header />
           {children}
-          <Footer />
+          <RouteAwareFooter compact={<CompactFooter />} full={<Footer />} />
         </Providers>
       </body>
     </html>

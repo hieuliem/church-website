@@ -32,7 +32,7 @@ export function VideoGallery({ featured, secondary }: VideoGalleryProps) {
 
   return (
     <div>
-      <div className="relative mt-16 sm:mt-20" ref={playerRef}>
+      <div className="relative mt-10 sm:mt-12" ref={playerRef}>
         <div
           aria-hidden="true"
           className="absolute -inset-6 rounded-[2.5rem] bg-accent/10 blur-3xl"
