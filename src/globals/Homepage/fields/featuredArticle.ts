@@ -54,6 +54,17 @@ export const featuredArticleField: Field = {
       },
     },
     {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Featured Image Override',
+      admin: {
+        condition: (_, siblingData) => siblingData?.enabled !== false,
+        description:
+          'Optional. Choose a different homepage image, or leave blank to use the selected article’s Hero Image or SEO Image.',
+      },
+    },
+    {
       name: 'customSummary',
       type: 'textarea',
       label: 'Homepage Summary Override',

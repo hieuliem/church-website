@@ -28,7 +28,9 @@ function getArticle(article: FeaturedArticleData['article']): Post | null {
   return article as Post
 }
 
-function getMediaURL(media: Post['heroImage'] | PostMetaImage): string | null {
+type FeaturedArticleImage = FeaturedArticleData['image'] | Post['heroImage'] | PostMetaImage
+
+function getMediaURL(media: FeaturedArticleImage): string | null {
   if (!media || typeof media === 'string' || typeof media === 'number') {
     return null
   }
@@ -36,7 +38,7 @@ function getMediaURL(media: Post['heroImage'] | PostMetaImage): string | null {
   return (media as Media).url ?? null
 }
 
-function getMediaAlt(media: Post['heroImage'] | PostMetaImage, fallback: string): string {
+function getMediaAlt(media: FeaturedArticleImage, fallback: string): string {
   if (media && typeof media !== 'string' && typeof media !== 'number') {
     return (media as Media).alt || fallback
   }
@@ -44,15 +46,45 @@ function getMediaAlt(media: Post['heroImage'] | PostMetaImage, fallback: string)
   return fallback
 }
 
-function getMediaCaption(media: Post['heroImage'] | PostMetaImage): string | null {
+function extractRichTextText(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.map(extractRichTextText).filter(Boolean).join(' ')
+  }
+
+  if (!value || typeof value !== 'object') {
+    return ''
+  }
+
+  const node = value as { text?: unknown }
+
+  if (typeof node.text === 'string') {
+    return node.text
+  }
+
+  return Object.values(node).map(extractRichTextText).filter(Boolean).join(' ')
+}
+
+function getMediaCaption(media: FeaturedArticleImage): string | null {
   if (!media || typeof media === 'string' || typeof media === 'number') {
     return null
   }
 
-  return (media as Media).editorialCaption ?? null
+  const caption = (media as Media).editorialCaption?.trim()
+
+  if (!caption) {
+    return null
+  }
+
+  try {
+    const text = extractRichTextText(JSON.parse(caption)).replace(/\s+/g, ' ').trim()
+
+    return text || null
+  } catch {
+    return caption
+  }
 }
 
-function getMediaCredit(media: Post['heroImage'] | PostMetaImage): string | null {
+function getMediaCredit(media: FeaturedArticleImage): string | null {
   if (!media || typeof media === 'string' || typeof media === 'number') {
     return null
   }
@@ -60,7 +92,7 @@ function getMediaCredit(media: Post['heroImage'] | PostMetaImage): string | null
   return (media as Media).credit ?? null
 }
 
-function getMediaLocation(media: Post['heroImage'] | PostMetaImage): string | null {
+function getMediaLocation(media: FeaturedArticleImage): string | null {
   if (!media || typeof media === 'string' || typeof media === 'number') {
     return null
   }
@@ -128,7 +160,7 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
     return null
   }
 
-  const image = article.heroImage || article.meta?.image
+  const image = data.image || article.heroImage || article.meta?.image
   const imageURL = getMediaURL(image)
   const imageAlt = getMediaAlt(image, article.title)
   const imageCaption = getMediaCaption(image)

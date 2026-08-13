@@ -9,12 +9,12 @@ type PastorWelcomeCardProps = {
   data?: PastorWelcomeData | null
 }
 
-function getPortraitURL(portrait: PastorWelcomeData['portrait']): string | null {
+function getPortrait(portrait: PastorWelcomeData['portrait']): Media | null {
   if (!portrait || typeof portrait === 'string' || typeof portrait === 'number') {
     return null
   }
 
-  return (portrait as Media).url ?? null
+  return portrait as Media
 }
 
 function getPortraitAlt(portrait: PastorWelcomeData['portrait'], pastorName: string): string {
@@ -40,19 +40,20 @@ export function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
   const actionLabel = data?.action?.label ?? 'Meet Our Pastor'
   const actionURL = data?.action?.url ?? '/about/pastor'
 
-  const portraitURL = getPortraitURL(data?.portrait)
+  const portrait = getPortrait(data?.portrait)
   const portraitAlt = getPortraitAlt(data?.portrait, pastorName)
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted lg:aspect-[4/5]">
-        {portraitURL ? (
+      <div className="relative overflow-hidden bg-muted lg:aspect-[4/5]">
+        {portrait?.url ? (
           <Image
-            src={portraitURL}
+            src={portrait.url}
             alt={portraitAlt}
-            fill
+            width={portrait.width ?? 800}
+            height={portrait.height ?? 1000}
             sizes="(max-width: 1024px) 100vw, 40vw"
-            className="object-cover object-top"
+            className="h-auto w-full object-top lg:absolute lg:inset-0 lg:h-full lg:object-cover"
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-gradient-to-br from-primary/15 via-secondary to-accent/25 p-8 text-center">

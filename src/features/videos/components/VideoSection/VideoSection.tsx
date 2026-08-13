@@ -9,8 +9,7 @@ import {
 import { SiteContainer } from '@/shared/components'
 
 import { getLatestVideos } from '../../server'
-import { FeaturedVideo } from '../FeaturedVideo'
-import { VideoStory } from '../VideoStory'
+import { VideoGallery } from '../VideoGallery'
 
 export type VideoSectionProps = {
   channelURL?: string
@@ -64,29 +63,7 @@ export async function VideoSection({
             </p>
           </header>
 
-          <div className="relative mt-16 sm:mt-20">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-6 rounded-[2.5rem] bg-accent/10 blur-3xl"
-            />
-
-            <FeaturedVideo
-              className="relative border-white/10 bg-neutral-900/80 shadow-[0_40px_100px_-35px_rgba(0,0,0,0.95)] backdrop-blur-sm"
-              eyebrow={selection.featured.state === 'replay' ? 'Latest Homily' : 'Featured Video'}
-              tone="cinematic"
-              video={selection.featured}
-            />
-          </div>
-
-          {selection.secondary ? (
-            <div className="mt-14 border-t border-white/10 pt-10 sm:mt-16 sm:pt-12 lg:ml-auto lg:max-w-5xl">
-              <VideoStory
-                className="border-white/10 bg-white/[0.04] text-white shadow-none backdrop-blur-sm"
-                tone="cinematic"
-                video={selection.secondary}
-              />
-            </div>
-          ) : null}
+          <VideoGallery featured={selection.featured} secondary={selection.secondary} />
 
           {channelURL ? (
             <div className="mt-14 flex justify-center">

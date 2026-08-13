@@ -19,6 +19,8 @@ export type FeaturedVideoProps = {
   eyebrow?: string
   className?: string
   tone?: 'default' | 'cinematic'
+  isPlaying?: boolean
+  onPlay?: () => void
 }
 
 function getVideoDate(video: LatestVideo): string | null {
@@ -53,8 +55,16 @@ function getPlaybackURL(embedURL: string): string {
   return url.toString()
 }
 
-export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: FeaturedVideoProps) {
-  const [isPlaying, setIsPlaying] = useState(false)
+export function FeaturedVideo({
+  video,
+  eyebrow,
+  className,
+  tone = 'default',
+  isPlaying,
+  onPlay,
+}: FeaturedVideoProps) {
+  const [isInternallyPlaying, setIsInternallyPlaying] = useState(false)
+  const playing = isPlaying ?? isInternallyPlaying
   const isCinematic = tone === 'cinematic'
   const publishedDate = getVideoDate(video)
   const duration = formatVideoDuration(video.duration)
@@ -70,6 +80,15 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
     ...(viewCount ? [{ key: 'views', label: viewCount }] : []),
   ]
 
+  function handlePlay() {
+    if (onPlay) {
+      onPlay()
+      return
+    }
+
+    setIsInternallyPlaying(true)
+  }
+
   return (
     <article
       className={[
@@ -80,20 +99,22 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
         .join(' ')}
       data-featured-video
     >
-      <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,0.7fr)]">
-        <div
-          className="relative min-h-[300px] overflow-hidden bg-neutral-950 sm:min-h-[440px] lg:min-h-[620px]"
-          id={playerID}
-        >
-          {isPlaying ? (
-            <iframe
-              src={getPlaybackURL(video.embedURL)}
-              title={`${getVideoLabel(video)}: ${video.title}`}
-              className="absolute inset-0 h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          ) : (
+      {playing ? (
+        <div className="relative aspect-video w-full overflow-hidden bg-neutral-950" id={playerID}>
+          <iframe
+            src={getPlaybackURL(video.embedURL)}
+            title={`${getVideoLabel(video)}: ${video.title}`}
+            className="absolute inset-0 h-full w-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        </div>
+      ) : (
+        <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(340px,0.7fr)]">
+          <div
+            className="relative min-h-[300px] overflow-hidden bg-neutral-950 sm:min-h-[440px] lg:min-h-[620px]"
+            id={playerID}
+          >
             <>
               {video.thumbnailURL ? (
                 <Image
@@ -122,7 +143,7 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
                 type="button"
                 aria-label={`${getVideoLabel(video)} here: ${video.title}`}
                 className="absolute inset-0 flex cursor-pointer items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
-                onClick={() => setIsPlaying(true)}
+                onClick={handlePlay}
               >
                 <span className="flex h-20 w-20 items-center justify-center rounded-full border border-white/45 bg-black/35 text-white shadow-2xl backdrop-blur-md transition duration-500 motion-reduce:transition-none group-hover:scale-105 group-hover:border-white/70 group-hover:bg-black/50 sm:h-24 sm:w-24">
                   <Play
@@ -145,92 +166,85 @@ export function FeaturedVideo({ video, eyebrow, className, tone = 'default' }: F
                 ) : null}
               </div>
             </>
-          )}
-        </div>
+          </div>
 
-        <div
-          className={[
-            'relative flex flex-col justify-center overflow-hidden p-7 sm:p-10 lg:p-12 xl:p-14',
-            isCinematic ? 'bg-neutral-900 text-white' : '',
-          ].join(' ')}
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-4 top-2 font-serif text-[10rem] leading-none text-primary/[0.035] lg:text-[13rem]"
+          <div
+            className={[
+              'relative flex flex-col justify-center overflow-hidden p-7 sm:p-10 lg:p-12 xl:p-14',
+              isCinematic ? 'bg-neutral-900 text-white' : '',
+            ].join(' ')}
           >
-            ▶
-          </span>
-
-          <div className="relative">
-            <EditorialEyebrow tone={isCinematic ? 'inverse' : 'primary'}>
-              {eyebrow || getVideoTypeLabel(video)}
-            </EditorialEyebrow>
-
-            <EditorialHeading
-              as="h3"
-              className="mt-5 max-w-[18ch]"
-              size="lg"
-              tone={isCinematic ? 'inverse' : 'default'}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-4 top-2 font-serif text-[10rem] leading-none text-primary/[0.035] lg:text-[13rem]"
             >
-              <span className="block">{title}</span>
+              ▶
+            </span>
 
-              {subtitle ? (
-                <span
-                  className={[
-                    'mt-3 block font-sans text-sm font-semibold uppercase leading-6 tracking-[0.2em] sm:text-base',
-                    isCinematic ? 'text-accent/85' : 'text-primary/70',
-                  ].join(' ')}
-                >
-                  {subtitle}
-                </span>
-              ) : null}
-            </EditorialHeading>
+            <div className="relative">
+              <EditorialEyebrow tone={isCinematic ? 'inverse' : 'primary'}>
+                {eyebrow || getVideoTypeLabel(video)}
+              </EditorialEyebrow>
 
-            <ArticleMeta
-              className="mt-6"
-              date={publishedDate}
-              items={metaItems}
-              readingTime={duration}
-              tone={isCinematic ? 'inverse' : 'muted'}
-            />
+              <EditorialHeading
+                as="h3"
+                className="mt-5 max-w-[18ch]"
+                size="lg"
+                tone={isCinematic ? 'inverse' : 'default'}
+              >
+                <span className="block">{title}</span>
 
-            <SectionDivider className="mt-8" ornament />
+                {subtitle ? (
+                  <span
+                    className={[
+                      'mt-3 block font-sans text-sm font-semibold uppercase leading-6 tracking-[0.2em] sm:text-base',
+                      isCinematic ? 'text-accent/85' : 'text-primary/70',
+                    ].join(' ')}
+                  >
+                    {subtitle}
+                  </span>
+                ) : null}
+              </EditorialHeading>
 
-            <p
-              className={[
-                'mt-8 line-clamp-5 text-pretty text-base leading-7 sm:text-lg sm:leading-8',
-                isCinematic ? 'text-white/65' : 'text-muted-foreground',
-              ].join(' ')}
-            >
-              {getDescription(video)}
-            </p>
+              <ArticleMeta
+                className="mt-6"
+                date={publishedDate}
+                items={metaItems}
+                readingTime={duration}
+                tone={isCinematic ? 'inverse' : 'muted'}
+              />
 
-            <button
-              type="button"
-              aria-label={
-                isPlaying
-                  ? `Now playing: ${video.title}`
-                  : `${getVideoLabel(video)}: ${video.title}`
-              }
-              aria-controls={playerID}
-              disabled={isPlaying}
-              className={[
-                'mt-9 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-semibold uppercase tracking-[0.13em] transition-colors duration-300 motion-reduce:transition-none disabled:cursor-default disabled:opacity-70',
-                isCinematic
-                  ? 'border-accent/50 text-accent hover:border-accent'
-                  : 'border-primary/30 text-primary hover:border-primary',
-              ].join(' ')}
-              onClick={() => setIsPlaying(true)}
-            >
-              {isPlaying ? 'Playing in this page' : getVideoLabel(video)}
+              <SectionDivider className="mt-8" ornament />
 
-              {!isPlaying ? (
+              <p
+                className={[
+                  'mt-8 line-clamp-5 text-pretty text-base leading-7 sm:text-lg sm:leading-8',
+                  isCinematic ? 'text-white/65' : 'text-muted-foreground',
+                ].join(' ')}
+              >
+                {getDescription(video)}
+              </p>
+
+              <button
+                type="button"
+                aria-label={`${getVideoLabel(video)}: ${video.title}`}
+                aria-controls={playerID}
+                className={[
+                  'mt-9 inline-flex w-fit items-center gap-2 border-b pb-1 text-sm font-semibold uppercase tracking-[0.13em] transition-colors duration-300 motion-reduce:transition-none',
+                  isCinematic
+                    ? 'border-accent/50 text-accent hover:border-accent'
+                    : 'border-primary/30 text-primary hover:border-primary',
+                ].join(' ')}
+                onClick={handlePlay}
+              >
+                {getVideoLabel(video)}
+
                 <Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
-              ) : null}
-            </button>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </article>
   )
 }
