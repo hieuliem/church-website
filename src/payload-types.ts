@@ -307,7 +307,7 @@ export interface Media {
    */
   editorialCaption?: string | null;
   /**
-   * Photographer, parish ministry, archive, or original source.
+   * For photographs: photographer, ministry, archive, or source. For bulletin PDFs: liturgical color (green, red, violet, rose, white, or gold).
    */
   credit?: string | null;
   /**
