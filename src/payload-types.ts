@@ -2003,6 +2003,10 @@ export interface Homepage {
      */
     article?: (number | null) | Post;
     /**
+     * Optional. Choose a different homepage image, or leave blank to use the selected article’s Hero Image or SEO Image.
+     */
+    image?: (number | null) | Media;
+    /**
      * Optional. Leave blank to use the selected article SEO description.
      */
     customSummary?: string | null;
@@ -2316,6 +2320,7 @@ export interface HomepageSelect<T extends boolean = true> {
         heading?: T;
         description?: T;
         article?: T;
+        image?: T;
         customSummary?: T;
         buttonLabel?: T;
         pullQuote?: T;

@@ -58,7 +58,6 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
   const quickNews: QuickNewsData = data.quickNews ?? {}
 
   const bulletinURL = getMediaURL(bulletin?.file)
-  const bulletinDate = formatDate(bulletin?.issueDate)
 
   const tabs: Array<{
     id: TabID
@@ -179,7 +178,7 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
           hidden={activeTab !== 'bulletin'}
           tabIndex={0}
         >
-          <BulletinPanel data={bulletin} bulletinURL={bulletinURL} bulletinDate={bulletinDate} />
+          <BulletinPanel data={bulletin} bulletinURL={bulletinURL} />
         </div>
 
         <div
@@ -251,10 +250,9 @@ function MassSchedulePanel({ data }: { data: MassScheduleData }) {
 type BulletinPanelProps = {
   data?: BulletinData | null
   bulletinURL?: string | null
-  bulletinDate?: string | null
 }
 
-function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) {
+function BulletinPanel({ data, bulletinURL }: BulletinPanelProps) {
   const title = data?.title ?? 'Latest Parish Bulletin'
   const summary = data?.summary
   const bulletinsURL = data?.archiveURL || '/bulletins'
@@ -265,20 +263,14 @@ function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) 
       : configuredLabel
 
   return (
-    <section aria-labelledby="weekly-bulletin-heading">
-      <EditorialEyebrow>{data?.heading ?? 'This Week'}</EditorialEyebrow>
-
-      <EditorialHeading id="weekly-bulletin-heading" as="h3" size="sm" className="mt-3">
-        {title}
-      </EditorialHeading>
-
-      {bulletinDate ? <p className="mt-3 text-sm text-muted-foreground">{bulletinDate}</p> : null}
-
-      {summary ? <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">{summary}</p> : null}
+    <section aria-label="Weekly bulletin">
+      {summary ? <p className="max-w-2xl leading-7 text-muted-foreground">{summary}</p> : null}
 
       {bulletinURL ? (
         <>
-          <div className="mt-7 overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
+          <div
+            className={`${summary ? 'mt-7 ' : ''}overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm`}
+          >
             <iframe
               src={`${bulletinURL}#view=FitH&toolbar=1&navpanes=0`}
               title={title}
@@ -297,7 +289,9 @@ function BulletinPanel({ data, bulletinURL, bulletinDate }: BulletinPanelProps) 
           </div>
         </>
       ) : (
-        <p className="mt-7 rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
+        <p
+          className={`${summary ? 'mt-7 ' : ''}rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground`}
+        >
           The latest parish bulletin will be available soon.
         </p>
       )}

@@ -14,7 +14,7 @@ export async function HomepageContent() {
 
     return payload.findGlobal({
       slug: 'homepage',
-      depth: 1,
+      depth: 2,
     })
   }, 'HomepageContent')
 

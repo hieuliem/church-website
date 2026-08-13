@@ -26,6 +26,6 @@ export type LatestVideo = {
 
 export type LatestVideosSelection = {
   featured: LatestVideo | null
-  secondary: LatestVideo | null
+  secondary: LatestVideo[]
   selectedAt: string
 }

@@ -16,7 +16,7 @@ export async function getLatestVideos(now = new Date()): Promise<LatestVideosSel
 
     return {
       featured: null,
-      secondary: null,
+      secondary: [],
       selectedAt: now.toISOString(),
     }
   }

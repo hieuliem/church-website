@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { YouTubeChannelVideo } from '@/integrations/youtube'
 
-import { selectLatestVideos } from '@/features/videos'
+import { selectLatestVideos } from '../lib/selectLatestVideos'
 
 function makeVideo(overrides: Partial<YouTubeChannelVideo> = {}): YouTubeChannelVideo {
   return {
@@ -26,12 +26,12 @@ function makeVideo(overrides: Partial<YouTubeChannelVideo> = {}): YouTubeChannel
 describe('selectLatestVideos', () => {
   const now = new Date('2026-08-06T12:00:00.000Z')
 
-  it('selects the two newest eligible videos', () => {
+  it('selects the newest featured video and the next three eligible videos', () => {
     const result = selectLatestVideos(
       [
         makeVideo({
-          id: 'older',
-          publishedAt: '2026-07-20T15:00:00.000Z',
+          id: 'fifth',
+          publishedAt: '2026-07-19T15:00:00.000Z',
         }),
         makeVideo({
           id: 'newest',
@@ -40,6 +40,14 @@ describe('selectLatestVideos', () => {
         makeVideo({
           id: 'second',
           publishedAt: '2026-08-03T15:00:00.000Z',
+        }),
+        makeVideo({
+          id: 'third',
+          publishedAt: '2026-08-01T15:00:00.000Z',
+        }),
+        makeVideo({
+          id: 'fourth',
+          publishedAt: '2026-07-20T15:00:00.000Z',
         }),
       ],
       now,
@@ -51,11 +59,11 @@ describe('selectLatestVideos', () => {
       state: 'video',
     })
 
-    expect(result.secondary).toMatchObject({
-      id: 'second',
-      role: 'secondary',
-      state: 'video',
-    })
+    expect(result.secondary).toMatchObject([
+      { id: 'fourth', role: 'secondary', state: 'video' },
+      { id: 'third', role: 'secondary', state: 'video' },
+      { id: 'second', role: 'secondary', state: 'video' },
+    ])
   })
 
   it('maps a completed livestream to replay', () => {
@@ -91,7 +99,7 @@ describe('selectLatestVideos', () => {
     )
 
     expect(result.featured).toBeNull()
-    expect(result.secondary).toBeNull()
+    expect(result.secondary).toEqual([])
   })
 
   it('excludes a currently live broadcast', () => {
@@ -124,7 +132,7 @@ describe('selectLatestVideos', () => {
     const result = selectLatestVideos([], now)
 
     expect(result.featured).toBeNull()
-    expect(result.secondary).toBeNull()
+    expect(result.secondary).toEqual([])
     expect(result.selectedAt).toBe(now.toISOString())
   })
 })

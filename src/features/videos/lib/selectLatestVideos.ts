@@ -93,12 +93,12 @@ export function selectLatestVideos(
     .sort((left, right) => getComparableTime(right) - getComparableTime(left))
 
   const featured = eligibleVideos[0]
-  const secondary = eligibleVideos[1]
+  const secondary = eligibleVideos.slice(1, 4).reverse()
 
   return {
     featured: featured ? mapLatestVideo(featured, 'featured') : null,
 
-    secondary: secondary ? mapLatestVideo(secondary, 'secondary') : null,
+    secondary: secondary.map((video) => mapLatestVideo(video, 'secondary')),
 
     selectedAt: now.toISOString(),
   }

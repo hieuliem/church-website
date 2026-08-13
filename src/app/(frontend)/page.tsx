@@ -1,6 +1,5 @@
 import { LivestreamHeroGate } from '@/features/livestream/components/LivestreamHeroGate'
 import { CommunitySectionLoader } from '@/features/community'
-import { FeaturedArticleSection } from '@/features/articles'
 import { HomepageContent } from '@/features/homepage'
 import { VideoSection } from '@/features/videos'
 import { VisitSectionLoader } from '@/features/visit'
@@ -11,8 +10,6 @@ export default function HomePage() {
       <LivestreamHeroGate />
 
       <HomepageContent />
-
-      <FeaturedArticleSection />
 
       <VideoSection />
 
