@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useId, useState } from 'react'
 
 import type { Homepage, Media } from '@/payload-types'
+import type { FolderBulletin } from '@/features/bulletins'
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
 
 type ParishInformationData = NonNullable<Homepage['parishInformation']>
@@ -18,6 +19,7 @@ type TabID = 'mass' | 'bulletin' | 'news'
 
 type ParishInformationTabsProps = {
   data: ParishInformationData
+  latestBulletin?: FolderBulletin | null
 }
 
 function getMediaURL(file: BulletinData['file']): string | null {
@@ -47,7 +49,7 @@ function formatDate(value?: string | null): string | null {
   }).format(date)
 }
 
-export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
+export function ParishInformationTabs({ data, latestBulletin }: ParishInformationTabsProps) {
   const [activeTab, setActiveTab] = useState<TabID>('bulletin')
   const tabGroupID = useId()
 
@@ -57,7 +59,7 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
 
   const quickNews: QuickNewsData = data.quickNews ?? {}
 
-  const bulletinURL = getMediaURL(bulletin?.file)
+  const bulletinURL = latestBulletin?.url || getMediaURL(bulletin?.file)
 
   const tabs: Array<{
     id: TabID
@@ -178,7 +180,11 @@ export function ParishInformationTabs({ data }: ParishInformationTabsProps) {
           hidden={activeTab !== 'bulletin'}
           tabIndex={0}
         >
-          <BulletinPanel data={bulletin} bulletinURL={bulletinURL} />
+          <BulletinPanel
+            data={bulletin}
+            bulletinURL={bulletinURL}
+            issueNumber={latestBulletin?.issueNumber}
+          />
         </div>
 
         <div
@@ -250,10 +256,13 @@ function MassSchedulePanel({ data }: { data: MassScheduleData }) {
 type BulletinPanelProps = {
   data?: BulletinData | null
   bulletinURL?: string | null
+  issueNumber?: number
 }
 
-function BulletinPanel({ data, bulletinURL }: BulletinPanelProps) {
-  const title = data?.title ?? 'Latest Parish Bulletin'
+function BulletinPanel({ data, bulletinURL, issueNumber }: BulletinPanelProps) {
+  const title = issueNumber
+    ? `Parish Bulletin ${issueNumber}`
+    : (data?.title ?? 'Latest Parish Bulletin')
   const summary = data?.summary
   const bulletinsURL = data?.archiveURL || '/bulletins'
   const configuredLabel = data?.archiveLabel?.trim()

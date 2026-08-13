@@ -1,4 +1,5 @@
 import type { Homepage } from '@/payload-types'
+import type { FolderBulletin } from '@/features/bulletins'
 import { ParishInformationTabs } from '@/features/parish-information'
 import { PastorWelcomeCard } from '@/features/pastor'
 import { SiteContainer } from '@/shared/components'
@@ -9,9 +10,14 @@ type ParishInformationData = Homepage['parishInformation']
 type PastorParishPanelProps = {
   pastor?: PastorWelcomeData | null
   parishInformation?: ParishInformationData | null
+  latestBulletin?: FolderBulletin | null
 }
 
-export function PastorParishPanel({ pastor, parishInformation }: PastorParishPanelProps) {
+export function PastorParishPanel({
+  pastor,
+  parishInformation,
+  latestBulletin,
+}: PastorParishPanelProps) {
   const pastorEnabled = pastor?.enabled !== false
   const parishInformationEnabled = parishInformation?.enabled !== false
 
@@ -57,7 +63,7 @@ export function PastorParishPanel({ pastor, parishInformation }: PastorParishPan
           {hasPastor && <PastorWelcomeCard data={pastor} />}
 
           {hasParishInformation && parishInformation && (
-            <ParishInformationTabs data={parishInformation} />
+            <ParishInformationTabs data={parishInformation} latestBulletin={latestBulletin} />
           )}
         </div>
       </SiteContainer>

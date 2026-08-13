@@ -10,6 +10,10 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import {
+  revalidateMediaBulletin,
+  revalidateMediaBulletinDelete,
+} from './Media/hooks/revalidateMediaBulletin'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -59,7 +63,8 @@ export const Media: CollectionConfig = {
       type: 'text',
       label: 'Photo Credit',
       admin: {
-        description: 'Photographer, parish ministry, archive, or original source.',
+        description:
+          'For photographs: photographer, ministry, archive, or source. For bulletin PDFs: liturgical color (green, red, violet, rose, white, or gold).',
       },
     },
     {
@@ -83,6 +88,10 @@ export const Media: CollectionConfig = {
       },
     },
   ],
+  hooks: {
+    afterChange: [revalidateMediaBulletin],
+    afterDelete: [revalidateMediaBulletinDelete],
+  },
   upload: {
     // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
     staticDir: path.resolve(dirname, '../../public/media'),
