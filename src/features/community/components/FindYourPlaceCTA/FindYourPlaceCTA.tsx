@@ -1,8 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { cn } from '@/utilities/ui'
+import ministriesCommunityMontage from '../../../../../public/images/ministries-community-montage.png'
 
 export type FindYourPlaceCTAProps = {
   heading: string
@@ -27,6 +29,20 @@ export function FindYourPlaceCTA({
       )}
       data-find-your-place
     >
+      <Image
+        alt=""
+        aria-hidden="true"
+        className="-z-20 object-cover object-center"
+        fill
+        sizes="100vw"
+        src={ministriesCommunityMontage}
+      />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-primary/70"
+      />
+
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-3xl"

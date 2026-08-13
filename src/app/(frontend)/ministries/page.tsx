@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import configPromise from '@payload-config'
 import { ArrowRight } from 'lucide-react'
@@ -11,6 +12,7 @@ import { mapHomepageCommunity } from '@/features/community/lib/mapHomepageCommun
 import { getMinistryGroups, MinistryGroupGallery } from '@/features/ministry-groups'
 import { safeLoad } from '@/lib/safe-loader'
 import { SiteContainer } from '@/shared/components'
+import ministriesCommunityMontage from '../../../../public/images/ministries-community-montage.png'
 
 export const metadata: Metadata = {
   title: 'Ministries | Chứng Nhân',
@@ -40,9 +42,19 @@ export default async function MinistriesPage() {
         aria-labelledby="ministries-heading"
         className="relative isolate overflow-hidden bg-primary py-20 text-primary-foreground sm:py-24 lg:py-32"
       >
+        <Image
+          alt=""
+          aria-hidden="true"
+          className="object-cover object-center"
+          fill
+          priority
+          sizes="100vw"
+          src={ministriesCommunityMontage}
+        />
+
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.12),transparent_32%),linear-gradient(135deg,transparent_35%,rgba(0,0,0,0.2))]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,255,255,0.08),transparent_34%),linear-gradient(90deg,rgba(8,29,54,0.68)_0%,rgba(12,37,66,0.36)_50%,rgba(8,29,54,0.32)_100%)]"
         />
 
         <SiteContainer className="relative">
