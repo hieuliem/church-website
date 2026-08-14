@@ -6,6 +6,7 @@ import { pastorWelcomeField } from './Homepage/fields/pastorWelcome'
 import { parishInformation } from './Homepage/fields/parishInformation'
 import { featuredArticleField } from './Homepage/fields/featuredArticle'
 import { communityField } from './Homepage/fields/community'
+import { revalidateHomepage } from './Homepage/hooks/revalidateHomepage'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
@@ -19,6 +20,10 @@ export const Homepage: GlobalConfig = {
 
   access: {
     read: () => true,
+  },
+
+  hooks: {
+    afterChange: [revalidateHomepage],
   },
 
   fields: [

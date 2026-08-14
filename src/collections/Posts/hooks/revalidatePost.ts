@@ -4,6 +4,17 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
 
+function revalidatePostArchives(post: Post) {
+  revalidatePath('/')
+  revalidatePath('/posts')
+
+  post.categories?.forEach((category) => {
+    if (typeof category === 'object' && category?.slug) {
+      revalidatePath(`/posts/category/${category.slug}`)
+    }
+  })
+}
+
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   doc,
   previousDoc,
@@ -16,6 +27,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
       payload.logger.info(`Revalidating post at path: ${path}`)
 
       revalidatePath(path)
+      revalidatePostArchives(doc)
       revalidateTag('posts-sitemap', 'max')
     }
 
@@ -26,6 +38,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
       payload.logger.info(`Revalidating old post at path: ${oldPath}`)
 
       revalidatePath(oldPath)
+      revalidatePostArchives(previousDoc)
       revalidateTag('posts-sitemap', 'max')
     }
   }
@@ -37,6 +50,7 @@ export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { 
     const path = `/posts/${doc?.slug}`
 
     revalidatePath(path)
+    revalidatePostArchives(doc)
     revalidateTag('posts-sitemap', 'max')
   }
 

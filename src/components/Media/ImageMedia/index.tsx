@@ -64,7 +64,13 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   let src: StaticImageData | string = srcFromProps || ''
 
   if (!src && resource && typeof resource === 'object') {
-    const { alt: altFromResource, height: fullHeight, url, width: fullWidth } = resource
+    const {
+      alt: altFromResource,
+      height: fullHeight,
+      sizes: generatedSizes,
+      url,
+      width: fullWidth,
+    } = resource
 
     width = fullWidth!
     height = fullHeight!
@@ -72,7 +78,15 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
 
     const cacheTag = resource.updatedAt
 
-    src = getMediaUrl(url, cacheTag)
+    const preferredURL =
+      generatedSizes?.xlarge?.url ||
+      generatedSizes?.large?.url ||
+      generatedSizes?.medium?.url ||
+      generatedSizes?.small?.url ||
+      generatedSizes?.thumbnail?.url ||
+      url
+
+    src = getMediaUrl(preferredURL, cacheTag)
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
