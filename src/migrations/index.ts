@@ -3,6 +3,7 @@ import * as migration_20260813_130414_featured_article_image_override from './20
 import * as migration_20260813_225330_liturgical_calendar_foundation from './20260813_225330_liturgical_calendar_foundation'
 import * as migration_20260814_093520_parish_song_set from './20260814_093520_parish_song_set'
 import * as migration_20260814_101200_calendar_starter_content from './20260814_101200_calendar_starter_content'
+import * as migration_20260814_102500_calendar_admin_versions from './20260814_102500_calendar_admin_versions'
 
 export const migrations = [
   {
@@ -29,5 +30,10 @@ export const migrations = [
     up: migration_20260814_101200_calendar_starter_content.up,
     down: migration_20260814_101200_calendar_starter_content.down,
     name: '20260814_101200_calendar_starter_content',
+  },
+  {
+    up: migration_20260814_102500_calendar_admin_versions.up,
+    down: migration_20260814_102500_calendar_admin_versions.down,
+    name: '20260814_102500_calendar_admin_versions',
   },
 ]
