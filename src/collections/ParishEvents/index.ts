@@ -1,0 +1,155 @@
+import type { CollectionConfig } from 'payload'
+
+import { authenticated } from '@/access/authenticated'
+import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+
+import { revalidateParishEvent, revalidateParishEventDelete } from './hooks/revalidateParishEvent'
+
+export const ParishEvents: CollectionConfig<'parish-events'> = {
+  slug: 'parish-events',
+
+  labels: {
+    singular: 'Parish Event',
+    plural: 'Parish Events',
+  },
+
+  admin: {
+    group: 'Liturgy & Calendar',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'startAt', 'category', 'location', '_status'],
+    description: 'Publish the gatherings, formation, service, and ministry life of the parish.',
+  },
+
+  access: {
+    create: authenticated,
+    delete: authenticated,
+    read: authenticatedOrPublished,
+    update: authenticated,
+  },
+
+  defaultSort: 'startAt',
+
+  fields: [
+    {
+      name: 'title',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'summary',
+      type: 'textarea',
+      admin: {
+        rows: 4,
+      },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'startAt',
+          type: 'date',
+          required: true,
+          index: true,
+          admin: {
+            date: {
+              pickerAppearance: 'dayAndTime',
+              displayFormat: 'MMMM d, yyyy h:mm a',
+            },
+          },
+        },
+        {
+          name: 'endAt',
+          type: 'date',
+          admin: {
+            date: {
+              pickerAppearance: 'dayAndTime',
+              displayFormat: 'MMMM d, yyyy h:mm a',
+            },
+          },
+        },
+      ],
+    },
+    {
+      name: 'allDay',
+      type: 'checkbox',
+      label: 'All-day Event',
+      defaultValue: false,
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'category',
+          type: 'select',
+          required: true,
+          defaultValue: 'community',
+          options: [
+            { label: 'Worship & Prayer', value: 'worship' },
+            { label: 'Faith Formation', value: 'formation' },
+            { label: 'Ministry Gathering', value: 'ministry' },
+            { label: 'Community Life', value: 'community' },
+            { label: 'Service & Outreach', value: 'service' },
+          ],
+        },
+        {
+          name: 'ministryName',
+          type: 'text',
+          label: 'Related Ministry',
+        },
+      ],
+    },
+    {
+      name: 'location',
+      type: 'text',
+    },
+    {
+      name: 'relatedLiturgicalDay',
+      type: 'relationship',
+      relationTo: 'liturgical-days',
+      label: 'Related Liturgical Day',
+    },
+    {
+      name: 'registrationURL',
+      type: 'text',
+      label: 'Registration or Information URL',
+    },
+    {
+      name: 'contactEmail',
+      type: 'email',
+      label: 'Contact Email',
+    },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+    },
+  ],
+
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (
+          data?.startAt &&
+          data?.endAt &&
+          new Date(data.endAt).getTime() <= new Date(data.startAt).getTime()
+        ) {
+          throw new Error('Event End must be later than Event Start.')
+        }
+
+        return data
+      },
+    ],
+    afterChange: [revalidateParishEvent],
+    afterDelete: [revalidateParishEventDelete],
+  },
+
+  versions: {
+    drafts: {
+      autosave: {
+        interval: 100,
+      },
+      schedulePublish: true,
+    },
+    maxPerDoc: 20,
+  },
+}

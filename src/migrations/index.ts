@@ -1,5 +1,7 @@
-import * as migration_20260812_001744_initial_production_schema from './20260812_001744_initial_production_schema';
-import * as migration_20260813_130414_featured_article_image_override from './20260813_130414_featured_article_image_override';
+import * as migration_20260812_001744_initial_production_schema from './20260812_001744_initial_production_schema'
+import * as migration_20260813_130414_featured_article_image_override from './20260813_130414_featured_article_image_override'
+import * as migration_20260813_225330_liturgical_calendar_foundation from './20260813_225330_liturgical_calendar_foundation'
+import * as migration_20260814_093520_parish_song_set from './20260814_093520_parish_song_set'
 
 export const migrations = [
   {
@@ -10,6 +12,16 @@ export const migrations = [
   {
     up: migration_20260813_130414_featured_article_image_override.up,
     down: migration_20260813_130414_featured_article_image_override.down,
-    name: '20260813_130414_featured_article_image_override'
+    name: '20260813_130414_featured_article_image_override',
   },
-];
+  {
+    up: migration_20260813_225330_liturgical_calendar_foundation.up,
+    down: migration_20260813_225330_liturgical_calendar_foundation.down,
+    name: '20260813_225330_liturgical_calendar_foundation',
+  },
+  {
+    up: migration_20260814_093520_parish_song_set.up,
+    down: migration_20260814_093520_parish_song_set.down,
+    name: '20260814_093520_parish_song_set',
+  },
+]
