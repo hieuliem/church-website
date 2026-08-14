@@ -1,4 +1,5 @@
 import { formatDateTime } from 'src/utilities/formatDateTime'
+import Link from 'next/link'
 import React from 'react'
 
 import type { Post } from '@/payload-types'
@@ -28,8 +29,17 @@ export const PostHero: React.FC<{
                 const isLast = index === categories.length - 1
 
                 return (
-                  <React.Fragment key={index}>
-                    {titleToUse}
+                  <React.Fragment key={category.id ?? index}>
+                    {category.slug ? (
+                      <Link
+                        className="underline decoration-white/35 underline-offset-4 transition hover:decoration-white"
+                        href={`/posts/category/${category.slug}`}
+                      >
+                        {titleToUse}
+                      </Link>
+                    ) : (
+                      titleToUse
+                    )}
                     {!isLast && <React.Fragment>, &nbsp;</React.Fragment>}
                   </React.Fragment>
                 )
@@ -38,8 +48,10 @@ export const PostHero: React.FC<{
             })}
           </div>
 
-          <div className="">
-            <h1 className="mb-6 text-3xl md:text-5xl lg:text-6xl">{title}</h1>
+          <div>
+            <h1 className="mb-6 max-w-5xl text-balance font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.025em] md:text-5xl lg:text-6xl">
+              {title}
+            </h1>
           </div>
 
           <div className="flex flex-col md:flex-row gap-4 md:gap-16">

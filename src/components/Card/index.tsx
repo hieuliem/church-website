@@ -8,7 +8,7 @@ import useClickableCard from '@/utilities/useClickableCard'
 import Link from 'next/link'
 import React, { Fragment } from 'react'
 
-export type CardPostData = Pick<Post, 'slug' | 'categories' | 'meta' | 'title'>
+export type CardPostData = Pick<Post, 'slug' | 'categories' | 'heroImage' | 'meta' | 'title'>
 
 export const Card: React.FC<{
   alignItems?: 'center'
@@ -20,8 +20,14 @@ export const Card: React.FC<{
 }> = ({ className, doc, relationTo = 'posts', showCategories, title: titleFromProps }) => {
   const { cardRef, linkRef } = useClickableCard()
 
-  const { slug, categories, meta, title } = doc || {}
+  const { slug, categories, heroImage, meta, title } = doc || {}
   const { description, image: metaImage } = meta || {}
+  const cardImage =
+    metaImage && typeof metaImage !== 'string'
+      ? metaImage
+      : heroImage && typeof heroImage !== 'string'
+        ? heroImage
+        : undefined
 
   const hasCategories = Array.isArray(categories) && categories.length > 0
 
@@ -32,15 +38,26 @@ export const Card: React.FC<{
   return (
     <article
       className={cn(
-        'overflow-hidden rounded-lg border border-border bg-card hover:cursor-pointer',
+        'group overflow-hidden rounded-lg border border-border bg-card hover:cursor-pointer',
         className,
       )}
       ref={cardRef}
     >
-      <div className="relative w-full">
-        {!metaImage && <div>No image</div>}
-
-        {metaImage && typeof metaImage !== 'string' && <Media resource={metaImage} size="33vw" />}
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+        {cardImage ? (
+          <Media
+            fill
+            imgClassName="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            pictureClassName="absolute inset-0"
+            resource={cardImage}
+            size="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-primary/10 via-muted to-primary/20"
+          />
+        )}
       </div>
 
       <div className="p-4">
@@ -57,7 +74,16 @@ export const Card: React.FC<{
 
               return (
                 <Fragment key={category.id ?? index}>
-                  {categoryTitle}
+                  {category.slug ? (
+                    <Link
+                      className="underline decoration-primary/25 underline-offset-4 transition hover:text-primary hover:decoration-primary"
+                      href={`/posts/category/${category.slug}`}
+                    >
+                      {categoryTitle}
+                    </Link>
+                  ) : (
+                    categoryTitle
+                  )}
                   {!isLast && <>, &nbsp;</>}
                 </Fragment>
               )

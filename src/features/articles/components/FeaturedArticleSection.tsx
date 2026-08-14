@@ -1,5 +1,6 @@
 import type { Homepage } from '@/payload-types'
 import { SiteContainer } from '@/shared/components'
+import Link from 'next/link'
 
 import { FeaturedArticle } from './FeaturedArticle'
 
@@ -42,6 +43,21 @@ export function FeaturedArticleSection({ data }: FeaturedArticleSectionProps) {
         </div>
 
         <FeaturedArticle data={data} />
+
+        <div className="mt-10 text-center sm:mt-12">
+          <Link
+            href="/posts"
+            className="group inline-flex min-h-11 items-center gap-3 font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+          >
+            <span>View All Stories</span>
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              →
+            </span>
+          </Link>
+        </div>
       </SiteContainer>
     </section>
   )

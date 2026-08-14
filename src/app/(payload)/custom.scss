@@ -1,0 +1,21 @@
+:root {
+  --font-body: var(--font-be-vietnam-pro), system-ui, sans-serif;
+  --font-serif: var(--font-playfair-display), Georgia, serif;
+}
+
+// Let editors write Vietnamese with the same typographic care as the published article.
+.rich-text-lexical .ContentEditable__root {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.rich-text-lexical .ContentEditable__root h1,
+.rich-text-lexical .ContentEditable__root h2,
+.rich-text-lexical .ContentEditable__root h3,
+.rich-text-lexical .ContentEditable__root h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
