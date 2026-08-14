@@ -75,6 +75,8 @@ export interface Config {
     users: User;
     livestreams: Livestream;
     'event-splashes': EventSplash;
+    'liturgical-days': LiturgicalDay;
+    'parish-events': ParishEvent;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -100,6 +102,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
+    'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
+    'parish-events': ParishEventsSelect<false> | ParishEventsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -879,6 +883,76 @@ export interface EventSplash {
   createdAt: string;
 }
 /**
+ * Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liturgical-days".
+ */
+export interface LiturgicalDay {
+  id: number;
+  date: string;
+  titleVietnamese: string;
+  titleEnglish?: string | null;
+  season: 'advent' | 'christmas' | 'ordinary-time' | 'lent' | 'holy-week' | 'easter';
+  rank: 'sunday' | 'solemnity' | 'feast' | 'memorial' | 'optional-memorial' | 'weekday';
+  color: 'green' | 'white' | 'red' | 'violet' | 'rose' | 'gold';
+  sundayCycle?: ('a' | 'b' | 'c') | null;
+  weekdayCycle?: ('i' | 'ii') | null;
+  /**
+   * Authoritative Vietnamese readings from Kinh Thánh Công Giáo.
+   */
+  readingsURL: string;
+  /**
+   * The matching Bài hát phụng vụ resource from TGP Sài Gòn, when available.
+   */
+  suggestedSongsURL?: string | null;
+  /**
+   * Optional Google Drive link to the complete PDF prepared for this Sunday or celebration.
+   */
+  parishSongSetPDFURL?: string | null;
+  /**
+   * Enter the five songs the parish will use, in liturgical order. This is distinct from the external suggested-song resource.
+   */
+  parishSongSet?:
+    | {
+        moment: 'entrance' | 'responsorial-psalm' | 'offertory' | 'communion' | 'recessional';
+        title: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional public note for lectors, musicians, and liturgy coordinators.
+   */
+  preparationNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Publish the gatherings, formation, service, and ministry life of the parish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "parish-events".
+ */
+export interface ParishEvent {
+  id: number;
+  title: string;
+  summary?: string | null;
+  startAt: string;
+  endAt?: string | null;
+  allDay?: boolean | null;
+  category: 'worship' | 'formation' | 'ministry' | 'community' | 'service';
+  ministryName?: string | null;
+  location?: string | null;
+  relatedLiturgicalDay?: (number | null) | LiturgicalDay;
+  registrationURL?: string | null;
+  contactEmail?: string | null;
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1099,6 +1173,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'event-splashes';
         value: number | EventSplash;
+      } | null)
+    | ({
+        relationTo: 'liturgical-days';
+        value: number | LiturgicalDay;
+      } | null)
+    | ({
+        relationTo: 'parish-events';
+        value: number | ParishEvent;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1522,6 +1604,55 @@ export interface EventSplashesSelect<T extends boolean = true> {
   priority?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liturgical-days_select".
+ */
+export interface LiturgicalDaysSelect<T extends boolean = true> {
+  date?: T;
+  titleVietnamese?: T;
+  titleEnglish?: T;
+  season?: T;
+  rank?: T;
+  color?: T;
+  sundayCycle?: T;
+  weekdayCycle?: T;
+  readingsURL?: T;
+  suggestedSongsURL?: T;
+  parishSongSetPDFURL?: T;
+  parishSongSet?:
+    | T
+    | {
+        moment?: T;
+        title?: T;
+        id?: T;
+      };
+  preparationNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "parish-events_select".
+ */
+export interface ParishEventsSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  startAt?: T;
+  endAt?: T;
+  allDay?: T;
+  category?: T;
+  ministryName?: T;
+  location?: T;
+  relatedLiturgicalDay?: T;
+  registrationURL?: T;
+  contactEmail?: T;
+  image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2466,6 +2597,14 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'bulletins';
           value: number | Bulletin;
+        } | null)
+      | ({
+          relationTo: 'liturgical-days';
+          value: number | LiturgicalDay;
+        } | null)
+      | ({
+          relationTo: 'parish-events';
+          value: number | ParishEvent;
         } | null);
     global?: string | null;
     user?: (number | null) | User;

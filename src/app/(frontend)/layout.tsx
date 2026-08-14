@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
+import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -23,11 +23,29 @@ import Script from 'next/script'
 import { EditorialAtmosphere } from '@/features/editorial-atmosphere'
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/utilities/siteMetadata'
 
+const beVietnamPro = Be_Vietnam_Pro({
+  display: 'swap',
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-be-vietnam-pro',
+  weight: ['400', '500', '600', '700'],
+})
+
+const playfairDisplay = Playfair_Display({
+  display: 'swap',
+  style: ['normal', 'italic'],
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-playfair-display',
+})
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
+    <html
+      className={cn(beVietnamPro.variable, playfairDisplay.variable, GeistMono.variable)}
+      lang="en"
+      suppressHydrationWarning
+    >
       <head>
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />

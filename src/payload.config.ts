@@ -9,8 +9,10 @@ import { Categories } from './collections/Categories'
 import { Bulletins } from './collections/Bulletins'
 import { Livestreams } from './collections/Livestreams'
 import { EventSplashes } from './collections/EventSplashes'
+import { LiturgicalDays } from './collections/LiturgicalDays'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
+import { ParishEvents } from './collections/ParishEvents'
 import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
@@ -109,7 +111,18 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL || '',
     },
   }),
-  collections: [Pages, Posts, Bulletins, Media, Categories, Users, Livestreams, EventSplashes],
+  collections: [
+    Pages,
+    Posts,
+    Bulletins,
+    Media,
+    Categories,
+    Users,
+    Livestreams,
+    EventSplashes,
+    LiturgicalDays,
+    ParishEvents,
+  ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Homepage, ContactPage],
   endpoints: [contactEndpoint],
