@@ -298,13 +298,9 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
 
                 <span
                   aria-hidden="true"
-                  className="relative flex w-14 items-center overflow-hidden"
+                  className="relative h-px w-14 shrink-0 bg-current transition-transform duration-300 group-hover/link:translate-x-1 motion-reduce:transition-none"
                 >
-                  <span className="h-px w-full bg-current transition-transform duration-300 group-hover/link:translate-x-2" />
-
-                  <span className="-ml-2 transition-transform duration-300 group-hover/link:translate-x-2">
-                    →
-                  </span>
+                  <span className="absolute right-0 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 border-r border-t border-current" />
                 </span>
               </Link>
             </div>
