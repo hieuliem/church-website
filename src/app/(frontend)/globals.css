@@ -87,6 +87,25 @@
   }
 }
 
+@layer components {
+  .article-richtext {
+    font-family: var(--font-be-vietnam-pro), system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
+
+  .article-richtext :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-playfair-display), Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .article-richtext :where(blockquote) {
+    font-family: var(--font-playfair-display), Georgia, serif;
+  }
+}
+
 :root {
   --background: oklch(100% 0 0deg);
   --foreground: oklch(14.5% 0 0deg);
