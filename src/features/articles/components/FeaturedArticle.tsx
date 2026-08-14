@@ -35,7 +35,17 @@ function getMediaURL(media: FeaturedArticleImage): string | null {
     return null
   }
 
-  return (media as Media).url ?? null
+  const image = media as Media
+
+  return (
+    image.sizes?.large?.url ||
+    image.sizes?.xlarge?.url ||
+    image.sizes?.medium?.url ||
+    image.sizes?.small?.url ||
+    image.sizes?.thumbnail?.url ||
+    image.url ||
+    null
+  )
 }
 
 function getMediaAlt(media: FeaturedArticleImage, fallback: string): string {
