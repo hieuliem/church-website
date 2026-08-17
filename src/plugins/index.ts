@@ -27,7 +27,6 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 
 export const plugins: Plugin[] = [
   vercelBlobStorage({
-    addRandomSuffix: true,
     alwaysInsertFields: true,
     collections: {
       media: true,
