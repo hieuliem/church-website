@@ -4,6 +4,7 @@ import * as migration_20260813_225330_liturgical_calendar_foundation from './202
 import * as migration_20260814_093520_parish_song_set from './20260814_093520_parish_song_set'
 import * as migration_20260814_101200_calendar_starter_content from './20260814_101200_calendar_starter_content'
 import * as migration_20260814_102500_calendar_admin_versions from './20260814_102500_calendar_admin_versions'
+import * as migration_20260817_194507_posts_page_content from './20260817_194507_posts_page_content'
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20260814_102500_calendar_admin_versions.up,
     down: migration_20260814_102500_calendar_admin_versions.down,
     name: '20260814_102500_calendar_admin_versions',
+  },
+  {
+    up: migration_20260817_194507_posts_page_content.up,
+    down: migration_20260817_194507_posts_page_content.down,
+    name: '20260817_194507_posts_page_content',
   },
 ]

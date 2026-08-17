@@ -3,6 +3,8 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
+import { PostsArchiveHeader } from '@/features/articles/components/PostsArchiveHeader'
+import { getPostsPageContent } from '@/features/articles/server/getPostsPageContent'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -25,22 +27,21 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   if (!Number.isInteger(sanitizedPageNumber)) notFound()
 
-  const posts = await payload.find({
-    collection: 'posts',
-    depth: 1,
-    limit: 12,
-    page: sanitizedPageNumber,
-    overrideAccess: false,
-  })
+  const [posts, pageContent] = await Promise.all([
+    payload.find({
+      collection: 'posts',
+      depth: 1,
+      limit: 12,
+      page: sanitizedPageNumber,
+      overrideAccess: false,
+    }),
+    getPostsPageContent(),
+  ])
 
   return (
     <div className="pt-24 pb-24">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
-        </div>
-      </div>
+      <PostsArchiveHeader content={pageContent} />
 
       <div className="container mb-8">
         <PageRange
@@ -64,8 +65,10 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
+  const pageContent = await getPostsPageContent()
+
   return {
-    title: `Reflections & Stories — Page ${pageNumber || ''} | CHỨNG NHÂN`,
+    title: `${pageContent.heading} — Page ${pageNumber || ''} | CHỨNG NHÂN`,
   }
 }
 
