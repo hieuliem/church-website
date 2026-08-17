@@ -23,6 +23,7 @@ import { getServerSideURL } from './utilities/getURL'
 
 import { Homepage } from './globals/Homepage'
 import { ContactPage } from './globals/ContactPage'
+import { PostsPage } from './globals/PostsPage'
 import { contactEndpoint } from './endpoints/contact'
 
 const filename = fileURLToPath(import.meta.url)
@@ -124,7 +125,7 @@ export default buildConfig({
     ParishEvents,
   ],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, Homepage, ContactPage],
+  globals: [Header, Footer, Homepage, ContactPage, PostsPage],
   endpoints: [contactEndpoint],
   plugins,
   secret: process.env.PAYLOAD_SECRET,

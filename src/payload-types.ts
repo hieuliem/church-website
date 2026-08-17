@@ -124,12 +124,14 @@ export interface Config {
     footer: Footer;
     homepage: Homepage;
     'contact-page': ContactPage;
+    'posts-page': PostsPage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
+    'posts-page': PostsPageSelect<false> | PostsPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2272,6 +2274,23 @@ export interface ContactPage {
   createdAt?: string | null;
 }
 /**
+ * Manage the introduction shown above the public article archive.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts-page".
+ */
+export interface PostsPage {
+  id: number;
+  /**
+   * Optional short label displayed above the page title.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  description?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -2563,6 +2582,18 @@ export interface ContactPageSelect<T extends boolean = true> {
       };
   confirmationHeading?: T;
   confirmationMessage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts-page_select".
+ */
+export interface PostsPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
