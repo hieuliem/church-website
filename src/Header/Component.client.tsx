@@ -1,6 +1,6 @@
 'use client'
 
-import { siteIdentity } from '@/features/brand'
+import { ChungNhanWordmark, siteIdentity } from '@/features/brand'
 import type { Header } from '@/payload-types'
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
@@ -34,9 +34,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
           aria-label={`${siteIdentity.nameUppercase} — Trang chủ`}
           className="inline-flex shrink-0 items-center"
         >
-          <span className="font-serif text-[11px] font-semibold tracking-[0.22em] text-white/90 transition-colors duration-300 hover:text-white sm:text-xs">
-            {siteIdentity.nameUppercase}
-          </span>
+          <ChungNhanWordmark className="transition-transform duration-300 hover:scale-[1.02] motion-reduce:transition-none" />
         </Link>
 
         <HeaderNav data={data} />
