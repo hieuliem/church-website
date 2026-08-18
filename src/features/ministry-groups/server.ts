@@ -4,6 +4,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { safeLoad } from '@/lib/safe-loader'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import { slugifyMinistryGroup } from './lib/slugifyMinistryGroup'
 import type { MinistryGroup } from './types'
@@ -47,7 +48,13 @@ export async function getMinistryGroups(): Promise<MinistryGroup[]> {
 
     return media.docs.flatMap((item) => {
       const title = item.alt?.trim()
-      const imageURL = item.url
+      const imageURL =
+        item.sizes?.xlarge?.url ||
+        item.sizes?.large?.url ||
+        item.sizes?.medium?.url ||
+        item.sizes?.small?.url ||
+        item.sizes?.thumbnail?.url ||
+        item.url
 
       if (!title || !imageURL) {
         return []
@@ -59,7 +66,7 @@ export async function getMinistryGroups(): Promise<MinistryGroup[]> {
           title,
           slug: slugifyMinistryGroup(title),
           image: {
-            url: imageURL,
+            url: getMediaUrl(imageURL, item.updatedAt),
             alt: title,
           },
         },
