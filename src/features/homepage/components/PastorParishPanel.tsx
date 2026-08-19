@@ -3,19 +3,23 @@ import type { FolderBulletin } from '@/features/bulletins'
 import { ParishInformationTabs } from '@/features/parish-information'
 import { PastorWelcomeCard } from '@/features/pastor'
 import { SiteContainer } from '@/shared/components'
+import { FormationCarousel } from './FormationCarousel'
 
 type PastorWelcomeData = Homepage['pastorWelcome']
 type ParishInformationData = Homepage['parishInformation']
+type FormationCarouselData = Homepage['formationCarousel']
 
 type PastorParishPanelProps = {
   pastor?: PastorWelcomeData | null
   parishInformation?: ParishInformationData | null
+  formationCarousel?: FormationCarouselData | null
   latestBulletin?: FolderBulletin | null
 }
 
 export function PastorParishPanel({
   pastor,
   parishInformation,
+  formationCarousel,
   latestBulletin,
 }: PastorParishPanelProps) {
   const pastorEnabled = pastor?.enabled !== false
@@ -66,6 +70,8 @@ export function PastorParishPanel({
             <ParishInformationTabs data={parishInformation} latestBulletin={latestBulletin} />
           )}
         </div>
+
+        <FormationCarousel data={formationCarousel} />
       </SiteContainer>
     </section>
   )
