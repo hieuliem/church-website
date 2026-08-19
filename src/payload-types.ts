@@ -2126,6 +2126,24 @@ export interface Homepage {
         | null;
     };
   };
+  formationCarousel?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    /**
+     * Video tuần này về thần học luân lý theo Thánh Tô-ma A-qui-nô.
+     */
+    moralTheologyYoutubeURL?: string | null;
+    /**
+     * Video tuần này về các sách Khôn Ngoan trong Cựu Ước.
+     */
+    wisdomBooksYoutubeURL?: string | null;
+    /**
+     * Video tuần này về Phúc Âm, các thư và Sách Khải Huyền của Thánh Gio-an.
+     */
+    johannineYoutubeURL?: string | null;
+  };
   featuredArticle?: {
     enabled?: boolean | null;
     eyebrow?: string | null;
@@ -2461,6 +2479,17 @@ export interface HomepageSelect<T extends boolean = true> {
                     id?: T;
                   };
             };
+      };
+  formationCarousel?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        moralTheologyYoutubeURL?: T;
+        wisdomBooksYoutubeURL?: T;
+        johannineYoutubeURL?: T;
       };
   featuredArticle?:
     | T
