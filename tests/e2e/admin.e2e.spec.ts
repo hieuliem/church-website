@@ -38,4 +38,19 @@ test.describe('Admin Panel', () => {
     const editViewArtifact = page.locator('input[name="title"]')
     await expect(editViewArtifact).toBeVisible()
   })
+
+  test('can prepare a calendar report', async () => {
+    await page.goto('/admin/calendar-reports')
+
+    await expect(page.getByRole('heading', { name: 'Calendar Reports', level: 1 })).toBeVisible()
+    await expect(page.getByLabel('This calendar year')).toBeChecked()
+    await expect(page.getByRole('link', { name: 'Download Excel' })).toHaveAttribute(
+      'href',
+      /\/api\/calendar-report\?.*format=xlsx/,
+    )
+    await expect(page.getByRole('link', { name: 'Download PDF' })).toHaveAttribute(
+      'href',
+      /\/api\/calendar-report\?.*format=pdf/,
+    )
+  })
 })

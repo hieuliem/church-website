@@ -1,0 +1,50 @@
+.calendar-reports-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base);
+  margin: var(--base) 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 88% 15%, rgb(181 139 58 / 16%), transparent 30%),
+    linear-gradient(135deg, var(--theme-elevation-50), var(--theme-elevation-0));
+  padding: calc(var(--base) * 1.1) calc(var(--base) * 1.25);
+}
+
+.calendar-reports-card p {
+  margin: 0 0 6px;
+  color: var(--theme-success-500);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.calendar-reports-card h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+}
+
+.calendar-reports-card span {
+  display: block;
+  max-width: 700px;
+  color: var(--theme-elevation-650);
+  line-height: 1.5;
+}
+
+.calendar-reports-card a {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: var(--theme-success-500);
+  color: var(--theme-elevation-0);
+  padding: 10px 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  .calendar-reports-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

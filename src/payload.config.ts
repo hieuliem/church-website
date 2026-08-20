@@ -25,6 +25,8 @@ import { Homepage } from './globals/Homepage'
 import { ContactPage } from './globals/ContactPage'
 import { PostsPage } from './globals/PostsPage'
 import { contactEndpoint } from './endpoints/contact'
+import { calendarReportEndpoint } from './endpoints/calendarReport'
+import { calendarReportImportEndpoint } from './endpoints/calendarReportImport'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -64,7 +66,10 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin'],
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard'],
+      beforeDashboard: [
+        '/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard',
+        '/admin/dashboard/CalendarReportsCard#CalendarReportsCard',
+      ],
       views: {
         broadcastCenter: {
           Component: '/admin/broadcast-center/BroadcastCenter#BroadcastCenter',
@@ -73,6 +78,15 @@ export default buildConfig({
           meta: {
             title: 'Broadcast Center',
             description: 'Monitor the CHỨNG NHÂN broadcast system.',
+          },
+        },
+        calendarReports: {
+          Component: '/admin/calendar-reports/CalendarReports#CalendarReports',
+          path: '/calendar-reports',
+          exact: true,
+          meta: {
+            title: 'Calendar Reports',
+            description: 'Export parish calendar planning and council reports.',
           },
         },
       },
@@ -126,7 +140,7 @@ export default buildConfig({
   ],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Homepage, ContactPage, PostsPage],
-  endpoints: [contactEndpoint],
+  endpoints: [calendarReportEndpoint, calendarReportImportEndpoint, contactEndpoint],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

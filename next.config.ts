@@ -9,6 +9,9 @@ import { redirects } from './redirects'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/*': ['./src/assets/fonts/be-vietnam-pro/*.ttf'],
+  },
   // Temporarily required on Windows until Next.js fixes Turbopack Sass resolution.
   // See: https://github.com/vercel/next.js/issues/86431
   sassOptions: {
