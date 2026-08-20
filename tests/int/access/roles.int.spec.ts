@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  canEditCalendar,
+  canUseBroadcastCenter,
+  canUseCalendarTools,
+  getUserRole,
+  hasRole,
+} from '@/access/roles'
+import { forceContributorDraft } from '@/hooks/forceContributorDraft'
+
+describe('Admin roles', () => {
+  it('keeps pre-role accounts safe during migration', () => {
+    expect(getUserRole({ id: 1 })).toBe('administrator')
+    expect(getUserRole(null)).toBeNull()
+  })
+
+  it('limits calendar tools to Administrators and Calendar Managers', () => {
+    expect(canUseCalendarTools({ user: { role: 'administrator' } })).toBe(true)
+    expect(canUseCalendarTools({ user: { role: 'calendar-manager' } })).toBe(true)
+    expect(canUseCalendarTools({ user: { role: 'editor' } })).toBe(false)
+    expect(canUseCalendarTools({ user: { role: 'calendar-contributor' } })).toBe(false)
+    expect(canUseCalendarTools({ user: { role: 'contributor' } })).toBe(false)
+  })
+
+  it('lets Calendar Contributors edit individual calendar entries', async () => {
+    const canEdit = await canEditCalendar({
+      req: { user: { role: 'calendar-contributor' } },
+    } as never)
+
+    expect(canEdit).toBe(true)
+  })
+
+  it('limits broadcast operations to Administrators and Editors', () => {
+    expect(canUseBroadcastCenter({ user: { role: 'administrator' } })).toBe(true)
+    expect(canUseBroadcastCenter({ user: { role: 'editor' } })).toBe(true)
+    expect(canUseBroadcastCenter({ user: { role: 'calendar-manager' } })).toBe(false)
+    expect(canUseBroadcastCenter({ user: { role: 'contributor' } })).toBe(false)
+  })
+
+  it('does not grant permissions to signed-out visitors', () => {
+    expect(hasRole(null, ['administrator'])).toBe(false)
+    expect(canUseCalendarTools({})).toBe(false)
+  })
+
+  it('forces Contributor changes to remain drafts', async () => {
+    const result = await forceContributorDraft({
+      data: { title: 'A reflection', _status: 'published' },
+      req: { user: { role: 'contributor' } },
+    } as never)
+
+    expect(result).toMatchObject({ title: 'A reflection', _status: 'draft' })
+  })
+
+  it('does not alter an Editor publishing decision', async () => {
+    const result = await forceContributorDraft({
+      data: { title: 'A reflection', _status: 'published' },
+      req: { user: { role: 'editor' } },
+    } as never)
+
+    expect(result).toMatchObject({ _status: 'published' })
+  })
+})

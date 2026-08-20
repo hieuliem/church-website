@@ -27,6 +27,7 @@ import { PostsPage } from './globals/PostsPage'
 import { contactEndpoint } from './endpoints/contact'
 import { calendarReportEndpoint } from './endpoints/calendarReport'
 import { calendarReportImportEndpoint } from './endpoints/calendarReportImport'
+import { hasRole } from './access/roles'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -150,8 +151,7 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint (default)
-        if (req.user) return true
+        if (hasRole(req.user, ['administrator'])) return true
 
         const secret = process.env.CRON_SECRET
         if (!secret) return false

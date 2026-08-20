@@ -4,6 +4,7 @@ import {
   applyCalendarWorkbookImport,
   previewCalendarWorkbookImport,
 } from '@/features/calendar/reporting/calendarWorkbookImport'
+import { canUseCalendarTools } from '@/access/roles'
 
 const MAX_WORKBOOK_SIZE = 8 * 1024 * 1024
 
@@ -11,8 +12,8 @@ export const calendarReportImportEndpoint: Endpoint = {
   path: '/calendar-report-import',
   method: 'post',
   handler: async (req) => {
-    if (!req.user) {
-      return Response.json({ message: 'Authentication required.' }, { status: 401 })
+    if (!canUseCalendarTools(req)) {
+      return Response.json({ message: 'Calendar Manager access required.' }, { status: 403 })
     }
 
     try {

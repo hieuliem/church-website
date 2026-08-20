@@ -8,6 +8,7 @@ import { formationCarouselField } from './Homepage/fields/formationCarousel'
 import { featuredArticleField } from './Homepage/fields/featuredArticle'
 import { communityField } from './Homepage/fields/community'
 import { revalidateHomepage } from './Homepage/hooks/revalidateHomepage'
+import { canManageSiteContent, hideUnless } from '@/access/roles'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
@@ -15,12 +16,14 @@ export const Homepage: GlobalConfig = {
   label: 'Homepage',
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     group: 'Church Website',
     description: 'Manage the main homepage and hero presentation.',
   },
 
   access: {
     read: () => true,
+    update: canManageSiteContent,
   },
 
   hooks: {

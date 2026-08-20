@@ -9,7 +9,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
-import { authenticated } from '../access/authenticated'
+import { canCreateMedia, canDeleteMedia, canUpdateMedia } from '../access/roles'
 import {
   revalidateMediaBulletin,
   revalidateMediaBulletinDelete,
@@ -29,10 +29,10 @@ export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: canCreateMedia,
+    delete: canDeleteMedia,
     read: anyone,
-    update: authenticated,
+    update: canUpdateMedia,
   },
   fields: [
     {

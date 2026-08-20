@@ -1,18 +1,19 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
-import { authenticated } from '../access/authenticated'
+import { canManageSiteContent, hideUnless } from '../access/roles'
 import { slugField } from 'payload'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: canManageSiteContent,
+    delete: canManageSiteContent,
     read: anyone,
-    update: authenticated,
+    update: canManageSiteContent,
   },
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     useAsTitle: 'title',
   },
   fields: [

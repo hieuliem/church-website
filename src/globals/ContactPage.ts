@@ -1,12 +1,14 @@
 import type { GlobalConfig } from 'payload'
 
 import { revalidateContactPage } from './ContactPage/hooks/revalidateContactPage'
+import { canManageSiteContent, canManageSiteContentField, hideUnless } from '@/access/roles'
 
 export const ContactPage: GlobalConfig = {
   slug: 'contact-page',
   label: 'Contact Page',
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     group: 'Church Website',
     description:
       'Manage the public contact page and the parish recipients visitors may choose from.',
@@ -14,6 +16,7 @@ export const ContactPage: GlobalConfig = {
 
   access: {
     read: () => true,
+    update: canManageSiteContent,
   },
 
   fields: [
@@ -101,7 +104,7 @@ export const ContactPage: GlobalConfig = {
           label: 'Delivery Email Address',
           required: true,
           access: {
-            read: ({ req }) => Boolean(req.user),
+            read: canManageSiteContentField,
           },
           admin: {
             description: 'Private. This address is never sent to the visitor’s browser.',

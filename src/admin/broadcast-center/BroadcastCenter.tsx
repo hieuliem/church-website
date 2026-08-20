@@ -8,6 +8,7 @@ import { getBroadcastHealth } from '@/integrations/broadcast/server'
 
 import './BroadcastCenter.css'
 import Link from 'next/link'
+import { canUseBroadcastCenter } from '@/access/roles'
 
 const statusLabels: Record<BroadcastHealthStatus, string> = {
   healthy: 'System Healthy',
@@ -67,13 +68,13 @@ export async function BroadcastCenter({
    * component. Do not load server health information before
    * confirming that an authenticated Admin user exists.
    */
-  if (!user) {
+  if (!user || !canUseBroadcastCenter(initPageResult.req)) {
     return (
       <Gutter>
         <div className="broadcast-center__unauthorized">
-          <h1>Authentication required</h1>
+          <h1>Editor access required</h1>
 
-          <p>You must be signed in to view the Broadcast Center.</p>
+          <p>Your account does not have permission to view the Broadcast Center.</p>
         </div>
       </Gutter>
     )

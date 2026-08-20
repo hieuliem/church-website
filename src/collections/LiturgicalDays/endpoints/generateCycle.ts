@@ -1,6 +1,7 @@
 import type { Endpoint, Payload } from 'payload'
 
 import type { LiturgicalDay } from '@/payload-types'
+import { canUseCalendarTools } from '@/access/roles'
 import {
   buildLiturgicalFoundationPlan,
   buildLiturgicalCyclePlan,
@@ -225,8 +226,8 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
   path: '/generate-cycle',
   method: 'post',
   handler: async (req) => {
-    if (!req.user) {
-      return Response.json({ message: 'Authentication required.' }, { status: 401 })
+    if (!canUseCalendarTools(req)) {
+      return Response.json({ message: 'Calendar Manager access required.' }, { status: 403 })
     }
 
     if (!req.json) {

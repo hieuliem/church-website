@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import './BroadcastCenterCard.css'
+import type { ServerProps } from 'payload'
+import { canUseBroadcastCenter } from '@/access/roles'
 
-export function BroadcastCenterCard() {
+export function BroadcastCenterCard({ user }: ServerProps) {
+  if (!canUseBroadcastCenter({ user })) return null
   return (
     <section className="broadcast-dashboard-card">
       <div>

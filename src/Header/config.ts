@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { link } from '@/fields/link'
 import { revalidateHeader } from './hooks/revalidateHeader'
+import { canManageSiteContent, hideUnless } from '@/access/roles'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -10,9 +11,11 @@ export const Header: GlobalConfig = {
 
   access: {
     read: () => true,
+    update: canManageSiteContent,
   },
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     group: 'Church Website',
     description:
       'Manage the primary navigation. When empty, the established site journey is used automatically.',

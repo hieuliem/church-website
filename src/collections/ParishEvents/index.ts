@@ -1,7 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
-import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import {
+  canEditCalendar,
+  canManageCalendar,
+  canManageCalendarOrPublished,
+  hideUnless,
+} from '@/access/roles'
 
 import { revalidateParishEvent, revalidateParishEventDelete } from './hooks/revalidateParishEvent'
 
@@ -14,6 +18,8 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
   },
 
   admin: {
+    hidden: ({ user }) =>
+      hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor']),
     group: 'Liturgy & Calendar',
     useAsTitle: 'title',
     defaultColumns: ['title', 'startAt', 'category', 'location', '_status'],
@@ -21,10 +27,10 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
   },
 
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: canEditCalendar,
+    delete: canManageCalendar,
+    read: canManageCalendarOrPublished,
+    update: canEditCalendar,
   },
 
   defaultSort: 'startAt',

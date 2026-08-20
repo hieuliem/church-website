@@ -1,9 +1,14 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
-import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import {
+  canContributeContent,
+  canDeleteContent,
+  canReadEditorialContent,
+  hideUnless,
+} from '@/access/roles'
 
 import { revalidateBulletin, revalidateBulletinDelete } from './hooks/revalidateBulletins'
+import { forceContributorDraft } from '@/hooks/forceContributorDraft'
 
 export const Bulletins: CollectionConfig<'bulletins'> = {
   slug: 'bulletins',
@@ -14,6 +19,7 @@ export const Bulletins: CollectionConfig<'bulletins'> = {
   },
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor', 'contributor']),
     group: 'Parish Content',
     useAsTitle: 'title',
     defaultColumns: ['title', 'issueDate', '_status', 'updatedAt'],
@@ -21,10 +27,10 @@ export const Bulletins: CollectionConfig<'bulletins'> = {
   },
 
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: canContributeContent,
+    delete: canDeleteContent,
+    read: canReadEditorialContent,
+    update: canContributeContent,
   },
 
   defaultSort: '-issueDate',
@@ -76,6 +82,7 @@ export const Bulletins: CollectionConfig<'bulletins'> = {
   hooks: {
     afterChange: [revalidateBulletin],
     afterDelete: [revalidateBulletinDelete],
+    beforeChange: [forceContributorDraft],
   },
 
   versions: {

@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { canManageSiteContent, hideUnless } from '@/access/roles'
+
 export const Livestreams: CollectionConfig = {
   slug: 'livestreams',
 
@@ -9,13 +11,17 @@ export const Livestreams: CollectionConfig = {
   },
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     useAsTitle: 'title',
     defaultColumns: ['title', 'startAt', 'endAt', 'enabled', 'updatedAt'],
     group: 'Parish Content',
   },
 
   access: {
+    create: canManageSiteContent,
+    delete: canManageSiteContent,
     read: () => true,
+    update: canManageSiteContent,
   },
 
   defaultSort: '-startAt',

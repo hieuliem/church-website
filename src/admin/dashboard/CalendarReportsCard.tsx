@@ -1,8 +1,11 @@
 import Link from 'next/link'
 
 import './CalendarReportsCard.css'
+import type { ServerProps } from 'payload'
+import { canUseCalendarTools } from '@/access/roles'
 
-export function CalendarReportsCard() {
+export function CalendarReportsCard({ user }: ServerProps) {
+  if (!canUseCalendarTools({ user })) return null
   return (
     <section className="calendar-reports-card">
       <div>

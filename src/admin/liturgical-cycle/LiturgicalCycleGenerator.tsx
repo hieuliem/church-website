@@ -1,9 +1,10 @@
 'use client'
 
-import { toast } from '@payloadcms/ui'
+import { toast, useAuth } from '@payloadcms/ui'
 import { useMemo, useState } from 'react'
 
 import './LiturgicalCycleGenerator.css'
+import { hasRole } from '@/access/roles'
 
 type PlanStatus = 'conflict' | 'ready' | 'unmatched'
 
@@ -71,6 +72,7 @@ async function requestCyclePlan(
 }
 
 export function LiturgicalCycleGenerator() {
+  const { user } = useAuth()
   const defaultTargetYear = new Date().getUTCFullYear() + 3
   const [mode, setMode] = useState<'foundation' | 'renewal'>('foundation')
   const [targetYear, setTargetYear] = useState(defaultTargetYear)
@@ -162,6 +164,8 @@ export function LiturgicalCycleGenerator() {
     setCustomMasses((current) => current.filter((mass) => mass.clientID !== clientID))
     setPlan(null)
   }
+
+  if (!hasRole(user, ['administrator', 'calendar-manager'])) return null
 
   return (
     <section

@@ -19,3 +19,23 @@
   letter-spacing: -0.015em;
   line-height: 1.3;
 }
+
+// Payload normally stacks Settings and Logout in the lower-left corner.
+// Keeping them on one row moves Logout to the right edge of the sidebar and
+// prevents the Next.js development indicator from covering it.
+.nav__controls {
+  align-items: center;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.nav__controls > :first-child {
+  margin-top: 0;
+}
+
+.nav__log-out {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+}

@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { link } from '@/fields/link'
 
 import { revalidateFooter } from './hooks/revalidateFooter'
+import { canManageSiteContent, hideUnless } from '@/access/roles'
 
 const enabledCondition = (_: unknown, siblingData: { enabled?: boolean }) =>
   siblingData?.enabled !== false
@@ -14,9 +15,11 @@ export const Footer: GlobalConfig = {
 
   access: {
     read: () => true,
+    update: canManageSiteContent,
   },
 
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     group: 'Church Website',
     description: 'Manage the closing experience, navigation, blessing, and editorial signature.',
   },

@@ -1,7 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access/authenticated'
-import { authenticatedOrPublished } from '@/access/authenticatedOrPublished'
+import {
+  canEditCalendar,
+  canManageCalendar,
+  canManageCalendarOrPublished,
+  hideUnless,
+} from '@/access/roles'
 
 import {
   revalidateLiturgicalDay,
@@ -18,6 +22,8 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   },
 
   admin: {
+    hidden: ({ user }) =>
+      hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor']),
     group: 'Liturgy & Calendar',
     useAsTitle: 'titleVietnamese',
     defaultColumns: ['titleVietnamese', 'date', 'season', 'rank', 'color', '_status'],
@@ -29,10 +35,10 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   },
 
   access: {
-    create: authenticated,
-    delete: authenticated,
-    read: authenticatedOrPublished,
-    update: authenticated,
+    create: canEditCalendar,
+    delete: canManageCalendar,
+    read: canManageCalendarOrPublished,
+    update: canEditCalendar,
   },
 
   defaultSort: 'date',

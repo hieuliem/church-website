@@ -1,0 +1,84 @@
+import type { Access, FieldAccess } from 'payload'
+
+export const userRoles = [
+  'administrator',
+  'editor',
+  'calendar-manager',
+  'calendar-contributor',
+  'contributor',
+] as const
+
+export type UserRole = (typeof userRoles)[number]
+
+type RoleUser = { id?: number | string; role?: UserRole | null } | null | undefined
+
+export function getUserRole(user: RoleUser): UserRole | null {
+  if (!user) return null
+
+  // Existing installations predate roles. The migration promotes those
+  // accounts to Administrator; this fallback prevents a deployment lockout
+  // during the brief interval before that migration completes.
+  return user.role ?? 'administrator'
+}
+
+export function hasRole(user: RoleUser, roles: readonly UserRole[]): boolean {
+  const role = getUserRole(user)
+  return role ? roles.includes(role) : false
+}
+
+const roleAccess = (roles: readonly UserRole[]): Access => ({ req }) => hasRole(req.user, roles)
+const roleFieldAccess = (roles: readonly UserRole[]): FieldAccess => ({ req }) =>
+  hasRole(req.user, roles)
+
+export const isAdministrator = roleAccess(['administrator'])
+export const isAdministratorField = roleFieldAccess(['administrator'])
+export const canManageSiteContent = roleAccess(['administrator', 'editor'])
+export const canManageSiteContentField = roleFieldAccess(['administrator', 'editor'])
+export const canManageCalendar = roleAccess(['administrator', 'calendar-manager'])
+export const canEditCalendar = roleAccess([
+  'administrator',
+  'calendar-manager',
+  'calendar-contributor',
+])
+export const canManageCalendarOrPublished: Access = ({ req }) =>
+  hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor'])
+    ? true
+    : { _status: { equals: 'published' } }
+export const canContributeContent = roleAccess([
+  'administrator',
+  'editor',
+  'contributor',
+])
+export const canDeleteContent = canManageSiteContent
+export const canReadEditorialContent: Access = ({ req }) =>
+  hasRole(req.user, ['administrator', 'editor', 'contributor'])
+    ? true
+    : { _status: { equals: 'published' } }
+export const canCreateMedia = roleAccess([
+  'administrator',
+  'editor',
+  'calendar-manager',
+  'calendar-contributor',
+  'contributor',
+])
+export const canUpdateMedia = roleAccess(['administrator', 'editor', 'calendar-manager'])
+export const canDeleteMedia = canManageSiteContent
+
+export const canReadUsers: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator'])) return true
+  return req.user?.id ? { id: { equals: req.user.id } } : false
+}
+
+export const canUpdateUsers: Access = canReadUsers
+
+export function canUseCalendarTools(req: { user?: RoleUser }): boolean {
+  return hasRole(req.user, ['administrator', 'calendar-manager'])
+}
+
+export function canUseBroadcastCenter(req: { user?: RoleUser }): boolean {
+  return hasRole(req.user, ['administrator', 'editor'])
+}
+
+export function hideUnless(user: RoleUser, roles: readonly UserRole[]): boolean {
+  return !hasRole(user, roles)
+}

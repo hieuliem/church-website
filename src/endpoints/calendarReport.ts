@@ -3,6 +3,7 @@ import type { Endpoint } from 'payload'
 import { createCalendarPDF } from '@/features/calendar/reporting/createCalendarPDF'
 import { createCalendarWorkbook } from '@/features/calendar/reporting/createCalendarWorkbook'
 import { loadCalendarReport } from '@/features/calendar/reporting/loadCalendarReport'
+import { canUseCalendarTools } from '@/access/roles'
 
 type ReportFormat = 'pdf' | 'xlsx'
 
@@ -23,8 +24,8 @@ export const calendarReportEndpoint: Endpoint = {
   path: '/calendar-report',
   method: 'get',
   handler: async (req) => {
-    if (!req.user) {
-      return Response.json({ message: 'Authentication required.' }, { status: 401 })
+    if (!canUseCalendarTools(req)) {
+      return Response.json({ message: 'Calendar Manager access required.' }, { status: 403 })
     }
 
     const url = new URL(req.url ?? 'http://payload.local/api/calendar-report')

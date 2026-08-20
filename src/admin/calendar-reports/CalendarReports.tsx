@@ -6,16 +6,17 @@ import { Gutter } from '@payloadcms/ui'
 import { CalendarReportForm } from './CalendarReportForm'
 import { CalendarReportImport } from './CalendarReportImport'
 import './CalendarReports.css'
+import { canUseCalendarTools } from '@/access/roles'
 
 export function CalendarReports({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const user = initPageResult.req.user
 
-  if (!user) {
+  if (!user || !canUseCalendarTools(initPageResult.req)) {
     return (
       <Gutter>
         <div className="calendar-reports__unauthorized">
-          <h1>Authentication required</h1>
-          <p>You must be signed in to prepare Calendar Reports.</p>
+          <h1>Calendar Manager access required</h1>
+          <p>Your account does not have permission to prepare or import Calendar Reports.</p>
         </div>
       </Gutter>
     )

@@ -14,6 +14,8 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 import { withSiteName } from '@/utilities/siteMetadata'
+import { anyone } from '@/access/anyone'
+import { canManageSiteContent, hideUnless } from '@/access/roles'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
   return withSiteName(doc?.title)
@@ -38,6 +40,15 @@ export const plugins: Plugin[] = [
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {
+      admin: {
+        hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
+      },
+      access: {
+        create: canManageSiteContent,
+        delete: canManageSiteContent,
+        read: anyone,
+        update: canManageSiteContent,
+      },
       // @ts-expect-error - This is a valid override, mapped fields don't resolve to the same type
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
@@ -70,6 +81,15 @@ export const plugins: Plugin[] = [
       payment: false,
     },
     formOverrides: {
+      admin: {
+        hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
+      },
+      access: {
+        create: canManageSiteContent,
+        delete: canManageSiteContent,
+        read: anyone,
+        update: canManageSiteContent,
+      },
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {
           if ('name' in field && field.name === 'confirmationMessage') {
@@ -88,6 +108,17 @@ export const plugins: Plugin[] = [
           }
           return field
         })
+      },
+    },
+    formSubmissionOverrides: {
+      admin: {
+        hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
+      },
+      access: {
+        create: anyone,
+        delete: canManageSiteContent,
+        read: canManageSiteContent,
+        update: canManageSiteContent,
       },
     },
   }),

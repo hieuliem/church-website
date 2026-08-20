@@ -1,13 +1,19 @@
 import type { CollectionConfig } from 'payload'
 
+import { canManageSiteContent, hideUnless } from '@/access/roles'
+
 export const EventSplashes: CollectionConfig = {
   slug: 'event-splashes',
   admin: {
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor']),
     useAsTitle: 'title',
     defaultColumns: ['title', 'enabled', 'startsAt', 'endsAt'],
   },
   access: {
+    create: canManageSiteContent,
+    delete: canManageSiteContent,
     read: () => true,
+    update: canManageSiteContent,
   },
   fields: [
     {
