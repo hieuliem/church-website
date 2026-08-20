@@ -11,6 +11,7 @@ import {
   generateRomanCalendar,
   getLiturgicalYearRange,
   getPayloadColor,
+  getPayloadDateOnlyValue,
   getPayloadRank,
   getPayloadSeason,
   getPayloadSundayCycle,
@@ -292,7 +293,7 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
             draft: true,
             overrideAccess: true,
             data: {
-              date: `${item.targetDate}T00:00:00.000Z`,
+              date: getPayloadDateOnlyValue(item.targetDate),
               titleVietnamese: item.title,
               titleEnglish: item.titleEnglish,
               season: getPayloadSeason(targetDay),
@@ -349,7 +350,7 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
           draft: true,
           overrideAccess: true,
           data: {
-            date: `${item.targetDate}T00:00:00.000Z`,
+            date: getPayloadDateOnlyValue(item.targetDate),
             titleVietnamese: source.titleVietnamese,
             titleEnglish: source.titleEnglish,
             season: getPayloadSeason(targetDay),

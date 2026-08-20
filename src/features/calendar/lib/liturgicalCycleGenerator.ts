@@ -85,6 +85,10 @@ function getDateKey(value: string): string {
   return value.slice(0, 10)
 }
 
+export function getPayloadDateOnlyValue(dateKey: string): string {
+  return `${getDateKey(dateKey)}T12:00:00.000Z`
+}
+
 function getRankValue(rank: RomcalDay['rank']): LiturgicalDay['rank'] {
   const values: Record<string, LiturgicalDay['rank']> = {
     SOLEMNITY: 'solemnity',

@@ -120,6 +120,8 @@ async function seedCalendarStarter() {
   let skippedDays = 0
 
   for (const day of starterLiturgicalDays) {
+    const dateKey = day.date.slice(0, 10)
+    const dateValue = `${dateKey}T12:00:00.000Z`
     const existing = await payload.find({
       collection: 'liturgical-days',
       depth: 0,
@@ -128,9 +130,10 @@ async function seedCalendarStarter() {
       overrideAccess: true,
       pagination: false,
       where: {
-        date: {
-          equals: day.date,
-        },
+        and: [
+          { date: { greater_than_equal: `${dateKey}T00:00:00.000Z` } },
+          { date: { less_than_equal: `${dateKey}T23:59:59.999Z` } },
+        ],
       },
     })
 
@@ -148,6 +151,7 @@ async function seedCalendarStarter() {
       overrideAccess: true,
       data: {
         ...day,
+        date: dateValue,
         readingsURL,
         suggestedSongsURL,
         _status: 'published',
