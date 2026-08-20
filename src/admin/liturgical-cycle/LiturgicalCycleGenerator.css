@@ -1,0 +1,362 @@
+.liturgical-cycle-generator {
+  margin-bottom: var(--base);
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background: var(--theme-elevation-0);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 5%);
+}
+
+.liturgical-cycle-generator__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  gap: calc(var(--base) * 1.5);
+  padding: calc(var(--base) * 1.25);
+  background:
+    radial-gradient(circle at 85% 10%, rgb(194 154 72 / 15%), transparent 32%),
+    linear-gradient(135deg, var(--theme-elevation-50), var(--theme-elevation-0));
+}
+
+.liturgical-cycle-generator__eyebrow {
+  margin: 0 0 8px;
+  color: var(--theme-success-500);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.liturgical-cycle-generator h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+}
+
+.liturgical-cycle-generator p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--theme-elevation-700);
+  line-height: 1.55;
+}
+
+.liturgical-cycle-generator__form {
+  align-self: center;
+}
+
+.liturgical-cycle-generator__form label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.liturgical-cycle-generator__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.liturgical-cycle-generator__controls input {
+  width: 105px;
+  min-height: 42px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.liturgical-cycle-generator__modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  border: 0;
+  padding: 0;
+}
+
+.liturgical-cycle-generator__modes legend {
+  width: 100%;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.liturgical-cycle-generator__modes label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.liturgical-cycle-generator__modes input {
+  accent-color: var(--theme-success-500);
+}
+
+.liturgical-cycle-generator button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--theme-success-500);
+  color: var(--theme-elevation-0);
+  padding: 9px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.liturgical-cycle-generator button:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.liturgical-cycle-generator button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.liturgical-cycle-generator__form small {
+  display: block;
+  margin-top: 8px;
+  color: var(--theme-elevation-600);
+  line-height: 1.45;
+}
+
+.liturgical-cycle-generator__preview {
+  border-top: 1px solid var(--theme-elevation-150);
+  padding: calc(var(--base) * 1.25);
+}
+
+.liturgical-cycle-generator__custom-masses {
+  border-top: 1px solid var(--theme-elevation-150);
+  padding: calc(var(--base) * 1.25);
+  background: var(--theme-elevation-50);
+}
+
+.liturgical-cycle-generator__custom-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base);
+}
+
+.liturgical-cycle-generator__custom-heading h3 {
+  margin: 0 0 5px;
+  font-size: 18px;
+}
+
+.liturgical-cycle-generator__custom-heading button {
+  flex: 0 0 auto;
+}
+
+.liturgical-cycle-generator__custom-list {
+  display: grid;
+  gap: 12px;
+  margin-top: var(--base);
+}
+
+.liturgical-cycle-generator__custom-list fieldset {
+  display: grid;
+  grid-template-columns:
+    minmax(145px, 0.7fr) minmax(200px, 1.25fr) minmax(200px, 1.25fr) minmax(130px, 0.6fr)
+    auto;
+  align-items: end;
+  gap: 10px;
+  margin: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 9px;
+  background: var(--theme-elevation-0);
+  padding: 12px;
+}
+
+.liturgical-cycle-generator__custom-list legend {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.liturgical-cycle-generator__custom-list label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.liturgical-cycle-generator__custom-list label small {
+  display: inline;
+  color: var(--theme-elevation-500);
+  font-weight: 400;
+}
+
+.liturgical-cycle-generator__custom-list input,
+.liturgical-cycle-generator__custom-list select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.liturgical-cycle-generator button.liturgical-cycle-generator__remove {
+  border: 1px solid var(--theme-error-400);
+  background: transparent;
+  color: var(--theme-error-600);
+}
+
+.liturgical-cycle-generator__custom-empty {
+  margin-top: 10px !important;
+  color: var(--theme-elevation-600) !important;
+  font-size: 13px;
+}
+
+.liturgical-cycle-generator__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(100px, 0.55fr)) minmax(240px, 1.35fr);
+  gap: 10px;
+  margin-bottom: var(--base);
+}
+
+.liturgical-cycle-generator__summary > div {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 9px;
+  background: var(--theme-elevation-50);
+  padding: 12px 14px;
+}
+
+.liturgical-cycle-generator__summary span,
+.liturgical-cycle-generator__summary strong {
+  display: block;
+}
+
+.liturgical-cycle-generator__summary span {
+  margin-bottom: 3px;
+  color: var(--theme-elevation-600);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.liturgical-cycle-generator__summary strong {
+  font-size: 21px;
+}
+
+.liturgical-cycle-generator__range strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.liturgical-cycle-generator__notice,
+.liturgical-cycle-generator__success {
+  margin-bottom: var(--base) !important;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.liturgical-cycle-generator__notice {
+  background: var(--theme-warning-100);
+}
+
+.liturgical-cycle-generator__success {
+  background: var(--theme-success-100);
+  color: var(--theme-success-700) !important;
+}
+
+.liturgical-cycle-generator__table-wrap {
+  max-height: 440px;
+  overflow: auto;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 9px;
+}
+
+.liturgical-cycle-generator table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.liturgical-cycle-generator th,
+.liturgical-cycle-generator td {
+  border-bottom: 1px solid var(--theme-elevation-100);
+  padding: 11px 13px;
+  vertical-align: top;
+}
+
+.liturgical-cycle-generator th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--theme-elevation-100);
+  font-size: 12px;
+}
+
+.liturgical-cycle-generator td small {
+  display: block;
+  max-width: 460px;
+  margin-top: 3px;
+  color: var(--theme-elevation-600);
+}
+
+.liturgical-cycle-generator__status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.liturgical-cycle-generator__status--ready {
+  background: var(--theme-success-100);
+  color: var(--theme-success-700);
+}
+
+.liturgical-cycle-generator__status--conflict {
+  background: var(--theme-elevation-150);
+  color: var(--theme-elevation-700);
+}
+
+.liturgical-cycle-generator__status--unmatched {
+  background: var(--theme-warning-100);
+  color: var(--theme-warning-700);
+}
+
+.liturgical-cycle-generator__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base);
+  margin-top: var(--base);
+}
+
+.liturgical-cycle-generator__actions button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 900px) {
+  .liturgical-cycle-generator__intro,
+  .liturgical-cycle-generator__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .liturgical-cycle-generator__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .liturgical-cycle-generator__actions button {
+    width: 100%;
+  }
+
+  .liturgical-cycle-generator__custom-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .liturgical-cycle-generator__custom-list fieldset {
+    grid-template-columns: 1fr;
+  }
+}
