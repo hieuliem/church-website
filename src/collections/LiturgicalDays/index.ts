@@ -7,6 +7,7 @@ import {
   revalidateLiturgicalDay,
   revalidateLiturgicalDayDelete,
 } from './hooks/revalidateLiturgicalDay'
+import { generateLiturgicalCycleEndpoint } from './endpoints/generateCycle'
 
 export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   slug: 'liturgical-days',
@@ -22,6 +23,9 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     defaultColumns: ['titleVietnamese', 'date', 'season', 'rank', 'color', '_status'],
     description:
       'Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.',
+    components: {
+      beforeList: ['/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator'],
+    },
   },
 
   access: {
@@ -46,6 +50,18 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
           displayFormat: 'MMMM d, yyyy',
         },
         position: 'sidebar',
+      },
+    },
+    {
+      name: 'liturgicalCalendarKey',
+      type: 'text',
+      label: 'Liturgical Calendar Key',
+      index: true,
+      admin: {
+        description:
+          'Stable Roman-calendar identity used by the three-year renewal tool. Generated records fill this automatically.',
+        position: 'sidebar',
+        readOnly: true,
       },
     },
     {
@@ -203,6 +219,8 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
       },
     },
   ],
+
+  endpoints: [generateLiturgicalCycleEndpoint],
 
   hooks: {
     afterChange: [revalidateLiturgicalDay],

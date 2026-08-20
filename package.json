@@ -43,6 +43,7 @@
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-select": "^2.0.0",
     "@radix-ui/react-slot": "^1.0.2",
+    "@romcal/calendar.united-states": "3.0.0-dev.125",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
@@ -58,6 +59,7 @@
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-hook-form": "7.71.1",
+    "romcal": "3.0.0-dev.125",
     "server-only": "^0.0.1",
     "sharp": "0.34.2",
     "tailwind-merge": "^3.4.0"

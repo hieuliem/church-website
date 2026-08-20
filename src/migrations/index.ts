@@ -6,6 +6,7 @@ import * as migration_20260814_101200_calendar_starter_content from './20260814_
 import * as migration_20260814_102500_calendar_admin_versions from './20260814_102500_calendar_admin_versions'
 import * as migration_20260817_194507_posts_page_content from './20260817_194507_posts_page_content'
 import * as migration_20260819_111542_weekly_formation_carousel from './20260819_111542_weekly_formation_carousel'
+import * as migration_20260819_221427_liturgical_cycle_renewal from './20260819_221427_liturgical_cycle_renewal'
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20260819_111542_weekly_formation_carousel.up,
     down: migration_20260819_111542_weekly_formation_carousel.down,
     name: '20260819_111542_weekly_formation_carousel',
+  },
+  {
+    up: migration_20260819_221427_liturgical_cycle_renewal.up,
+    down: migration_20260819_221427_liturgical_cycle_renewal.down,
+    name: '20260819_221427_liturgical_cycle_renewal',
   },
 ]

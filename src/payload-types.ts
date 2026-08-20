@@ -893,6 +893,10 @@ export interface EventSplash {
 export interface LiturgicalDay {
   id: number;
   date: string;
+  /**
+   * Stable Roman-calendar identity used by the three-year renewal tool. Generated records fill this automatically.
+   */
+  liturgicalCalendarKey?: string | null;
   titleVietnamese: string;
   titleEnglish?: string | null;
   season: 'advent' | 'christmas' | 'ordinary-time' | 'lent' | 'holy-week' | 'easter';
@@ -1613,6 +1617,7 @@ export interface EventSplashesSelect<T extends boolean = true> {
  */
 export interface LiturgicalDaysSelect<T extends boolean = true> {
   date?: T;
+  liturgicalCalendarKey?: T;
   titleVietnamese?: T;
   titleEnglish?: T;
   season?: T;
