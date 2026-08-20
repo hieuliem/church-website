@@ -6,9 +6,15 @@ import {
   FOUNDATION_LITURGICAL_YEARS,
   generateRomanCalendar,
   getLiturgicalYearRange,
+  getPayloadDateOnlyValue,
 } from '@/features/calendar/lib/liturgicalCycleGenerator'
 
 describe('liturgical cycle generator', () => {
+  it('stores date-only values at noon UTC so Admin never displays the prior day', () => {
+    expect(getPayloadDateOnlyValue('2026-08-23')).toBe('2026-08-23T12:00:00.000Z')
+    expect(getPayloadDateOnlyValue('2026-08-23T00:00:00.000Z')).toBe('2026-08-23T12:00:00.000Z')
+  })
+
   it('builds the initial A–B–C foundation from Advent I in 2025', async () => {
     const entries = await Promise.all(
       FOUNDATION_LITURGICAL_YEARS.map(
