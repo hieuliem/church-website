@@ -8,6 +8,8 @@ import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-sys
 import { getMinistryGroups } from '@/features/ministry-groups'
 import { SiteContainer } from '@/shared/components'
 
+export const dynamic = 'force-dynamic'
+
 type MinistryGroupPageProps = {
   params: Promise<{
     slug: string

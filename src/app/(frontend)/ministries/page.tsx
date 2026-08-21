@@ -20,6 +20,11 @@ export const metadata: Metadata = {
     'Discover ways to pray, grow, and serve with the community of Vietnamese Martyrs Church.',
 }
 
+// Ministry groups are managed as Media records. Always render against the
+// current Payload data so a newly uploaded group never waits on Vercel's Full
+// Route Cache, even if an external upload bypasses the revalidation hook.
+export const dynamic = 'force-dynamic'
+
 async function getMinistriesPageData() {
   const homepage = await safeLoad(async () => {
     const payload = await getPayload({ config: configPromise })
