@@ -174,13 +174,6 @@ export function FeaturedVideo({
               isCinematic ? 'bg-neutral-900 text-white' : '',
             ].join(' ')}
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-4 top-2 font-serif text-[10rem] leading-none text-primary/[0.035] lg:text-[13rem]"
-            >
-              ▶
-            </span>
-
             <div className="relative">
               <EditorialEyebrow tone={isCinematic ? 'inverse' : 'primary'}>
                 {eyebrow || getVideoTypeLabel(video)}
