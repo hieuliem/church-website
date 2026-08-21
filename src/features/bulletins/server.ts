@@ -4,6 +4,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { safeLoad } from '@/lib/safe-loader'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import { getBulletinIssueNumber } from './lib/getBulletinIssueNumber'
 import { getBulletinColor } from './lib/getBulletinColor'
@@ -71,7 +72,7 @@ export async function getFolderBulletins(limit = 10): Promise<FolderBulletin[]> 
           issueNumber,
           filename: item.filename,
           title: `Parish Bulletin ${issueNumber}`,
-          url: item.url,
+          url: getMediaUrl(item.url, item.updatedAt),
           color: getBulletinColor(item.credit),
         },
       ]
