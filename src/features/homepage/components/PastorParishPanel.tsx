@@ -1,6 +1,8 @@
 import type { Homepage } from '@/payload-types'
 import type { FolderBulletin } from '@/features/bulletins'
 import { ParishInformationTabs } from '@/features/parish-information'
+import { filterActiveAnnouncements } from '@/features/parish-information/lib/filterActiveAnnouncements'
+import { isDeathNoticeActive } from '@/features/parish-information/lib/isDeathNoticeActive'
 import { PastorWelcomeCard } from '@/features/pastor'
 import { SiteContainer } from '@/shared/components'
 import { FormationCarousel } from './FormationCarousel'
@@ -31,6 +33,20 @@ export function PastorParishPanel({
 
   const hasPastor = pastorEnabled
   const hasParishInformation = parishInformationEnabled && Boolean(parishInformation)
+  const visibleParishInformation = parishInformation
+    ? {
+        ...parishInformation,
+        quickNews: parishInformation.quickNews
+          ? {
+              ...parishInformation.quickNews,
+              items: filterActiveAnnouncements(parishInformation.quickNews.items),
+            }
+          : parishInformation.quickNews,
+        deathNotice: isDeathNoticeActive(parishInformation.deathNotice)
+          ? parishInformation.deathNotice
+          : undefined,
+      }
+    : parishInformation
 
   return (
     <section
@@ -67,7 +83,10 @@ export function PastorParishPanel({
           {hasPastor && <PastorWelcomeCard data={pastor} />}
 
           {hasParishInformation && parishInformation && (
-            <ParishInformationTabs data={parishInformation} latestBulletin={latestBulletin} />
+            <ParishInformationTabs
+              data={visibleParishInformation!}
+              latestBulletin={latestBulletin}
+            />
           )}
         </div>
 
