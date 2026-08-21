@@ -1,5 +1,5 @@
 export const CALENDAR_WORKBOOK_FORMAT = 'chung-nhan-calendar-roundtrip'
-export const CALENDAR_WORKBOOK_VERSION = 1
+export const CALENDAR_WORKBOOK_VERSION = 2
 
 export const CALENDAR_WORKBOOK_SHEETS = {
   activities: 'Parish Activities',

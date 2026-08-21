@@ -2,6 +2,7 @@ import ExcelJS, { type Cell, type Row, type Worksheet } from 'exceljs'
 import type { Payload } from 'payload'
 
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
+import { parseCalendarGroups, type CalendarGroup } from '@/features/calendar/calendarGroups'
 import { getEventDateKey, getLiturgicalDateKey } from '@/features/calendar/lib/groupCalendarEntries'
 
 import { SONG_MOMENTS, type SongMoment } from './types'
@@ -202,7 +203,8 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
       'This is not a CHỨNG NHÂN round-trip calendar workbook. Export a fresh report first.',
     )
   }
-  if (Number(values.get('version')) !== CALENDAR_WORKBOOK_VERSION) {
+  const workbookVersion = Number(values.get('version'))
+  if (![1, CALENDAR_WORKBOOK_VERSION].includes(workbookVersion)) {
     throw new Error(
       'This workbook version is no longer supported. Export a fresh report and try again.',
     )
@@ -374,6 +376,10 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
     const calendarDate = dateKey(cell(row, activityHeaders, 'Calendar Date'))
     const categoryText = text(cell(row, activityHeaders, 'Category')).toLowerCase()
     const category = CATEGORY_LABELS.get(categoryText)
+    const calendars =
+      workbookVersion >= 2
+        ? parseCalendarGroups(text(cell(row, activityHeaders, 'Shared Calendars')))
+        : { groups: ['parish'] as CalendarGroup[], invalid: [] }
     const allDay = /^yes|true|1$/i.test(text(cell(row, activityHeaders, 'All Day')))
     const label = title || `Row ${rowNumber}`
     if (!title || !calendarDate || !category) {
@@ -381,6 +387,16 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
         action: 'error',
         label,
         message: 'Activity, Calendar Date, and a valid Category are required.',
+        row: rowNumber,
+        sheet: activitiesSheet.name,
+      })
+      continue
+    }
+    if (calendars.invalid.length) {
+      addItem(items, {
+        action: 'error',
+        label,
+        message: `Unknown shared calendar: ${calendars.invalid.join(', ')}. Use Parish-wide, VSL School, TNTT, or OCIA.`,
         row: rowNumber,
         sheet: activitiesSheet.name,
       })
@@ -432,6 +448,7 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
     }
     const data = {
       allDay,
+      calendarGroups: calendars.groups,
       category,
       contactEmail: text(cell(row, activityHeaders, 'Contact')) || null,
       endAt,
@@ -506,7 +523,7 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
       canApply: summary.error === 0 && summary.create + summary.update > 0,
       items,
       summary,
-      workbook: { from, to, version: CALENDAR_WORKBOOK_VERSION },
+      workbook: { from, to, version: workbookVersion },
     },
   }
 }

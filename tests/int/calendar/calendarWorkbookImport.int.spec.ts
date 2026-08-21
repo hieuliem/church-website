@@ -46,6 +46,7 @@ const event: CalendarReport['groups'][number]['events'][number] = {
   allDay: false,
   category: 'ministry',
   ministryName: 'Pastoral Council',
+  calendarGroups: ['parish'],
   location: 'Parish Hall',
   registrationURL: 'https://chungnhan.org/contact',
   contactEmail: 'website@chungnhan.org',
@@ -84,6 +85,7 @@ async function editedWorkbook() {
       'Tập hát ca đoàn',
       'Ministry',
       'Ca đoàn',
+      'VSL School | TNTT',
       'Nhà thờ',
       'Chuẩn bị cho Thánh Lễ chiều.',
       'music@chungnhan.org',
@@ -139,6 +141,7 @@ describe('calendar workbook round-trip import', () => {
         collection: 'parish-events',
         data: expect.objectContaining({
           _status: 'draft',
+          calendarGroups: ['vsl', 'tntt'],
           startAt: '2026-08-23T19:30:00.000Z',
           title: 'Tập hát ca đoàn',
         }),

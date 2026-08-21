@@ -92,7 +92,8 @@ describe('calendar report exports', () => {
       hyperlink: 'https://bible.usccb.org/bible/readings/082326.cfm',
     })
     expect(workbook.getWorksheet('Parish Song Sets')?.getCell('J5').value).toBe('21')
-    expect(workbook.getWorksheet('Parish Activities')?.getCell('M5').value).toBe('31')
+    expect(workbook.getWorksheet('Parish Activities')?.getCell('H5').value).toBe('Parish-wide')
+    expect(workbook.getWorksheet('Parish Activities')?.getCell('N5').value).toBe('31')
     expect(workbook.getWorksheet('_CHUNG_NHAN')?.state).toBe('veryHidden')
     expect(workbook.getWorksheet('_CHUNG_NHAN')?.getCell('B1').value).toBe(
       'chung-nhan-calendar-roundtrip',
