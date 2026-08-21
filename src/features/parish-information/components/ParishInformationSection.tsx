@@ -4,6 +4,8 @@ import { SiteContainer } from '@/shared/components'
 import { ParishInformationTabs } from './ParishInformationTabs'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
+import { filterActiveAnnouncements } from '../lib/filterActiveAnnouncements'
+import { isDeathNoticeActive } from '../lib/isDeathNoticeActive'
 
 type ParishInformationData = NonNullable<Homepage['parishInformation']>
 
@@ -19,6 +21,17 @@ export function ParishInformationSection({ data }: ParishInformationSectionProps
   const description =
     data.description ||
     'Find our weekly Mass schedule, download the latest bulletin, and stay informed about parish announcements.'
+
+  const visibleData: ParishInformationData = {
+    ...data,
+    quickNews: data.quickNews
+      ? {
+          ...data.quickNews,
+          items: filterActiveAnnouncements(data.quickNews.items),
+        }
+      : data.quickNews,
+    deathNotice: isDeathNoticeActive(data.deathNotice) ? data.deathNotice : undefined,
+  }
 
   return (
     <section
@@ -43,7 +56,7 @@ export function ParishInformationSection({ data }: ParishInformationSectionProps
         </div>
 
         <div className="mx-auto mt-10 max-w-5xl sm:mt-12">
-          <ParishInformationTabs data={data} />
+          <ParishInformationTabs data={visibleData} />
         </div>
       </SiteContainer>
     </section>

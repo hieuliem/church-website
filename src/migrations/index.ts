@@ -10,6 +10,8 @@ import * as migration_20260819_221427_liturgical_cycle_renewal from './20260819_
 import * as migration_20260820_001500_liturgical_date_only_noon from './20260820_001500_liturgical_date_only_noon'
 import * as migration_20260820_150000_user_roles from './20260820_150000_user_roles'
 import * as migration_20260820_160000_calendar_contributor_role from './20260820_160000_calendar_contributor_role'
+import * as migration_20260821_090000_announcement_scheduling from './20260821_090000_announcement_scheduling'
+import * as migration_20260821_113000_temporary_death_notice_tab from './20260821_113000_temporary_death_notice_tab'
 
 export const migrations = [
   {
@@ -71,5 +73,15 @@ export const migrations = [
     up: migration_20260820_160000_calendar_contributor_role.up,
     down: migration_20260820_160000_calendar_contributor_role.down,
     name: '20260820_160000_calendar_contributor_role',
+  },
+  {
+    up: migration_20260821_090000_announcement_scheduling.up,
+    down: migration_20260821_090000_announcement_scheduling.down,
+    name: '20260821_090000_announcement_scheduling',
+  },
+  {
+    up: migration_20260821_113000_temporary_death_notice_tab.up,
+    down: migration_20260821_113000_temporary_death_notice_tab.down,
+    name: '20260821_113000_temporary_death_notice_tab',
   },
 ]

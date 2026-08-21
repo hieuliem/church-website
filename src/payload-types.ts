@@ -2124,8 +2124,16 @@ export interface Homepage {
       heading?: string | null;
       items?:
         | {
+            /**
+             * Turn this off to hide the announcement immediately.
+             */
+            enabled?: boolean | null;
             title: string;
             date?: string | null;
+            /**
+             * Optional. The announcement will disappear automatically at this date and time but remain here in Admin.
+             */
+            deactivateAt?: string | null;
             summary?: string | null;
             link?: {
               label?: string | null;
@@ -2134,6 +2142,24 @@ export interface Homepage {
             id?: string | null;
           }[]
         | null;
+    };
+    /**
+     * Adds a fourth Parish Information tab only while a death notice is active and within its display period.
+     */
+    deathNotice?: {
+      enabled?: boolean | null;
+      startsAt?: string | null;
+      endsAt?: string | null;
+      tabLabel?: string | null;
+      eyebrow?: string | null;
+      heading?: string | null;
+      body?: string | null;
+      link?: {
+        label?: string | null;
+        url?: string | null;
+      };
+      image?: (number | null) | Media;
+      pdf?: (number | null) | Media;
     };
   };
   formationCarousel?: {
@@ -2477,8 +2503,10 @@ export interface HomepageSelect<T extends boolean = true> {
               items?:
                 | T
                 | {
+                    enabled?: T;
                     title?: T;
                     date?: T;
+                    deactivateAt?: T;
                     summary?: T;
                     link?:
                       | T
@@ -2488,6 +2516,25 @@ export interface HomepageSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+            };
+        deathNotice?:
+          | T
+          | {
+              enabled?: T;
+              startsAt?: T;
+              endsAt?: T;
+              tabLabel?: T;
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              image?: T;
+              pdf?: T;
             };
       };
   formationCarousel?:

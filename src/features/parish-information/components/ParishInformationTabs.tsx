@@ -6,6 +6,7 @@ import { useId, useState } from 'react'
 import type { Homepage, Media } from '@/payload-types'
 import type { FolderBulletin } from '@/features/bulletins'
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
+import { Media as MediaComponent } from '@/components/Media'
 
 type ParishInformationData = NonNullable<Homepage['parishInformation']>
 
@@ -15,7 +16,9 @@ type BulletinData = NonNullable<ParishInformationData['bulletin']>
 
 type QuickNewsData = NonNullable<ParishInformationData['quickNews']>
 
-type TabID = 'mass' | 'bulletin' | 'news'
+type DeathNoticeData = NonNullable<ParishInformationData['deathNotice']>
+
+type TabID = 'mass' | 'bulletin' | 'news' | 'death-notice'
 
 type ParishInformationTabsProps = {
   data: ParishInformationData
@@ -28,6 +31,11 @@ function getMediaURL(file: BulletinData['file']): string | null {
   }
 
   return (file as Media).url ?? null
+}
+
+function getUploadedMediaURL(file: number | Media | null | undefined): string | null {
+  if (!file || typeof file === 'number') return null
+  return file.url ?? null
 }
 
 function formatDate(value?: string | null): string | null {
@@ -59,6 +67,8 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
 
   const quickNews: QuickNewsData = data.quickNews ?? {}
 
+  const deathNotice = data.deathNotice
+
   const bulletinURL = latestBulletin?.url || getMediaURL(bulletin?.file)
 
   const tabs: Array<{
@@ -78,6 +88,13 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
       label: quickNews?.heading || 'Quick News',
     },
   ]
+
+  if (deathNotice) {
+    tabs.push({
+      id: 'death-notice',
+      label: deathNotice.tabLabel || 'Phân Ưu',
+    })
+  }
 
   function getTabID(tab: TabID) {
     return `${tabGroupID}-tab-${tab}`
@@ -125,7 +142,7 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
       <div
         role="tablist"
         aria-label="Parish information"
-        className="grid border-b border-border bg-muted/50 sm:grid-cols-3"
+        className={`grid border-b border-border bg-muted/50 ${tabs.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}
       >
         {tabs.map((tab, index) => {
           const selected = activeTab === tab.id
@@ -196,8 +213,84 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
         >
           <QuickNewsPanel data={quickNews} />
         </div>
+
+        {deathNotice ? (
+          <div
+            id={getPanelID('death-notice')}
+            role="tabpanel"
+            aria-labelledby={getTabID('death-notice')}
+            hidden={activeTab !== 'death-notice'}
+            tabIndex={0}
+          >
+            <DeathNoticePanel data={deathNotice} />
+          </div>
+        ) : null}
       </div>
     </div>
+  )
+}
+
+function DeathNoticePanel({ data }: { data: DeathNoticeData }) {
+  const pdfURL = getUploadedMediaURL(data.pdf)
+
+  return (
+    <article aria-label={data.heading || data.tabLabel || 'Death notice'}>
+      <div className="mx-auto max-w-3xl text-center">
+        <EditorialEyebrow align="center">{data.eyebrow || 'In Memoriam'}</EditorialEyebrow>
+
+        {data.heading ? (
+          <EditorialHeading as="h3" align="center" className="mt-4" size="sm">
+            {data.heading}
+          </EditorialHeading>
+        ) : null}
+
+        {data.body ? (
+          <p className="mx-auto mt-6 max-w-2xl whitespace-pre-line text-pretty leading-8 text-muted-foreground">
+            {data.body}
+          </p>
+        ) : null}
+
+        {data.link?.label && data.link?.url ? (
+          <Link
+            href={data.link.url}
+            className="mt-7 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            {data.link.label}
+          </Link>
+        ) : null}
+      </div>
+
+      {data.image && typeof data.image === 'object' ? (
+        <MediaComponent
+          resource={data.image}
+          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm"
+          imgClassName="h-auto w-full object-contain"
+          size="(max-width: 768px) 100vw, 768px"
+        />
+      ) : null}
+
+      {pdfURL ? (
+        <div className="mt-8">
+          <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
+            <iframe
+              src={`${pdfURL}#view=FitH&toolbar=1&navpanes=0`}
+              title={`${data.heading || 'Death notice'} PDF`}
+              loading="lazy"
+              className="h-[520px] w-full sm:h-[680px] lg:h-[780px]"
+            />
+          </div>
+
+          <a
+            href={pdfURL}
+            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open PDF
+          </a>
+        </div>
+      ) : null}
+    </article>
   )
 }
 

@@ -49,6 +49,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/favicon-96x96.png" rel="icon" sizes="96x96" type="image/png" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
+        <link href="/site.webmanifest" rel="manifest" />
         <Script
           id="theme-initializer"
           strategy="beforeInteractive"

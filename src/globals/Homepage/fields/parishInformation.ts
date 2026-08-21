@@ -208,6 +208,15 @@ export const parishInformation: Field = {
           },
           fields: [
             {
+              name: 'enabled',
+              type: 'checkbox',
+              label: 'Active',
+              defaultValue: true,
+              admin: {
+                description: 'Turn this off to hide the announcement immediately.',
+              },
+            },
+            {
               name: 'title',
               type: 'text',
               required: true,
@@ -219,6 +228,19 @@ export const parishInformation: Field = {
                 date: {
                   pickerAppearance: 'dayOnly',
                   displayFormat: 'MMMM d, yyyy',
+                },
+              },
+            },
+            {
+              name: 'deactivateAt',
+              type: 'date',
+              label: 'Deactivate On',
+              admin: {
+                description:
+                  'Optional. The announcement will disappear automatically at this date and time but remain here in Admin.',
+                date: {
+                  pickerAppearance: 'dayAndTime',
+                  displayFormat: 'MMMM d, yyyy h:mm a',
                 },
               },
             },
@@ -246,6 +268,113 @@ export const parishInformation: Field = {
               ],
             },
           ],
+        },
+      ],
+    },
+    {
+      name: 'deathNotice',
+      type: 'group',
+      label: 'Temporary Death Notice Tab',
+      admin: {
+        condition: (_, siblingData) => siblingData?.enabled !== false,
+        description:
+          'Adds a fourth Parish Information tab only while a death notice is active and within its display period.',
+      },
+      fields: [
+        {
+          name: 'enabled',
+          type: 'checkbox',
+          label: 'Show Death Notice Tab',
+          defaultValue: false,
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'startsAt',
+              type: 'date',
+              label: 'Display From',
+              admin: {
+                date: {
+                  pickerAppearance: 'dayAndTime',
+                  displayFormat: 'MMMM d, yyyy h:mm a',
+                },
+              },
+            },
+            {
+              name: 'endsAt',
+              type: 'date',
+              label: 'Display Until',
+              admin: {
+                date: {
+                  pickerAppearance: 'dayAndTime',
+                  displayFormat: 'MMMM d, yyyy h:mm a',
+                },
+              },
+            },
+          ],
+        },
+        {
+          name: 'tabLabel',
+          type: 'text',
+          label: 'Tab Label',
+          defaultValue: 'Phân Ưu',
+        },
+        {
+          name: 'eyebrow',
+          type: 'text',
+          defaultValue: 'In Memoriam',
+        },
+        {
+          name: 'heading',
+          type: 'text',
+          label: 'Announcement Heading',
+        },
+        {
+          name: 'body',
+          type: 'textarea',
+          label: 'Message',
+          admin: {
+            rows: 7,
+          },
+        },
+        {
+          name: 'link',
+          type: 'group',
+          label: 'Optional Link',
+          fields: [
+            {
+              name: 'label',
+              type: 'text',
+              defaultValue: 'View Details',
+            },
+            {
+              name: 'url',
+              type: 'text',
+            },
+          ],
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Optional Image',
+          filterOptions: {
+            mimeType: {
+              contains: 'image/',
+            },
+          },
+        },
+        {
+          name: 'pdf',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Optional PDF',
+          filterOptions: {
+            mimeType: {
+              equals: 'application/pdf',
+            },
+          },
         },
       ],
     },
