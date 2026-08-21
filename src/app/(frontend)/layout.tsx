@@ -22,6 +22,7 @@ import { getServerSideURL } from '@/utilities/getURL'
 import Script from 'next/script'
 import { EditorialAtmosphere } from '@/features/editorial-atmosphere'
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/utilities/siteMetadata'
+import { Analytics } from '@vercel/analytics/next'
 
 const beVietnamPro = Be_Vietnam_Pro({
   display: 'swap',
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <RouteAwareFooter compact={<CompactFooter />} full={<Footer />} />
         </Providers>
+        <Analytics />
       </body>
     </html>
   )
