@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import PDFDocument from 'pdfkit'
 
 import type { LiturgicalDay } from '@/payload-types'
+import { formatCalendarGroups } from '@/features/calendar/calendarGroups'
 
 import {
   formatEnumLabel,
@@ -307,7 +308,11 @@ function drawActivities(
       .fontSize(8)
       .fillColor(COLORS.muted)
       .text(
-        [event.summary, event.location ? `Location: ${event.location}` : '']
+        [
+          event.summary,
+          `Calendars: ${formatCalendarGroups(event.calendarGroups)}`,
+          event.location ? `Location: ${event.location}` : '',
+        ]
           .filter(Boolean)
           .join('\n'),
         PAGE_MARGIN + 280,

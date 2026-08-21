@@ -12,6 +12,8 @@ import * as migration_20260820_150000_user_roles from './20260820_150000_user_ro
 import * as migration_20260820_160000_calendar_contributor_role from './20260820_160000_calendar_contributor_role'
 import * as migration_20260821_090000_announcement_scheduling from './20260821_090000_announcement_scheduling'
 import * as migration_20260821_113000_temporary_death_notice_tab from './20260821_113000_temporary_death_notice_tab'
+import * as migration_20260821_184917_shared_ministry_calendars from './20260821_184917_shared_ministry_calendars'
+import * as migration_20260821_190000_vsl_school_calendar from './20260821_190000_vsl_school_calendar'
 
 export const migrations = [
   {
@@ -83,5 +85,15 @@ export const migrations = [
     up: migration_20260821_113000_temporary_death_notice_tab.up,
     down: migration_20260821_113000_temporary_death_notice_tab.down,
     name: '20260821_113000_temporary_death_notice_tab',
+  },
+  {
+    up: migration_20260821_184917_shared_ministry_calendars.up,
+    down: migration_20260821_184917_shared_ministry_calendars.down,
+    name: '20260821_184917_shared_ministry_calendars',
+  },
+  {
+    up: migration_20260821_190000_vsl_school_calendar.up,
+    down: migration_20260821_190000_vsl_school_calendar.down,
+    name: '20260821_190000_vsl_school_calendar',
   },
 ]

@@ -1,6 +1,7 @@
 import ExcelJS, { type Cell, type Row, type Worksheet } from 'exceljs'
 
 import type { LiturgicalDay } from '@/payload-types'
+import { formatCalendarGroups } from '@/features/calendar/calendarGroups'
 
 import { formatEnumLabel, getUSCCBReadingsURL } from './format'
 import { SONG_MOMENTS, SONG_MOMENT_LABELS, type CalendarReport, type SongMoment } from './types'
@@ -296,6 +297,7 @@ function addActivities(workbook: ExcelJS.Workbook, report: CalendarReport) {
     { key: 'title', width: 30 },
     { key: 'category', width: 18 },
     { key: 'ministry', width: 20 },
+    { key: 'calendars', width: 27 },
     { key: 'location', width: 24 },
     { key: 'summary', width: 38 },
     { key: 'contact', width: 26 },
@@ -308,12 +310,12 @@ function addActivities(workbook: ExcelJS.Workbook, report: CalendarReport) {
     worksheet,
     'Parish Activities',
     'Gatherings, formation, ministry life, worship, and service during the selected period.',
-    13,
+    14,
   )
   addImportInstruction(
     worksheet,
-    13,
-    'EDITABLE • Existing rows update by hidden Record ID. Add a new row for a new activity. All imported changes become drafts; blank rows are ignored.',
+    14,
+    'EDITABLE • Existing rows update by hidden Record ID. Add a row for a new activity. Separate shared calendars with | (for example VSL School | TNTT). All imports become drafts.',
   )
 
   const headerRow = worksheet.getRow(4)
@@ -325,6 +327,7 @@ function addActivities(workbook: ExcelJS.Workbook, report: CalendarReport) {
     'Activity',
     'Category',
     'Ministry',
+    'Shared Calendars',
     'Location',
     'Summary',
     'Contact',
@@ -344,6 +347,7 @@ function addActivities(workbook: ExcelJS.Workbook, report: CalendarReport) {
         allDay: event.allDay ? 'Yes' : 'No',
         location: event.location ?? '',
         ministry: event.ministryName ?? '',
+        calendars: formatCalendarGroups(event.calendarGroups),
         recordID: String(event.id),
         start: getEasternExcelDate(event.startAt),
         status: formatEnumLabel(event._status),
@@ -358,7 +362,7 @@ function addActivities(workbook: ExcelJS.Workbook, report: CalendarReport) {
   }
 
   styleBodyRows(worksheet, 5)
-  worksheet.autoFilter = { from: 'A4', to: 'M4' }
+  worksheet.autoFilter = { from: 'A4', to: 'N4' }
   worksheet.getColumn('allDay').eachCell((entry, rowNumber) => {
     if (rowNumber >= 5) entry.dataValidation = { formulae: ['"Yes,No"'], type: 'list' }
   })

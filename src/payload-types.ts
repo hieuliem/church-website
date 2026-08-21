@@ -953,6 +953,10 @@ export interface ParishEvent {
   allDay?: boolean | null;
   category: 'worship' | 'formation' | 'ministry' | 'community' | 'service';
   ministryName?: string | null;
+  /**
+   * Choose every calendar where this event should appear. One event may be shared by several ministries.
+   */
+  calendarGroups?: ('parish' | 'vsl' | 'tntt' | 'ocia')[] | null;
   location?: string | null;
   relatedLiturgicalDay?: (number | null) | LiturgicalDay;
   registrationURL?: string | null;
@@ -1657,6 +1661,7 @@ export interface ParishEventsSelect<T extends boolean = true> {
   allDay?: T;
   category?: T;
   ministryName?: T;
+  calendarGroups?: T;
   location?: T;
   relatedLiturgicalDay?: T;
   registrationURL?: T;

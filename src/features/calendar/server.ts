@@ -4,7 +4,9 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 import { safeLoad } from '@/lib/safe-loader'
+import type { ParishEvent } from '@/payload-types'
 
+import { isEventOnCalendar, type CalendarGroup } from './calendarGroups'
 import { groupCalendarEntries } from './lib/groupCalendarEntries'
 import { getEventDateKey } from './lib/groupCalendarEntries'
 import type { CalendarDateGroup } from './types'
@@ -37,7 +39,7 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
         collection: 'parish-events',
         depth: 1,
         draft: false,
-        limit: limit * 2,
+        limit: 500,
         overrideAccess: false,
         pagination: false,
         sort: 'startAt',
@@ -50,10 +52,43 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
       }),
     ])
 
-    return groupCalendarEntries(liturgicalDays.docs, parishEvents.docs).filter(
+    const parishCalendarEvents = parishEvents.docs.filter((event) =>
+      isEventOnCalendar(event, 'parish'),
+    )
+
+    return groupCalendarEntries(liturgicalDays.docs, parishCalendarEvents).filter(
       (group) => !todayKey || group.key >= todayKey,
     )
   }, 'UpcomingCalendar')
 
   return entries ?? []
+}
+
+export async function getCalendarGroupEvents(
+  calendar: CalendarGroup,
+  from: string,
+  to: string,
+): Promise<ParishEvent[]> {
+  const events = await safeLoad(async () => {
+    const payload = await getPayload({ config: configPromise })
+    const result = await payload.find({
+      collection: 'parish-events',
+      depth: 1,
+      draft: false,
+      limit: 500,
+      overrideAccess: false,
+      pagination: false,
+      sort: 'startAt',
+      where: {
+        and: [
+          { startAt: { greater_than_equal: `${from}T00:00:00.000Z` } },
+          { startAt: { less_than_equal: `${to}T23:59:59.999Z` } },
+        ],
+      },
+    })
+
+    return result.docs.filter((event) => isEventOnCalendar(event, calendar))
+  }, `CalendarGroup:${calendar}`)
+
+  return events ?? []
 }

@@ -6,6 +6,7 @@ import {
   canManageCalendarOrPublished,
   hideUnless,
 } from '@/access/roles'
+import { CALENDAR_GROUP_OPTIONS } from '@/features/calendar/calendarGroups'
 
 import { revalidateParishEvent, revalidateParishEventDelete } from './hooks/revalidateParishEvent'
 
@@ -22,7 +23,7 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
       hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor']),
     group: 'Liturgy & Calendar',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'startAt', 'category', 'location', '_status'],
+    defaultColumns: ['title', 'startAt', 'calendarGroups', 'category', 'location', '_status'],
     description: 'Publish the gatherings, formation, service, and ministry life of the parish.',
   },
 
@@ -103,6 +104,18 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
           label: 'Related Ministry',
         },
       ],
+    },
+    {
+      name: 'calendarGroups',
+      type: 'select',
+      hasMany: true,
+      defaultValue: ['parish'],
+      label: 'Shared Calendars',
+      options: [...CALENDAR_GROUP_OPTIONS],
+      admin: {
+        description:
+          'Choose every calendar where this event should appear. One event may be shared by several ministries.',
+      },
     },
     {
       name: 'location',
