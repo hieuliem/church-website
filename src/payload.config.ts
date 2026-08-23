@@ -14,6 +14,13 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { ParishEvents } from './collections/ParishEvents'
 import { Posts } from './collections/Posts'
+import { SchoolEnrollments } from './collections/SchoolEnrollments'
+import { SchoolFamilies } from './collections/SchoolFamilies'
+import { SchoolFamilyAccessTokens } from './collections/SchoolFamilyAccessTokens'
+import { SchoolFamilySessions } from './collections/SchoolFamilySessions'
+import { SchoolPortalAttempts } from './collections/SchoolPortalAttempts'
+import { SchoolRegistrationDrafts } from './collections/SchoolRegistrationDrafts'
+import { SchoolStudents } from './collections/SchoolStudents'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -28,6 +35,14 @@ import { contactEndpoint } from './endpoints/contact'
 import { calendarReportEndpoint } from './endpoints/calendarReport'
 import { calendarReportImportEndpoint } from './endpoints/calendarReportImport'
 import { hasRole } from './access/roles'
+import { redeemVSLRegistrationEndpoint, vslRegistrationEndpoint } from './endpoints/vslRegistration'
+import {
+  getVSLFamilyProfileEndpoint,
+  logoutVSLFamilyEndpoint,
+  redeemVSLFamilyAccessEndpoint,
+  requestVSLFamilyAccessEndpoint,
+  updateVSLFamilyProfileEndpoint,
+} from './endpoints/vslFamilyPortal'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -55,9 +70,7 @@ const emailAdapter = smtpHost
           : {}),
       },
     })
-  : process.env.NODE_ENV === 'development'
-    ? nodemailerAdapter()
-    : undefined
+  : undefined
 
 export default buildConfig({
   admin: {
@@ -138,10 +151,29 @@ export default buildConfig({
     EventSplashes,
     LiturgicalDays,
     ParishEvents,
+    SchoolFamilies,
+    SchoolStudents,
+    SchoolEnrollments,
+    SchoolFamilyAccessTokens,
+    SchoolFamilySessions,
+    SchoolPortalAttempts,
+    SchoolRegistrationDrafts,
   ],
   cors: [getServerSideURL()].filter(Boolean),
+  csrf: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, Homepage, ContactPage, PostsPage],
-  endpoints: [calendarReportEndpoint, calendarReportImportEndpoint, contactEndpoint],
+  endpoints: [
+    calendarReportEndpoint,
+    calendarReportImportEndpoint,
+    contactEndpoint,
+    requestVSLFamilyAccessEndpoint,
+    redeemVSLFamilyAccessEndpoint,
+    getVSLFamilyProfileEndpoint,
+    updateVSLFamilyProfileEndpoint,
+    logoutVSLFamilyEndpoint,
+    vslRegistrationEndpoint,
+    redeemVSLRegistrationEndpoint,
+  ],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

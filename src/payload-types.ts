@@ -77,6 +77,13 @@ export interface Config {
     'event-splashes': EventSplash;
     'liturgical-days': LiturgicalDay;
     'parish-events': ParishEvent;
+    'school-families': SchoolFamily;
+    'school-students': SchoolStudent;
+    'school-enrollments': SchoolEnrollment;
+    'school-family-access-tokens': SchoolFamilyAccessToken;
+    'school-family-sessions': SchoolFamilySession;
+    'school-portal-attempts': SchoolPortalAttempt;
+    'school-registration-drafts': SchoolRegistrationDraft;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -104,6 +111,13 @@ export interface Config {
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
     'parish-events': ParishEventsSelect<false> | ParishEventsSelect<true>;
+    'school-families': SchoolFamiliesSelect<false> | SchoolFamiliesSelect<true>;
+    'school-students': SchoolStudentsSelect<false> | SchoolStudentsSelect<true>;
+    'school-enrollments': SchoolEnrollmentsSelect<false> | SchoolEnrollmentsSelect<true>;
+    'school-family-access-tokens': SchoolFamilyAccessTokensSelect<false> | SchoolFamilyAccessTokensSelect<true>;
+    'school-family-sessions': SchoolFamilySessionsSelect<false> | SchoolFamilySessionsSelect<true>;
+    'school-portal-attempts': SchoolPortalAttemptsSelect<false> | SchoolPortalAttemptsSelect<true>;
+    'school-registration-drafts': SchoolRegistrationDraftsSelect<false> | SchoolRegistrationDraftsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -456,7 +470,7 @@ export interface User {
   /**
    * Controls which areas of the parish publishing system this person may use.
    */
-  role: 'administrator' | 'editor' | 'calendar-manager' | 'calendar-contributor' | 'contributor';
+  role: 'administrator' | 'editor' | 'calendar-manager' | 'calendar-contributor' | 'contributor' | 'school-manager';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -967,6 +981,160 @@ export interface ParishEvent {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * One long-lived household record shared by every VSL student and yearly enrollment.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-families".
+ */
+export interface SchoolFamily {
+  id: number;
+  parishFamilyID: string;
+  status: 'pending-review' | 'active' | 'inactive';
+  activeParishFamilyKey?: string | null;
+  address: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  fatherName?: string | null;
+  fatherPhone?: string | null;
+  fatherEmail?: string | null;
+  motherName?: string | null;
+  motherPhone?: string | null;
+  motherEmail?: string | null;
+  /**
+   * The only email allowed to request Returning Family access. Change it only after verifying the parent in person; existing access will be revoked.
+   */
+  verifiedParentEmail?: string | null;
+  /**
+   * Recorded when the parent used the single-use email confirmation link.
+   */
+  emailVerifiedAt?: string | null;
+  portalAccessRequestedAt?: string | null;
+  /**
+   * Stamped automatically when school staff activates this family.
+   */
+  profileVerifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Persistent student profiles retained across yearly enrollments.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-students".
+ */
+export interface SchoolStudent {
+  id: number;
+  family: number | SchoolFamily;
+  /**
+   * Stable family order used for sibling tuition. Fourth and later share a rate.
+   */
+  siblingOrder: number;
+  active?: boolean | null;
+  studentName: string;
+  baptismalName?: string | null;
+  dateOfBirth: string;
+  baptismDate?: string | null;
+  baptismChurch?: string | null;
+  firstCommunion?: boolean | null;
+  allergies?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One enrollment record per student and school year.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-enrollments".
+ */
+export interface SchoolEnrollment {
+  id: number;
+  reference: string;
+  registrationStatus: 'new' | 'contacted' | 'documents-pending' | 'payment-pending' | 'complete' | 'withdrawn';
+  schoolYear: string;
+  family: number | SchoolFamily;
+  student: number | SchoolStudent;
+  previousCatechismClass?: string | null;
+  requestedCatechismClass?: string | null;
+  previousVietnameseClass?: string | null;
+  program: 'vietnamese' | 'catechism' | 'both';
+  childOrder: '1' | '2' | '3' | '4';
+  expectedTuition: number;
+  affirmationAccepted: boolean;
+  affirmationVersion: string;
+  affirmationAcceptedAt: string;
+  parentSignatureName: string;
+  paymentStatus?: ('unpaid' | 'received' | 'waived') | null;
+  paymentMethod?: ('cash' | 'check' | 'other') | null;
+  checkNumber?: string | null;
+  amountPaid?: number | null;
+  paymentReceivedAt?: string | null;
+  certificatesRequired?: boolean | null;
+  certificatesVerified?: boolean | null;
+  staffNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-family-access-tokens".
+ */
+export interface SchoolFamilyAccessToken {
+  id: number;
+  family: number | SchoolFamily;
+  tokenHash: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-family-sessions".
+ */
+export interface SchoolFamilySession {
+  id: number;
+  family: number | SchoolFamily;
+  tokenHash: string;
+  expiresAt: string;
+  revokedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-portal-attempts".
+ */
+export interface SchoolPortalAttempt {
+  id: number;
+  keyHash: string;
+  purpose: 'access-request' | 'access-redemption' | 'registration' | 'registration-redemption';
+  windowStartedAt: string;
+  attempts: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-registration-drafts".
+ */
+export interface SchoolRegistrationDraft {
+  id: number;
+  tokenHash: string;
+  parishFamilyID: string;
+  verificationEmail: string;
+  registrationData:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1195,6 +1363,34 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'parish-events';
         value: number | ParishEvent;
+      } | null)
+    | ({
+        relationTo: 'school-families';
+        value: number | SchoolFamily;
+      } | null)
+    | ({
+        relationTo: 'school-students';
+        value: number | SchoolStudent;
+      } | null)
+    | ({
+        relationTo: 'school-enrollments';
+        value: number | SchoolEnrollment;
+      } | null)
+    | ({
+        relationTo: 'school-family-access-tokens';
+        value: number | SchoolFamilyAccessToken;
+      } | null)
+    | ({
+        relationTo: 'school-family-sessions';
+        value: number | SchoolFamilySession;
+      } | null)
+    | ({
+        relationTo: 'school-portal-attempts';
+        value: number | SchoolPortalAttempt;
+      } | null)
+    | ({
+        relationTo: 'school-registration-drafts';
+        value: number | SchoolRegistrationDraft;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1670,6 +1866,127 @@ export interface ParishEventsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-families_select".
+ */
+export interface SchoolFamiliesSelect<T extends boolean = true> {
+  parishFamilyID?: T;
+  status?: T;
+  activeParishFamilyKey?: T;
+  address?: T;
+  emergencyContactName?: T;
+  emergencyContactPhone?: T;
+  fatherName?: T;
+  fatherPhone?: T;
+  fatherEmail?: T;
+  motherName?: T;
+  motherPhone?: T;
+  motherEmail?: T;
+  verifiedParentEmail?: T;
+  emailVerifiedAt?: T;
+  portalAccessRequestedAt?: T;
+  profileVerifiedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-students_select".
+ */
+export interface SchoolStudentsSelect<T extends boolean = true> {
+  family?: T;
+  siblingOrder?: T;
+  active?: T;
+  studentName?: T;
+  baptismalName?: T;
+  dateOfBirth?: T;
+  baptismDate?: T;
+  baptismChurch?: T;
+  firstCommunion?: T;
+  allergies?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-enrollments_select".
+ */
+export interface SchoolEnrollmentsSelect<T extends boolean = true> {
+  reference?: T;
+  registrationStatus?: T;
+  schoolYear?: T;
+  family?: T;
+  student?: T;
+  previousCatechismClass?: T;
+  requestedCatechismClass?: T;
+  previousVietnameseClass?: T;
+  program?: T;
+  childOrder?: T;
+  expectedTuition?: T;
+  affirmationAccepted?: T;
+  affirmationVersion?: T;
+  affirmationAcceptedAt?: T;
+  parentSignatureName?: T;
+  paymentStatus?: T;
+  paymentMethod?: T;
+  checkNumber?: T;
+  amountPaid?: T;
+  paymentReceivedAt?: T;
+  certificatesRequired?: T;
+  certificatesVerified?: T;
+  staffNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-family-access-tokens_select".
+ */
+export interface SchoolFamilyAccessTokensSelect<T extends boolean = true> {
+  family?: T;
+  tokenHash?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-family-sessions_select".
+ */
+export interface SchoolFamilySessionsSelect<T extends boolean = true> {
+  family?: T;
+  tokenHash?: T;
+  expiresAt?: T;
+  revokedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-portal-attempts_select".
+ */
+export interface SchoolPortalAttemptsSelect<T extends boolean = true> {
+  keyHash?: T;
+  purpose?: T;
+  windowStartedAt?: T;
+  attempts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-registration-drafts_select".
+ */
+export interface SchoolRegistrationDraftsSelect<T extends boolean = true> {
+  tokenHash?: T;
+  parishFamilyID?: T;
+  verificationEmail?: T;
+  registrationData?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -6,14 +6,23 @@ export const userRoles = [
   'calendar-manager',
   'calendar-contributor',
   'contributor',
+  'school-manager',
 ] as const
 
 export type UserRole = (typeof userRoles)[number]
 
-type RoleUser = { id?: number | string; role?: UserRole | null } | null | undefined
+type RoleUser =
+  | {
+      collection?: string
+      id?: number | string
+      role?: UserRole | null
+    }
+  | null
+  | undefined
 
 export function getUserRole(user: RoleUser): UserRole | null {
   if (!user) return null
+  if (user.collection && user.collection !== 'users') return null
 
   // Existing installations predate roles. The migration promotes those
   // accounts to Administrator; this fallback prevents a deployment lockout
@@ -26,9 +35,14 @@ export function hasRole(user: RoleUser, roles: readonly UserRole[]): boolean {
   return role ? roles.includes(role) : false
 }
 
-const roleAccess = (roles: readonly UserRole[]): Access => ({ req }) => hasRole(req.user, roles)
-const roleFieldAccess = (roles: readonly UserRole[]): FieldAccess => ({ req }) =>
-  hasRole(req.user, roles)
+const roleAccess =
+  (roles: readonly UserRole[]): Access =>
+  ({ req }) =>
+    hasRole(req.user, roles)
+const roleFieldAccess =
+  (roles: readonly UserRole[]): FieldAccess =>
+  ({ req }) =>
+    hasRole(req.user, roles)
 
 export const isAdministrator = roleAccess(['administrator'])
 export const isAdministratorField = roleFieldAccess(['administrator'])
@@ -44,11 +58,7 @@ export const canManageCalendarOrPublished: Access = ({ req }) =>
   hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor'])
     ? true
     : { _status: { equals: 'published' } }
-export const canContributeContent = roleAccess([
-  'administrator',
-  'editor',
-  'contributor',
-])
+export const canContributeContent = roleAccess(['administrator', 'editor', 'contributor'])
 export const canDeleteContent = canManageSiteContent
 export const canReadEditorialContent: Access = ({ req }) =>
   hasRole(req.user, ['administrator', 'editor', 'contributor'])
@@ -63,6 +73,7 @@ export const canCreateMedia = roleAccess([
 ])
 export const canUpdateMedia = roleAccess(['administrator', 'editor', 'calendar-manager'])
 export const canDeleteMedia = canManageSiteContent
+export const canManageSchool = roleAccess(['administrator', 'school-manager'])
 
 export const canReadUsers: Access = ({ req }) => {
   if (hasRole(req.user, ['administrator'])) return true
