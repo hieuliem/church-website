@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { getMinistryGroups } from '@/features/ministry-groups'
 import { VincentLiemSchoolPage } from '@/features/ministry-groups/components/VincentLiemSchoolPage'
+import { VSL_GROUP_SLUG } from '@/features/ministry-groups/constants'
 import { SiteContainer } from '@/shared/components'
 
 export const dynamic = 'force-dynamic'
@@ -47,7 +48,7 @@ export default async function MinistryGroupPage({ params }: MinistryGroupPagePro
     notFound()
   }
 
-  if (slug === 'truong-thanh-vinh-son-liem') {
+  if (slug === VSL_GROUP_SLUG) {
     return <VincentLiemSchoolPage group={group} />
   }
 

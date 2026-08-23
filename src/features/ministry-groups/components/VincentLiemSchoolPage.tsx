@@ -1,10 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight, CalendarDays, ChevronDown, Clock3, MapPin } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronDown,
+  Clock3,
+  MapPin,
+  School,
+} from 'lucide-react'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { CALENDAR_GROUP_LABELS, getEventCalendarGroups } from '@/features/calendar/calendarGroups'
 import { getCalendarGroupEvents } from '@/features/calendar'
+import { VSLRegistrationForm } from '@/features/school-registration/components/VSLRegistrationForm'
 import type { ParishEvent } from '@/payload-types'
 import { SiteContainer } from '@/shared/components'
 
@@ -160,6 +169,44 @@ export async function VincentLiemSchoolPage({ group }: { group: MinistryGroup })
               </div>
             </div>
           ))}
+        </SiteContainer>
+      </section>
+
+      <section
+        aria-labelledby="vsl-registration-heading"
+        className="border-b border-border bg-primary/[0.035] py-16 sm:py-20 lg:py-24"
+      >
+        <SiteContainer>
+          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
+            <div className="lg:sticky lg:top-28">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+                <School aria-hidden="true" className="h-6 w-6" strokeWidth={1.6} />
+              </span>
+              <EditorialEyebrow className="mt-6">Enrollment 2026–2027</EditorialEyebrow>
+              <EditorialHeading
+                as="h2"
+                id="vsl-registration-heading"
+                balance={false}
+                className="mt-4 text-pretty"
+                size="xl"
+              >
+                Begin Registration
+              </EditorialHeading>
+              <SectionDivider className="mt-6" width="sm" />
+              <p className="mt-6 text-pretty text-lg leading-8 text-muted-foreground">
+                New families create one lasting household record. Returning families securely review
+                each child, update only what changed, and confirm the new school year.
+              </p>
+              <div className="mt-7 rounded-xl border border-primary/15 bg-background/70 p-5 text-sm leading-6 text-muted-foreground">
+                Returning access is sent to a verified parent email. Enrollment is confirmed after
+                the school reviews placement, tuition, and any required documents.
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:p-10">
+              <VSLRegistrationForm />
+            </div>
+          </div>
         </SiteContainer>
       </section>
 

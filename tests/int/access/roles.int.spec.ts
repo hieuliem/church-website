@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canEditCalendar,
+  canManageSchool,
   canUseBroadcastCenter,
   canUseCalendarTools,
   getUserRole,
@@ -12,7 +13,22 @@ import { forceContributorDraft } from '@/hooks/forceContributorDraft'
 describe('Admin roles', () => {
   it('keeps pre-role accounts safe during migration', () => {
     expect(getUserRole({ id: 1 })).toBe('administrator')
+    expect(getUserRole({ collection: 'parent-accounts', id: 2 })).toBeNull()
     expect(getUserRole(null)).toBeNull()
+  })
+
+  it('limits student records to Administrators and School Managers', async () => {
+    const administrator = await canManageSchool({
+      req: { user: { role: 'administrator' } },
+    } as never)
+    const schoolManager = await canManageSchool({
+      req: { user: { role: 'school-manager' } },
+    } as never)
+    const editor = await canManageSchool({ req: { user: { role: 'editor' } } } as never)
+
+    expect(administrator).toBe(true)
+    expect(schoolManager).toBe(true)
+    expect(editor).toBe(false)
   })
 
   it('limits calendar tools to Administrators and Calendar Managers', () => {
