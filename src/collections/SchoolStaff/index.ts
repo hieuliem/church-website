@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
+import { validateVSLEncryptedEmail } from '@/features/school-registration/validation'
 
 export const SchoolStaff: CollectionConfig = {
   slug: 'school-staff',
@@ -53,6 +54,7 @@ export const SchoolStaff: CollectionConfig = {
           type: 'email',
           label: 'Email (protected)',
           hooks: vslEncryptedFieldHooks,
+          validate: validateVSLEncryptedEmail,
         },
         {
           name: 'phone',
@@ -70,5 +72,13 @@ export const SchoolStaff: CollectionConfig = {
       hooks: vslEncryptedFieldHooks,
     },
   ],
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (data && typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
+        return data
+      },
+    ],
+  },
   timestamps: true,
 }

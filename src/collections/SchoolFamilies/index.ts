@@ -8,6 +8,7 @@ import {
 } from '@/features/school-registration/familyReview'
 import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
+import { validateVSLEncryptedEmail } from '@/features/school-registration/validation'
 
 export const SchoolFamilies: CollectionConfig = {
   slug: 'school-families',
@@ -114,6 +115,7 @@ export const SchoolFamilies: CollectionConfig = {
                   type: 'email',
                   label: "Điện Thư Cha · Father's Email",
                   hooks: vslEncryptedFieldHooks,
+                  validate: validateVSLEncryptedEmail,
                 },
               ],
             },
@@ -137,6 +139,7 @@ export const SchoolFamilies: CollectionConfig = {
                   type: 'email',
                   label: "Điện Thư Mẹ · Mother's Email",
                   hooks: vslEncryptedFieldHooks,
+                  validate: validateVSLEncryptedEmail,
                 },
               ],
             },
