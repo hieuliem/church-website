@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs'
+import type { PayloadRequest } from 'payload'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
@@ -34,9 +35,11 @@ const student = {
   allergies: 'Peanut allergy',
 }
 const enrollment = {
+  catechismClass: 40,
   id: 30,
   family: 10,
   student: 20,
+  vietnameseClass: 41,
   reference: 'VSL-2026-TEST',
   registrationStatus: 'complete',
   schoolYear: '2026–2027',
@@ -55,6 +58,24 @@ const enrollment = {
   certificatesVerified: true,
   staffNotes: 'Reviewed in person',
 }
+const schoolClasses = [
+  {
+    id: 40,
+    active: true,
+    className: 'Giáo lý 3A',
+    leadTeacher: 50,
+    program: 'catechism',
+    schoolYear: '2026–2027',
+  },
+  {
+    id: 41,
+    active: true,
+    className: 'Việt ngữ 3A',
+    program: 'vietnamese',
+    schoolYear: '2026–2027',
+  },
+]
+const schoolStaff = [{ id: 50, displayName: 'Maria Nguyễn' }]
 
 function requestMock() {
   const documents: Record<string, Record<string, unknown>> = {
@@ -65,7 +86,14 @@ function requestMock() {
   return {
     payload: {
       find: vi.fn(async ({ collection }: { collection: string }) => ({
-        docs: [documents[collection]],
+        docs:
+          collection === 'school-classes'
+            ? schoolClasses
+            : collection === 'school-staff'
+              ? schoolStaff
+              : documents[collection]
+                ? [documents[collection]]
+                : [],
       })),
       findByID: vi.fn(async ({ collection, id }: { collection: string; id: string }) => {
         const document = documents[collection]
@@ -73,7 +101,7 @@ function requestMock() {
         return document
       }),
     },
-  } as any
+  } as unknown as PayloadRequest
 }
 
 async function loadWorkbook(buffer: Buffer) {
@@ -90,7 +118,8 @@ describe('VSL school data workbooks', () => {
     const sheet = workbook.getWorksheet('Everyday Roster')!
     const headers = Array.from(sheet.getRow(4).values as unknown[]).join('|')
     expect(headers).toContain('Student Name')
-    expect(headers).toContain('Requested Catechism')
+    expect(headers).toContain('Confirmed Catechism')
+    expect(sheet.getCell('B5').text).toBe('Giáo lý 3A')
     expect(headers).not.toContain('Address')
     expect(headers).not.toContain('Allergies')
     expect(headers).not.toContain('Phone')
@@ -107,6 +136,16 @@ describe('VSL school data workbooks', () => {
     expect(headers).toContain('Emergency Phone')
     expect(headers).not.toContain('Address')
     expect(headers).not.toContain('Email')
+  })
+
+  it('prepares a privacy-minimized roster for one confirmed class', async () => {
+    const workbook = await loadWorkbook(
+      await createVSLWorkbook(requestMock(), '2026–2027', 'minimal-roster', '40'),
+    )
+    const sheet = workbook.getWorksheet('Everyday Roster')!
+    expect(sheet.getCell('A1').text).toContain('Giáo lý 3A')
+    expect(sheet.getCell('A2').text).toContain('Teacher: Maria Nguyễn')
+    expect(sheet.getCell('A5').text).toBe('Têrêsa Nguyễn')
   })
 
   it('previews edits to existing records without creating records', async () => {

@@ -3,6 +3,14 @@ import { createHash } from 'node:crypto'
 import ExcelJS, { type Cell, type Row, type Worksheet } from 'exceljs'
 import { commitTransaction, initTransaction, killTransaction, type PayloadRequest } from 'payload'
 
+import type {
+  SchoolClass,
+  SchoolEnrollment,
+  SchoolFamily,
+  SchoolStaff,
+  SchoolStudent,
+} from '@/payload-types'
+
 export type VSLExportScope = 'data-exchange' | 'emergency-roster' | 'minimal-roster'
 
 const FORMAT = 'chung-nhan-vsl-school-data'
@@ -11,9 +19,11 @@ const HEADER_ROW = 4
 const FIRST_DATA_ROW = 5
 
 type SchoolData = {
-  enrollments: any[]
-  families: any[]
-  students: any[]
+  classes: SchoolClass[]
+  enrollments: SchoolEnrollment[]
+  families: SchoolFamily[]
+  staff: SchoolStaff[]
+  students: SchoolStudent[]
 }
 
 const FAMILY_COLUMNS = [
@@ -54,6 +64,8 @@ const ENROLLMENT_COLUMNS = [
   ['Previous Catechism', 'previousCatechismClass'],
   ['Requested Catechism', 'requestedCatechismClass'],
   ['Previous Vietnamese', 'previousVietnameseClass'],
+  ['Confirmed Catechism', 'catechismClassName'],
+  ['Confirmed Vietnamese', 'vietnameseClassName'],
   ['Program', 'program'],
   ['Child Order', 'childOrder'],
   ['Expected Tuition', 'expectedTuition'],
@@ -127,7 +139,11 @@ function excelValue(value: unknown): string | number | boolean | null {
   return candidate
 }
 
-async function loadSchoolData(req: PayloadRequest, schoolYear: string): Promise<SchoolData> {
+async function loadSchoolData(
+  req: PayloadRequest,
+  schoolYear: string,
+  classID?: string,
+): Promise<SchoolData> {
   const enrollments = await req.payload.find({
     collection: 'school-enrollments',
     depth: 0,
@@ -136,11 +152,23 @@ async function loadSchoolData(req: PayloadRequest, schoolYear: string): Promise<
     overrideAccess: true,
     req,
     sort: 'reference',
-    where: { schoolYear: { equals: schoolYear } },
+    where: classID
+      ? {
+          and: [
+            { schoolYear: { equals: schoolYear } },
+            {
+              or: [
+                { catechismClass: { equals: classID } },
+                { vietnameseClass: { equals: classID } },
+              ],
+            },
+          ],
+        }
+      : { schoolYear: { equals: schoolYear } },
   })
   const familyIDs = new Set(enrollments.docs.map((entry) => relationID(entry.family)))
   const studentIDs = new Set(enrollments.docs.map((entry) => relationID(entry.student)))
-  const [families, students] = await Promise.all([
+  const [families, students, classes, staff] = await Promise.all([
     req.payload.find({
       collection: 'school-families',
       depth: 0,
@@ -157,10 +185,29 @@ async function loadSchoolData(req: PayloadRequest, schoolYear: string): Promise<
       overrideAccess: true,
       req,
     }),
+    req.payload.find({
+      collection: 'school-classes',
+      depth: 0,
+      limit: 500,
+      pagination: false,
+      overrideAccess: true,
+      req,
+      where: { schoolYear: { equals: schoolYear } },
+    }),
+    req.payload.find({
+      collection: 'school-staff',
+      depth: 0,
+      limit: 1000,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    }),
   ])
   return {
+    classes: classes.docs,
     enrollments: enrollments.docs,
     families: families.docs.filter((entry) => familyIDs.has(String(entry.id))),
+    staff: staff.docs,
     students: students.docs.filter((entry) => studentIDs.has(String(entry.id))),
   }
 }
@@ -208,10 +255,11 @@ function styleSheet(
 function addRows(
   sheet: Worksheet,
   columns: readonly (readonly [string, string])[],
-  records: Record<string, unknown>[],
+  records: object[],
 ) {
   for (const record of records) {
-    const row = sheet.addRow(columns.map(([, key]) => excelValue(record[key])))
+    const values = record as Record<string, unknown>
+    const row = sheet.addRow(columns.map(([, key]) => excelValue(values[key])))
     row.eachCell((cell) => {
       cell.alignment = { vertical: 'top', wrapText: true }
       cell.font = { name: 'Aptos', size: 10 }
@@ -264,10 +312,18 @@ export async function createVSLWorkbook(
   req: PayloadRequest,
   schoolYear: string,
   scope: VSLExportScope,
+  classID?: string,
 ): Promise<Buffer & { recordCount: number }> {
-  const data = await loadSchoolData(req, schoolYear)
+  if (classID && scope !== 'minimal-roster') {
+    throw new Error('A single-class export is available only for the minimal roster.')
+  }
+  const data = await loadSchoolData(req, schoolYear, classID)
   const familyByID = new Map(data.families.map((entry) => [String(entry.id), entry]))
   const studentByID = new Map(data.students.map((entry) => [String(entry.id), entry]))
+  const classByID = new Map(data.classes.map((entry) => [String(entry.id), entry]))
+  const staffByID = new Map(data.staff.map((entry) => [String(entry.id), entry]))
+  const selectedClass = classID ? classByID.get(classID) : undefined
+  if (classID && !selectedClass) throw new Error('The selected class was not found for this year.')
   const workbook = new ExcelJS.Workbook()
   workbook.creator = 'CHỨNG NHÂN · VSL School'
   workbook.created = new Date()
@@ -277,14 +333,15 @@ export async function createVSLWorkbook(
       scope === 'minimal-roster'
         ? ([
             ['Student Name', 'studentName'],
-            ['Requested Catechism', 'requestedCatechismClass'],
-            ['Previous Vietnamese', 'previousVietnameseClass'],
+            ['Confirmed Catechism', 'catechismClassName'],
+            ['Confirmed Vietnamese', 'vietnameseClassName'],
             ['Program', 'program'],
             ['Registration Status', 'registrationStatus'],
           ] as const)
         : ([
             ['Student Name', 'studentName'],
-            ['Requested Catechism', 'requestedCatechismClass'],
+            ['Confirmed Catechism', 'catechismClassName'],
+            ['Confirmed Vietnamese', 'vietnameseClassName'],
             ['Allergies / Medical Notes', 'allergies'],
             ['Emergency Contact', 'emergencyContactName'],
             ['Emergency Phone', 'emergencyContactPhone'],
@@ -298,8 +355,18 @@ export async function createVSLWorkbook(
     )
     styleSheet(
       sheet,
-      scope === 'minimal-roster' ? 'VSL Everyday Roster' : 'VSL Restricted Emergency Roster',
-      `${schoolYear} · Generated ${new Date().toLocaleDateString('en-US')}`,
+      scope === 'minimal-roster'
+        ? `VSL Everyday Roster${selectedClass ? ` · ${selectedClass.className}` : ''}`
+        : 'VSL Restricted Emergency Roster',
+      [
+        schoolYear,
+        selectedClass?.leadTeacher
+          ? `Teacher: ${staffByID.get(relationID(selectedClass.leadTeacher))?.displayName || 'Not assigned'}`
+          : '',
+        `Generated ${new Date().toLocaleDateString('en-US')}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       columns,
     )
     sheet.getColumn(1).hidden = false
@@ -307,12 +374,19 @@ export async function createVSLWorkbook(
       .map((enrollment) => {
         const student = studentByID.get(relationID(enrollment.student)) || {}
         const family = familyByID.get(relationID(enrollment.family)) || {}
-        return { ...enrollment, ...family, ...student }
+        return {
+          ...enrollment,
+          ...family,
+          ...student,
+          catechismClassName: classByID.get(relationID(enrollment.catechismClass))?.className || '',
+          vietnameseClassName:
+            classByID.get(relationID(enrollment.vietnameseClass))?.className || '',
+        } as Record<string, unknown>
       })
       .sort(
         (a, b) =>
-          String(a.requestedCatechismClass || '').localeCompare(
-            String(b.requestedCatechismClass || ''),
+          String(a.catechismClassName || a.vietnameseClassName || '').localeCompare(
+            String(b.catechismClassName || b.vietnameseClassName || ''),
           ) || String(a.studentName || '').localeCompare(String(b.studentName || ''), 'vi'),
       )
     addRows(sheet, columns, records)
@@ -357,8 +431,10 @@ export async function createVSLWorkbook(
       ENROLLMENT_COLUMNS,
       data.enrollments.map((entry) => ({
         ...entry,
+        catechismClassName: classByID.get(relationID(entry.catechismClass))?.className || '',
         familyID: relationID(entry.family),
         studentID: relationID(entry.student),
+        vietnameseClassName: classByID.get(relationID(entry.vietnameseClass))?.className || '',
         paymentReceivedAt: day(entry.paymentReceivedAt),
       })),
     )
@@ -522,15 +598,15 @@ async function prepareVSLImport(req: PayloadRequest, input: Buffer) {
         continue
       }
       seenIDs.add(identity)
-      let current: any
+      let current: Record<string, unknown>
       try {
-        current = await req.payload.findByID({
+        current = (await req.payload.findByID({
           collection: spec.collection,
           id,
           depth: 0,
           overrideAccess: true,
           req,
-        })
+        })) as unknown as Record<string, unknown>
       } catch {
         items.push({
           action: 'error',
@@ -544,7 +620,7 @@ async function prepareVSLImport(req: PayloadRequest, input: Buffer) {
       if (spec.collection === 'school-enrollments' && current.schoolYear !== schoolYear) {
         items.push({
           action: 'error',
-          label: current.reference || id,
+          label: String(current.reference || id),
           message: 'This enrollment belongs to a different school year.',
           row: rowNumber,
           sheet: spec.sheet,
@@ -561,7 +637,7 @@ async function prepareVSLImport(req: PayloadRequest, input: Buffer) {
         )
           data[key] = next
       }
-      const label = current.studentName || current.parishFamilyID || current.reference || id
+      const label = String(current.studentName || current.parishFamilyID || current.reference || id)
       if (Object.keys(data).length) {
         operations.push({ collection: spec.collection, data, id })
         items.push({

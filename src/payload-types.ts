@@ -79,6 +79,8 @@ export interface Config {
     'parish-events': ParishEvent;
     'school-families': SchoolFamily;
     'school-students': SchoolStudent;
+    'school-staff': SchoolStaff;
+    'school-classes': SchoolClass;
     'school-enrollments': SchoolEnrollment;
     'school-data-audit-events': SchoolDataAuditEvent;
     'school-family-access-tokens': SchoolFamilyAccessToken;
@@ -114,6 +116,8 @@ export interface Config {
     'parish-events': ParishEventsSelect<false> | ParishEventsSelect<true>;
     'school-families': SchoolFamiliesSelect<false> | SchoolFamiliesSelect<true>;
     'school-students': SchoolStudentsSelect<false> | SchoolStudentsSelect<true>;
+    'school-staff': SchoolStaffSelect<false> | SchoolStaffSelect<true>;
+    'school-classes': SchoolClassesSelect<false> | SchoolClassesSelect<true>;
     'school-enrollments': SchoolEnrollmentsSelect<false> | SchoolEnrollmentsSelect<true>;
     'school-data-audit-events': SchoolDataAuditEventsSelect<false> | SchoolDataAuditEventsSelect<true>;
     'school-family-access-tokens': SchoolFamilyAccessTokensSelect<false> | SchoolFamilyAccessTokensSelect<true>;
@@ -1045,6 +1049,44 @@ export interface SchoolStudent {
   createdAt: string;
 }
 /**
+ * Teachers and assistants available for yearly VSL class assignments.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-staff".
+ */
+export interface SchoolStaff {
+  id: number;
+  displayName: string;
+  ministryRole: 'teacher' | 'assistant' | 'teacher-assistant';
+  active?: boolean | null;
+  email?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Confirmed Giáo Lý and Việt Ngữ classes, teachers, and assistants by school year.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-classes".
+ */
+export interface SchoolClass {
+  id: number;
+  className: string;
+  program: 'catechism' | 'vietnamese';
+  level?: string | null;
+  schoolYear: string;
+  active?: boolean | null;
+  room?: string | null;
+  meetingTime?: string | null;
+  leadTeacher?: (number | null) | SchoolStaff;
+  assistants?: (number | SchoolStaff)[] | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * One enrollment record per student and school year.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1067,6 +1109,8 @@ export interface SchoolEnrollment {
   affirmationVersion: string;
   affirmationAcceptedAt: string;
   parentSignatureName: string;
+  catechismClass?: (number | null) | SchoolClass;
+  vietnameseClass?: (number | null) | SchoolClass;
   paymentStatus?: ('unpaid' | 'received' | 'waived') | null;
   paymentMethod?: ('cash' | 'check' | 'other') | null;
   checkNumber?: string | null;
@@ -1385,6 +1429,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'school-students';
         value: number | SchoolStudent;
+      } | null)
+    | ({
+        relationTo: 'school-staff';
+        value: number | SchoolStaff;
+      } | null)
+    | ({
+        relationTo: 'school-classes';
+        value: number | SchoolClass;
       } | null)
     | ({
         relationTo: 'school-enrollments';
@@ -1929,6 +1981,38 @@ export interface SchoolStudentsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-staff_select".
+ */
+export interface SchoolStaffSelect<T extends boolean = true> {
+  displayName?: T;
+  ministryRole?: T;
+  active?: T;
+  email?: T;
+  phone?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-classes_select".
+ */
+export interface SchoolClassesSelect<T extends boolean = true> {
+  className?: T;
+  program?: T;
+  level?: T;
+  schoolYear?: T;
+  active?: T;
+  room?: T;
+  meetingTime?: T;
+  leadTeacher?: T;
+  assistants?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "school-enrollments_select".
  */
 export interface SchoolEnrollmentsSelect<T extends boolean = true> {
@@ -1947,6 +2031,8 @@ export interface SchoolEnrollmentsSelect<T extends boolean = true> {
   affirmationVersion?: T;
   affirmationAcceptedAt?: T;
   parentSignatureName?: T;
+  catechismClass?: T;
+  vietnameseClass?: T;
   paymentStatus?: T;
   paymentMethod?: T;
   checkNumber?: T;

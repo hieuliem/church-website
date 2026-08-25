@@ -50,22 +50,26 @@ export const vslSchoolExportEndpoint: Endpoint = {
       return Response.json({ message: 'School Manager access required.' }, { status: 403 })
     const schoolYear = req.searchParams.get('schoolYear')?.trim() || VSL_SCHOOL_YEAR
     const scope = req.searchParams.get('scope') as VSLExportScope
+    const classID = req.searchParams.get('classID')?.trim() || undefined
     if (!/^20\d{2}[-–]20\d{2}$/.test(schoolYear) || !scopes.has(scope))
       return Response.json(
         { message: 'Choose a valid school year and export type.' },
         { status: 400 },
       )
     try {
-      const workbook = await createVSLWorkbook(req, schoolYear, scope)
+      if (classID && !/^\d+$/.test(classID)) {
+        return Response.json({ message: 'Choose a valid class.' }, { status: 400 })
+      }
+      const workbook = await createVSLWorkbook(req, schoolYear, scope, classID)
       await recordAudit(req, {
         action: 'export',
         fingerprint: fingerprintVSLWorkbook(workbook),
         recordsAffected: workbook.recordCount,
         schoolYear,
         scope,
-        summary: `${scope} workbook exported.`,
+        summary: `${scope}${classID ? ` for class ${classID}` : ''} workbook exported.`,
       })
-      const filename = `vsl-${scope}-${schoolYear.replace('–', '-')}.xlsx`
+      const filename = `vsl-${scope}${classID ? `-class-${classID}` : ''}-${schoolYear.replace('–', '-')}.xlsx`
       return new Response(new Uint8Array(workbook), {
         headers: {
           'Cache-Control': 'private, no-store, max-age=0',

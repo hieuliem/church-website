@@ -15,6 +15,7 @@ import { Pages } from './collections/Pages'
 import { ParishEvents } from './collections/ParishEvents'
 import { Posts } from './collections/Posts'
 import { SchoolEnrollments } from './collections/SchoolEnrollments'
+import { SchoolClasses } from './collections/SchoolClasses'
 import { SchoolDataAuditEvents } from './collections/SchoolDataAuditEvents'
 import { SchoolFamilies } from './collections/SchoolFamilies'
 import { SchoolFamilyAccessTokens } from './collections/SchoolFamilyAccessTokens'
@@ -22,6 +23,7 @@ import { SchoolFamilySessions } from './collections/SchoolFamilySessions'
 import { SchoolPortalAttempts } from './collections/SchoolPortalAttempts'
 import { SchoolRegistrationDrafts } from './collections/SchoolRegistrationDrafts'
 import { SchoolStudents } from './collections/SchoolStudents'
+import { SchoolStaff } from './collections/SchoolStaff'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -89,6 +91,7 @@ export default buildConfig({
       beforeDashboard: [
         '/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard',
         '/admin/dashboard/CalendarReportsCard#CalendarReportsCard',
+        '/admin/dashboard/SchoolRostersCard#SchoolRostersCard',
         '/admin/dashboard/SchoolDataExchangeCard#SchoolDataExchangeCard',
       ],
       views: {
@@ -117,6 +120,15 @@ export default buildConfig({
           meta: {
             title: 'School Data Exchange',
             description: 'Prepare protected VSL rosters and controlled spreadsheet exchanges.',
+          },
+        },
+        schoolRosters: {
+          Component: '/admin/school-rosters/SchoolRosters#SchoolRosters',
+          path: '/school-rosters',
+          exact: true,
+          meta: {
+            title: 'Class Rosters',
+            description: 'Manage protected VSL class placement and everyday rosters.',
           },
         },
       },
@@ -169,6 +181,8 @@ export default buildConfig({
     ParishEvents,
     SchoolFamilies,
     SchoolStudents,
+    SchoolStaff,
+    SchoolClasses,
     SchoolEnrollments,
     SchoolDataAuditEvents,
     SchoolFamilyAccessTokens,
