@@ -1,4 +1,4 @@
-import type { Access, FieldAccess } from 'payload'
+import type { Access, FieldAccess, Where } from 'payload'
 
 export const userRoles = [
   'administrator',
@@ -7,6 +7,7 @@ export const userRoles = [
   'calendar-contributor',
   'contributor',
   'school-manager',
+  'school-teacher',
 ] as const
 
 export type UserRole = (typeof userRoles)[number]
@@ -78,10 +79,14 @@ export const canManageSchoolPage = roleAccess(['administrator', 'editor', 'schoo
 
 export const canReadUsers: Access = ({ req }) => {
   if (hasRole(req.user, ['administrator'])) return true
-  return req.user?.id ? { id: { equals: req.user.id } } : false
+  if (hasRole(req.user, ['school-manager'])) return { role: { equals: 'school-teacher' } } as Where
+  return req.user?.id ? ({ id: { equals: req.user.id } } as Where) : false
 }
 
-export const canUpdateUsers: Access = canReadUsers
+export const canUpdateUsers: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator'])) return true
+  return req.user?.id ? ({ id: { equals: req.user.id } } as Where) : false
+}
 
 export function canUseCalendarTools(req: { user?: RoleUser }): boolean {
   return hasRole(req.user, ['administrator', 'calendar-manager'])
@@ -93,6 +98,10 @@ export function canUseBroadcastCenter(req: { user?: RoleUser }): boolean {
 
 export function canUseSchoolDataTools(req: { user?: RoleUser }): boolean {
   return hasRole(req.user, ['administrator', 'school-manager'])
+}
+
+export function canUseSchoolRosters(req: { user?: RoleUser }): boolean {
+  return hasRole(req.user, ['administrator', 'school-manager', 'school-teacher'])
 }
 
 export function hideUnless(user: RoleUser, roles: readonly UserRole[]): boolean {

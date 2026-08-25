@@ -1,10 +1,11 @@
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import Link from 'next/link'
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps, Where } from 'payload'
 
-import { canUseSchoolDataTools } from '@/access/roles'
+import { canUseSchoolDataTools, canUseSchoolRosters } from '@/access/roles'
 import type { SchoolClass, SchoolEnrollment, SchoolStaff, SchoolStudent } from '@/payload-types'
+import { getVSLTeacherClassIDs } from '@/features/school-registration/teacherAccess'
 import { VSL_SCHOOL_YEAR } from '@/features/school-registration/tuition'
 import './SchoolRosters.css'
 
@@ -30,7 +31,11 @@ function studentFrom(enrollment: SchoolEnrollment): SchoolStudent | null {
   return enrollment.student && typeof enrollment.student === 'object' ? enrollment.student : null
 }
 
-function classRoster(schoolClass: SchoolClass, assignments: Map<string, SchoolEnrollment[]>) {
+function classRoster(
+  schoolClass: SchoolClass,
+  assignments: Map<string, SchoolEnrollment[]>,
+  canManage: boolean,
+) {
   const roster = assignments.get(String(schoolClass.id)) || []
   const teacher = staffName(schoolClass.leadTeacher)
   const assistants = (schoolClass.assistants || []).map(staffName).filter(Boolean)
@@ -78,12 +83,14 @@ function classRoster(schoolClass: SchoolClass, assignments: Map<string, SchoolEn
             {roster.map((enrollment) => {
               const student = studentFrom(enrollment)
               return (
-                <li key={enrollment.id}>
+                <li className={canManage ? undefined : 'is-readonly'} key={enrollment.id}>
                   <span>{student?.studentName || 'Student record'}</span>
                   <small>{statusLabels[enrollment.registrationStatus]}</small>
-                  <Link href={`/admin/collections/school-enrollments/${enrollment.id}`}>
-                    Review
-                  </Link>
+                  {canManage ? (
+                    <Link href={`/admin/collections/school-enrollments/${enrollment.id}`}>
+                      Review
+                    </Link>
+                  ) : null}
                 </li>
               )
             })}
@@ -92,7 +99,9 @@ function classRoster(schoolClass: SchoolClass, assignments: Map<string, SchoolEn
           <p className="school-rosters__empty">No students have been placed in this class.</p>
         )}
         <div className="school-rosters__actions">
-          <Link href={`/admin/collections/school-classes/${schoolClass.id}`}>Edit class</Link>
+          {canManage ? (
+            <Link href={`/admin/collections/school-classes/${schoolClass.id}`}>Edit class</Link>
+          ) : null}
           <a
             href={`/api/vsl-school-export?${new URLSearchParams({
               classID: String(schoolClass.id),
@@ -114,11 +123,11 @@ export async function SchoolRosters({
   searchParams,
 }: AdminViewServerProps) {
   const user = initPageResult.req.user
-  if (!user || !canUseSchoolDataTools(initPageResult.req)) {
+  if (!user || !canUseSchoolRosters(initPageResult.req)) {
     return (
       <Gutter>
         <div className="school-rosters__unauthorized">
-          <h1>School Manager access required</h1>
+          <h1>School roster access required</h1>
           <p>Your account cannot view protected VSL class rosters.</p>
         </div>
       </Gutter>
@@ -130,6 +139,32 @@ export async function SchoolRosters({
     typeof requestedYear === 'string' && /^20\d{2}[-–]20\d{2}$/.test(requestedYear)
       ? requestedYear
       : VSL_SCHOOL_YEAR
+  const canManage = canUseSchoolDataTools(initPageResult.req)
+  const teacherClassIDs = canManage
+    ? null
+    : await getVSLTeacherClassIDs(initPageResult.req, schoolYear)
+  const classWhere: Where = canManage
+    ? { schoolYear: { equals: schoolYear } }
+    : teacherClassIDs?.length
+      ? {
+          and: [{ id: { in: teacherClassIDs } }, { schoolYear: { equals: schoolYear } }],
+        }
+      : { id: { equals: -1 } }
+  const enrollmentWhere: Where = canManage
+    ? { schoolYear: { equals: schoolYear } }
+    : teacherClassIDs?.length
+      ? {
+          and: [
+            { schoolYear: { equals: schoolYear } },
+            {
+              or: [
+                { catechismClass: { in: teacherClassIDs } },
+                { vietnameseClass: { in: teacherClassIDs } },
+              ],
+            },
+          ],
+        }
+      : { id: { equals: -1 } }
   const [classes, enrollments] = await Promise.all([
     initPageResult.req.payload.find({
       collection: 'school-classes',
@@ -139,7 +174,7 @@ export async function SchoolRosters({
       overrideAccess: true,
       req: initPageResult.req,
       sort: 'className',
-      where: { schoolYear: { equals: schoolYear } },
+      where: classWhere,
     }),
     initPageResult.req.payload.find({
       collection: 'school-enrollments',
@@ -149,7 +184,7 @@ export async function SchoolRosters({
       overrideAccess: true,
       req: initPageResult.req,
       sort: 'student',
-      where: { schoolYear: { equals: schoolYear } },
+      where: enrollmentWhere,
     }),
   ])
   const activeClasses = classes.docs.filter((entry) => entry.active !== false)
@@ -203,8 +238,9 @@ export async function SchoolRosters({
             <p className="school-rosters__eyebrow">VSL SCHOOL · MINIMUM NECESSARY DATA</p>
             <h1>Class Rosters</h1>
             <p>
-              Confirm placements, see teachers and assistants, and prepare an everyday roster
-              without exposing family, medical, birth, or payment information.
+              {canManage
+                ? 'Confirm placements, see teachers and assistants, and prepare an everyday roster without exposing family, medical, birth, or payment information.'
+                : 'View only the privacy-minimized rosters assigned to your linked School Staff profile.'}
             </p>
           </div>
           <form action="/admin/school-rosters" method="get">
@@ -221,14 +257,19 @@ export async function SchoolRosters({
           </form>
         </header>
 
-        <nav className="school-rosters__nav" aria-label="School roster tools">
-          <Link href="/admin/collections/school-staff">Manage staff</Link>
-          <Link href="/admin/collections/school-classes">Manage classes</Link>
-          <Link href="/admin/collections/school-enrollments">Place students</Link>
-          <Link href="/admin/school-data-exchange">School data exchange</Link>
-        </nav>
+        {canManage ? (
+          <nav className="school-rosters__nav" aria-label="School roster tools">
+            <Link href="/admin/collections/school-staff">Manage staff</Link>
+            <Link href="/admin/collections/school-classes">Manage classes</Link>
+            <Link href="/admin/collections/school-enrollments">Place students</Link>
+            <Link href="/admin/school-data-exchange">School data exchange</Link>
+          </nav>
+        ) : null}
 
-        <section className="school-rosters__summary" aria-label="Roster summary">
+        <section
+          className={`school-rosters__summary${canManage ? '' : ' is-teacher'}`}
+          aria-label="Roster summary"
+        >
           <article>
             <strong>{enrollments.totalDocs}</strong>
             <span>registered students</span>
@@ -237,13 +278,15 @@ export async function SchoolRosters({
             <strong>{activeClasses.length}</strong>
             <span>active classes</span>
           </article>
-          <article className={needsCatechism + needsVietnamese ? 'needs-attention' : ''}>
-            <strong>{needsCatechism + needsVietnamese}</strong>
-            <span>placements needed</span>
-          </article>
+          {canManage ? (
+            <article className={needsCatechism + needsVietnamese ? 'needs-attention' : ''}>
+              <strong>{needsCatechism + needsVietnamese}</strong>
+              <span>placements needed</span>
+            </article>
+          ) : null}
         </section>
 
-        {needsCatechism + needsVietnamese ? (
+        {canManage && needsCatechism + needsVietnamese > 0 ? (
           <aside className="school-rosters__notice">
             <strong>Placement queue:</strong> {needsCatechism} Giáo Lý and {needsVietnamese} Việt
             Ngữ assignments remain. Open{' '}
@@ -264,13 +307,22 @@ export async function SchoolRosters({
             {(programClasses as SchoolClass[]).length ? (
               <div className="school-rosters__grid">
                 {(programClasses as SchoolClass[]).map((schoolClass) =>
-                  classRoster(schoolClass, assignments),
+                  classRoster(schoolClass, assignments, canManage),
                 )}
               </div>
             ) : (
               <div className="school-rosters__blank">
-                No classes have been created for {schoolYear}.{' '}
-                <Link href="/admin/collections/school-classes/create">Create the first class</Link>.
+                {canManage ? (
+                  <>
+                    No classes have been created for {schoolYear}.{' '}
+                    <Link href="/admin/collections/school-classes/create">
+                      Create the first class
+                    </Link>
+                    .
+                  </>
+                ) : (
+                  <>No active classes are assigned to your School Staff profile for {schoolYear}.</>
+                )}
               </div>
             )}
           </section>

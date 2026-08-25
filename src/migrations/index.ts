@@ -19,6 +19,7 @@ import * as migration_20260822_233636_pending_vsl_family_review from './20260822
 import * as migration_20260825_003336_vsl_school_page_settings from './20260825_003336_vsl_school_page_settings'
 import * as migration_20260825_021102_vsl_school_data_security_exchange from './20260825_021102_vsl_school_data_security_exchange'
 import * as migration_20260825_210342_vsl_class_rosters from './20260825_210342_vsl_class_rosters'
+import * as migration_20260825_224556_vsl_school_teacher_role from './20260825_224556_vsl_school_teacher_role'
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20260825_210342_vsl_class_rosters.up,
     down: migration_20260825_210342_vsl_class_rosters.down,
     name: '20260825_210342_vsl_class_rosters',
+  },
+  {
+    up: migration_20260825_224556_vsl_school_teacher_role.up,
+    down: migration_20260825_224556_vsl_school_teacher_role.down,
+    name: '20260825_224556_vsl_school_teacher_role',
   },
 ]

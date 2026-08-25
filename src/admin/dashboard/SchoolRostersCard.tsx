@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import type { ServerProps } from 'payload'
 
-import { canUseSchoolDataTools } from '@/access/roles'
+import { canUseSchoolRosters, hasRole } from '@/access/roles'
 
 export function SchoolRostersCard({ user }: ServerProps) {
-  if (!canUseSchoolDataTools({ user })) return null
+  if (!canUseSchoolRosters({ user })) return null
+  const isTeacher = hasRole(user, ['school-teacher'])
   return (
     <section
       style={{
@@ -27,8 +28,9 @@ export function SchoolRostersCard({ user }: ServerProps) {
       </p>
       <h2 style={{ margin: '0 0 8px' }}>Class Rosters</h2>
       <p style={{ color: 'var(--theme-elevation-650)', margin: '0 0 18px', maxWidth: 720 }}>
-        Assign teachers and assistants, place registered students, and view privacy-minimized class
-        cards.
+        {isTeacher
+          ? 'Open the privacy-minimized rosters for classes assigned to your staff profile.'
+          : 'Assign teachers and assistants, place registered students, and view privacy-minimized class cards.'}
       </p>
       <Link href="/admin/school-rosters">Open Class Rosters</Link>
     </section>

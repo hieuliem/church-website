@@ -72,6 +72,7 @@ export const Users: CollectionConfig = {
         { label: 'Calendar Contributor', value: userRoles[3] },
         { label: 'Contributor', value: userRoles[4] },
         { label: 'School Manager', value: userRoles[5] },
+        { label: 'School Teacher', value: userRoles[6] },
       ],
     },
   ],

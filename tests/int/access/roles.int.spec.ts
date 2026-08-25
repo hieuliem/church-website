@@ -4,9 +4,12 @@ import {
   canEditCalendar,
   canManageSchool,
   canManageSchoolPage,
+  canReadUsers,
+  canUpdateUsers,
   canUseBroadcastCenter,
   canUseCalendarTools,
   canUseSchoolDataTools,
+  canUseSchoolRosters,
   getUserRole,
   hasRole,
 } from '@/access/roles'
@@ -80,6 +83,25 @@ describe('Admin roles', () => {
     expect(canUseSchoolDataTools({ user: { role: 'editor' } })).toBe(false)
     expect(canUseSchoolDataTools({ user: { role: 'calendar-manager' } })).toBe(false)
     expect(canUseSchoolDataTools({ user: { role: 'calendar-contributor' } })).toBe(false)
+    expect(canUseSchoolDataTools({ user: { role: 'school-teacher' } })).toBe(false)
+  })
+
+  it('lets School Teachers enter the restricted roster view only', () => {
+    expect(canUseSchoolRosters({ user: { role: 'administrator' } })).toBe(true)
+    expect(canUseSchoolRosters({ user: { role: 'school-manager' } })).toBe(true)
+    expect(canUseSchoolRosters({ user: { role: 'school-teacher' } })).toBe(true)
+    expect(canUseSchoolRosters({ user: { role: 'editor' } })).toBe(false)
+  })
+
+  it('lets School Managers find teacher accounts for linking without editing them', async () => {
+    const schoolManager = { id: 8, role: 'school-manager' as const }
+
+    expect(await canReadUsers({ req: { user: schoolManager } } as never)).toEqual({
+      role: { equals: 'school-teacher' },
+    })
+    expect(await canUpdateUsers({ req: { user: schoolManager } } as never)).toEqual({
+      id: { equals: 8 },
+    })
   })
 
   it('does not grant permissions to signed-out visitors', () => {
