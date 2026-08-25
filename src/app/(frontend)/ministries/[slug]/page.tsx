@@ -8,6 +8,7 @@ import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-sys
 import { getMinistryGroups } from '@/features/ministry-groups'
 import { VincentLiemSchoolPage } from '@/features/ministry-groups/components/VincentLiemSchoolPage'
 import { VSL_GROUP_SLUG } from '@/features/ministry-groups/constants'
+import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 import { SiteContainer } from '@/shared/components'
 
 export const dynamic = 'force-dynamic'
@@ -37,6 +38,13 @@ export async function generateMetadata({ params }: MinistryGroupPageProps): Prom
   return {
     title: `${group.title} | Chứng Nhân`,
     description: `Learn more about ${group.title} at Vietnamese Martyrs Church in Richmond.`,
+    ...(slug === VSL_GROUP_SLUG
+      ? {
+          alternates: {
+            canonical: getVSLPublicURL().toString(),
+          },
+        }
+      : {}),
   }
 }
 

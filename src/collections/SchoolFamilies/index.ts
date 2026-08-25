@@ -6,6 +6,7 @@ import {
   shouldRevokeVSLFamilyAccess,
   shouldStampVSLProfileVerification,
 } from '@/features/school-registration/familyReview'
+import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 
 export const SchoolFamilies: CollectionConfig = {
   slug: 'school-families',
@@ -262,10 +263,7 @@ export const SchoolFamilies: CollectionConfig = {
         }
 
         try {
-          const pageURL = new URL(
-            '/ministries/truong-thanh-vinh-son-liem',
-            process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
-          ).toString()
+          const pageURL = getVSLPublicURL().toString()
 
           await req.payload.sendEmail({
             to: doc.verifiedParentEmail,

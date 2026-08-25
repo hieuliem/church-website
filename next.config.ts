@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 import { redirects } from './redirects'
+import { rewrites } from './rewrites'
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -47,6 +48,7 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: true,
   redirects,
+  rewrites,
   turbopack: {
     root: path.resolve(dirname),
   },

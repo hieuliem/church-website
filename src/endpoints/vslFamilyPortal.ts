@@ -1,6 +1,7 @@
 import { commitTransaction, initTransaction, killTransaction, type Endpoint } from 'payload'
 
 import { getAuthenticatedVSLFamily } from '@/features/school-registration/portalServer'
+import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 import {
   clearVSLSessionCookie,
   createVSLOpaqueToken,
@@ -161,8 +162,7 @@ export const requestVSLFamilyAccessEndpoint: Endpoint = {
       data: { portalAccessRequestedAt: new Date().toISOString() },
     })
 
-    const baseURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
-    const accessURL = new URL('/ministries/truong-thanh-vinh-son-liem', baseURL)
+    const accessURL = getVSLPublicURL()
     accessURL.hash = new URLSearchParams({ vslAccess: accessToken }).toString()
 
     if (req.payload.email.name !== 'console') {

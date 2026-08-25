@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canEditCalendar,
   canManageSchool,
+  canManageSchoolPage,
   canUseBroadcastCenter,
   canUseCalendarTools,
   getUserRole,
@@ -29,6 +30,24 @@ describe('Admin roles', () => {
     expect(administrator).toBe(true)
     expect(schoolManager).toBe(true)
     expect(editor).toBe(false)
+  })
+
+  it('lets school staff manage the public VSL registration switch', async () => {
+    const administrator = await canManageSchoolPage({
+      req: { user: { role: 'administrator' } },
+    } as never)
+    const editor = await canManageSchoolPage({ req: { user: { role: 'editor' } } } as never)
+    const schoolManager = await canManageSchoolPage({
+      req: { user: { role: 'school-manager' } },
+    } as never)
+    const contributor = await canManageSchoolPage({
+      req: { user: { role: 'contributor' } },
+    } as never)
+
+    expect(administrator).toBe(true)
+    expect(editor).toBe(true)
+    expect(schoolManager).toBe(true)
+    expect(contributor).toBe(false)
   })
 
   it('limits calendar tools to Administrators and Calendar Managers', () => {
