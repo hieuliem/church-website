@@ -40,4 +40,17 @@ describe('VSL field encryption', () => {
     vi.stubEnv('VSL_DATA_ENCRYPTION_PREVIOUS_KEYS', oldKey)
     expect(decryptVSLValue(encrypted)).toBe('retain during rotation')
   })
+
+  it('accepts a strongly sized secret even when its representation is not canonical Base64', () => {
+    vi.stubEnv('VSL_DATA_ENCRYPTION_KEY', 'password-manager-prefix:7Z3!mK9@qL2#vN8$xR4%tY6&wP1*')
+    const encrypted = encryptVSLValue('stable derived key')
+    expect(decryptVSLValue(encrypted)).toBe('stable derived key')
+  })
+
+  it('accepts a quoted Base64 key with surrounding whitespace', () => {
+    const key = Buffer.alloc(32, 13).toString('base64')
+    vi.stubEnv('VSL_DATA_ENCRYPTION_KEY', `  "${key}"  `)
+    const encrypted = encryptVSLValue('quoted key')
+    expect(decryptVSLValue(encrypted)).toBe('quoted key')
+  })
 })

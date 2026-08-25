@@ -5,14 +5,38 @@ import type { FieldHook } from 'payload'
 const PREFIX = 'vsl:v1'
 const IV_BYTES = 12
 
-function parseKey(configured: string): Buffer {
-  const key = /^[a-f\d]{64}$/i.test(configured)
-    ? Buffer.from(configured, 'hex')
-    : Buffer.from(configured, 'base64')
-  if (key.length !== 32) {
-    throw new Error('VSL encryption keys must contain exactly 32 bytes (base64 or hex).')
+function normalizeConfiguredKey(configured: string): string {
+  let normalized = configured
+    .trim()
+    .replace(/^base64:/i, '')
+    .replace(/^hex:/i, '')
+  const first = normalized.at(0)
+  const last = normalized.at(-1)
+  if (
+    normalized.length >= 2 &&
+    first === last &&
+    (first === '"' || first === "'" || first === '`')
+  ) {
+    normalized = normalized.slice(1, -1).trim()
   }
-  return key
+  return normalized.replace(/\s+/g, '')
+}
+
+function parseKey(configured: string, label: string): Buffer {
+  const normalized = normalizeConfiguredKey(configured)
+  if (/^[a-f\d]{64}$/i.test(normalized)) return Buffer.from(normalized, 'hex')
+
+  const decoded = Buffer.from(normalized, 'base64')
+  if (decoded.length === 32) return decoded
+
+  // A high-entropy secret can occasionally arrive with non-Base64 formatting added by a
+  // password manager or hosting UI. Deriving a fixed key keeps the secret's entropy while
+  // avoiding a deployment failure caused only by its representation.
+  if (normalized.length >= 32) return createHash('sha256').update(normalized, 'utf8').digest()
+
+  throw new Error(
+    `${label} must be a 32-byte Base64/hex key or another secret of at least 32 characters. Received ${normalized.length} characters (${decoded.length} decoded bytes).`,
+  )
 }
 
 function getEncryptionKeys(): Buffer[] {
@@ -22,7 +46,12 @@ function getEncryptionKeys(): Buffer[] {
       .split(',')
       .map((value) => value.trim())
       .filter(Boolean)
-    const keys = [configured, ...previous].map(parseKey)
+    const keys = [configured, ...previous].map((value, index) =>
+      parseKey(
+        value,
+        index === 0 ? 'VSL_DATA_ENCRYPTION_KEY' : `VSL previous encryption key ${index}`,
+      ),
+    )
     return keys
   }
   if (process.env.NODE_ENV === 'production') {
