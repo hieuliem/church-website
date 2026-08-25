@@ -79,6 +79,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
+.school-rosters__summary.is-teacher {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .school-rosters__summary article {
   display: flex;
   align-items: baseline;
@@ -210,6 +213,9 @@
   padding: 10px 0;
   counter-increment: roster;
 }
+.school-rosters__students li.is-readonly {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .school-rosters__students li > span::before {
   content: counter(roster) '. ';
   color: var(--theme-elevation-500);
@@ -259,6 +265,9 @@
 }
 @media (max-width: 600px) {
   .school-rosters__summary {
+    grid-template-columns: 1fr;
+  }
+  .school-rosters__summary.is-teacher {
     grid-template-columns: 1fr;
   }
   .school-rosters__staff {

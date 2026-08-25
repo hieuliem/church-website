@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { canManageSchool, hideUnless } from '@/access/roles'
+import { canManageSchool, getUserRole, hideUnless } from '@/access/roles'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
 import { validateVSLEncryptedEmail } from '@/features/school-registration/validation'
 
@@ -21,6 +21,20 @@ export const SchoolStaff: CollectionConfig = {
     update: canManageSchool,
   },
   fields: [
+    {
+      name: 'userAccount',
+      type: 'relationship',
+      label: 'Teacher Login Account',
+      relationTo: 'users',
+      unique: true,
+      index: true,
+      filterOptions: { role: { equals: 'school-teacher' } },
+      admin: {
+        description:
+          'Optional. Link the School Teacher user account that may sign in and view only this staff member’s assigned classes.',
+        position: 'sidebar',
+      },
+    },
     {
       name: 'displayName',
       type: 'text',
@@ -76,6 +90,25 @@ export const SchoolStaff: CollectionConfig = {
     beforeValidate: [
       ({ data }) => {
         if (data && typeof data.email === 'string') data.email = data.email.trim().toLowerCase()
+        return data
+      },
+    ],
+    beforeChange: [
+      async ({ data, originalDoc, req }) => {
+        const selected = Object.prototype.hasOwnProperty.call(data, 'userAccount')
+          ? data.userAccount
+          : originalDoc?.userAccount
+        const userID = typeof selected === 'object' ? selected?.id : selected
+        if (!userID) return data
+        const user = await req.payload.findByID({
+          collection: 'users',
+          id: userID,
+          overrideAccess: true,
+          req,
+        })
+        if (getUserRole(user) !== 'school-teacher') {
+          throw new Error('The linked login account must have the School Teacher role.')
+        }
         return data
       },
     ],

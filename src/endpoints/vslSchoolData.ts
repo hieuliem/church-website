@@ -1,6 +1,6 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { canUseSchoolDataTools } from '@/access/roles'
+import { canUseSchoolDataTools, canUseSchoolRosters, hasRole } from '@/access/roles'
 import {
   applyVSLWorkbookImport,
   createVSLWorkbook,
@@ -10,6 +10,7 @@ import {
   type VSLImportPreview,
 } from '@/features/school-registration/dataExchange'
 import { VSL_SCHOOL_YEAR } from '@/features/school-registration/tuition'
+import { getVSLTeacherClassIDs } from '@/features/school-registration/teacherAccess'
 
 const MAX_WORKBOOK_SIZE = 8 * 1024 * 1024
 const scopes = new Set<VSLExportScope>(['data-exchange', 'emergency-roster', 'minimal-roster'])
@@ -46,8 +47,8 @@ export const vslSchoolExportEndpoint: Endpoint = {
   path: '/vsl-school-export',
   method: 'get',
   handler: async (req) => {
-    if (!canUseSchoolDataTools(req))
-      return Response.json({ message: 'School Manager access required.' }, { status: 403 })
+    if (!canUseSchoolRosters(req))
+      return Response.json({ message: 'School roster access required.' }, { status: 403 })
     const schoolYear = req.searchParams.get('schoolYear')?.trim() || VSL_SCHOOL_YEAR
     const scope = req.searchParams.get('scope') as VSLExportScope
     const classID = req.searchParams.get('classID')?.trim() || undefined
@@ -59,6 +60,23 @@ export const vslSchoolExportEndpoint: Endpoint = {
     try {
       if (classID && !/^\d+$/.test(classID)) {
         return Response.json({ message: 'Choose a valid class.' }, { status: 400 })
+      }
+      if (hasRole(req.user, ['school-teacher'])) {
+        if (scope !== 'minimal-roster' || !classID) {
+          return Response.json(
+            { message: 'School Teachers may export only an assigned minimal class roster.' },
+            { status: 403 },
+          )
+        }
+        const assigned = await getVSLTeacherClassIDs(req, schoolYear)
+        if (!assigned.includes(classID)) {
+          return Response.json(
+            { message: 'This class is not assigned to your School Staff profile.' },
+            { status: 403 },
+          )
+        }
+      } else if (!canUseSchoolDataTools(req)) {
+        return Response.json({ message: 'School Manager access required.' }, { status: 403 })
       }
       const workbook = await createVSLWorkbook(req, schoolYear, scope, classID)
       await recordAudit(req, {

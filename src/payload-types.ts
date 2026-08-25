@@ -478,7 +478,14 @@ export interface User {
   /**
    * Controls which areas of the parish publishing system this person may use.
    */
-  role: 'administrator' | 'editor' | 'calendar-manager' | 'calendar-contributor' | 'contributor' | 'school-manager';
+  role:
+    | 'administrator'
+    | 'editor'
+    | 'calendar-manager'
+    | 'calendar-contributor'
+    | 'contributor'
+    | 'school-manager'
+    | 'school-teacher';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1056,6 +1063,10 @@ export interface SchoolStudent {
  */
 export interface SchoolStaff {
   id: number;
+  /**
+   * Optional. Link the School Teacher user account that may sign in and view only this staff member’s assigned classes.
+   */
+  userAccount?: (number | null) | User;
   displayName: string;
   ministryRole: 'teacher' | 'assistant' | 'teacher-assistant';
   active?: boolean | null;
@@ -1984,6 +1995,7 @@ export interface SchoolStudentsSelect<T extends boolean = true> {
  * via the `definition` "school-staff_select".
  */
 export interface SchoolStaffSelect<T extends boolean = true> {
+  userAccount?: T;
   displayName?: T;
   ministryRole?: T;
   active?: T;
