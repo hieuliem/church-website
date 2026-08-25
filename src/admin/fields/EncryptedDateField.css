@@ -1,0 +1,19 @@
+.encrypted-date-field input[type='date'] {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.encrypted-date-field input[type='date']:focus-visible {
+  border-color: var(--theme-elevation-400);
+  outline: 1px solid var(--theme-elevation-400);
+}
+
+.encrypted-date-field.error input[type='date'] {
+  border-color: var(--theme-error-500);
+}

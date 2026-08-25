@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
+
 const deny = () => false
 
 export const SchoolRegistrationDrafts: CollectionConfig = {
@@ -32,8 +34,9 @@ export const SchoolRegistrationDrafts: CollectionConfig = {
     },
     {
       name: 'registrationData',
-      type: 'json',
+      type: 'textarea',
       required: true,
+      hooks: vslEncryptedFieldHooks,
     },
     {
       name: 'expiresAt',

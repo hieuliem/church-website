@@ -7,6 +7,7 @@ import {
   shouldStampVSLProfileVerification,
 } from '@/features/school-registration/familyReview'
 import { getVSLPublicURL } from '@/features/school-registration/publicURL'
+import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
 
 export const SchoolFamilies: CollectionConfig = {
   slug: 'school-families',
@@ -67,6 +68,7 @@ export const SchoolFamilies: CollectionConfig = {
               label: 'Địa Chỉ · Address',
               required: true,
               admin: { rows: 2 },
+              hooks: vslEncryptedFieldHooks,
             },
             {
               type: 'row',
@@ -76,12 +78,14 @@ export const SchoolFamilies: CollectionConfig = {
                   type: 'text',
                   label: 'Tên Liên Lạc Khẩn Cấp · Emergency Contact',
                   required: true,
+                  hooks: vslEncryptedFieldHooks,
                 },
                 {
                   name: 'emergencyContactPhone',
                   type: 'text',
                   label: 'Điện Thoại Khẩn Cấp · Emergency Phone',
                   required: true,
+                  hooks: vslEncryptedFieldHooks,
                 },
               ],
             },
@@ -94,6 +98,7 @@ export const SchoolFamilies: CollectionConfig = {
               name: 'fatherName',
               type: 'text',
               label: "Tên Cha · Father's Name",
+              hooks: vslEncryptedFieldHooks,
             },
             {
               type: 'row',
@@ -102,11 +107,13 @@ export const SchoolFamilies: CollectionConfig = {
                   name: 'fatherPhone',
                   type: 'text',
                   label: "Điện Thoại Cha · Father's Phone",
+                  hooks: vslEncryptedFieldHooks,
                 },
                 {
                   name: 'fatherEmail',
                   type: 'email',
                   label: "Điện Thư Cha · Father's Email",
+                  hooks: vslEncryptedFieldHooks,
                 },
               ],
             },
@@ -114,6 +121,7 @@ export const SchoolFamilies: CollectionConfig = {
               name: 'motherName',
               type: 'text',
               label: "Tên Mẹ · Mother's Name",
+              hooks: vslEncryptedFieldHooks,
             },
             {
               type: 'row',
@@ -122,11 +130,13 @@ export const SchoolFamilies: CollectionConfig = {
                   name: 'motherPhone',
                   type: 'text',
                   label: "Điện Thoại Mẹ · Mother's Phone",
+                  hooks: vslEncryptedFieldHooks,
                 },
                 {
                   name: 'motherEmail',
                   type: 'email',
                   label: "Điện Thư Mẹ · Mother's Email",
+                  hooks: vslEncryptedFieldHooks,
                 },
               ],
             },
