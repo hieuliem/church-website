@@ -296,7 +296,7 @@ async function requestNewFamilyVerification(
       tokenHash: hashVSLAccessToken(verificationToken),
       parishFamilyID: registration.parishFamilyID,
       verificationEmail: registration.verificationEmail,
-      registrationData: registration.registrationData,
+      registrationData: JSON.stringify(registration.registrationData),
       expiresAt,
     },
   })
@@ -699,7 +699,17 @@ export const redeemVSLRegistrationEndpoint: Endpoint = {
     })
     const draft = drafts.docs[0]
     const registrationData = draft?.registrationData
-    if (!draft || !registrationData || typeof registrationData !== 'object') {
+    if (!draft || !registrationData || typeof registrationData !== 'string') {
+      return privateJSON(
+        { message: 'This registration link is invalid or has expired.' },
+        { status: 400 },
+      )
+    }
+
+    let parsedRegistrationData: RegistrationRequestBody
+    try {
+      parsedRegistrationData = JSON.parse(registrationData) as RegistrationRequestBody
+    } catch {
       return privateJSON(
         { message: 'This registration link is invalid or has expired.' },
         { status: 400 },
@@ -708,7 +718,7 @@ export const redeemVSLRegistrationEndpoint: Endpoint = {
 
     return saveVSLRegistration({
       authenticatedFamily: null,
-      body: registrationData as RegistrationRequestBody,
+      body: parsedRegistrationData,
       draftID: draft.id,
       req,
     })

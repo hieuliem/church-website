@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { CollectionConfig } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
+import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
 import {
   VSL_AFFIRMATION_VERSION,
   getVSLExpectedTuition,
@@ -161,6 +162,7 @@ export const SchoolEnrollments: CollectionConfig = {
               type: 'text',
               label: 'Chữ Ký Điện Tử · Parent Signature Name',
               required: true,
+              hooks: vslEncryptedFieldHooks,
             },
           ],
         },
@@ -194,7 +196,7 @@ export const SchoolEnrollments: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'checkNumber', type: 'text' },
+                { name: 'checkNumber', type: 'text', hooks: vslEncryptedFieldHooks },
                 { name: 'amountPaid', type: 'number', min: 0 },
                 {
                   name: 'paymentReceivedAt',
@@ -218,7 +220,12 @@ export const SchoolEnrollments: CollectionConfig = {
                 },
               ],
             },
-            { name: 'staffNotes', type: 'textarea', admin: { rows: 5 } },
+            {
+              name: 'staffNotes',
+              type: 'textarea',
+              admin: { rows: 5 },
+              hooks: vslEncryptedFieldHooks,
+            },
           ],
         },
       ],

@@ -6,6 +6,7 @@ import {
   canManageSchoolPage,
   canUseBroadcastCenter,
   canUseCalendarTools,
+  canUseSchoolDataTools,
   getUserRole,
   hasRole,
 } from '@/access/roles'
@@ -71,6 +72,14 @@ describe('Admin roles', () => {
     expect(canUseBroadcastCenter({ user: { role: 'editor' } })).toBe(true)
     expect(canUseBroadcastCenter({ user: { role: 'calendar-manager' } })).toBe(false)
     expect(canUseBroadcastCenter({ user: { role: 'contributor' } })).toBe(false)
+  })
+
+  it('limits protected school data tools to Administrators and School Managers', () => {
+    expect(canUseSchoolDataTools({ user: { role: 'administrator' } })).toBe(true)
+    expect(canUseSchoolDataTools({ user: { role: 'school-manager' } })).toBe(true)
+    expect(canUseSchoolDataTools({ user: { role: 'editor' } })).toBe(false)
+    expect(canUseSchoolDataTools({ user: { role: 'calendar-manager' } })).toBe(false)
+    expect(canUseSchoolDataTools({ user: { role: 'calendar-contributor' } })).toBe(false)
   })
 
   it('does not grant permissions to signed-out visitors', () => {

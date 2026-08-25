@@ -20,6 +20,7 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { LiturgicalCycleGenerator as LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d } from '../../../admin/liturgical-cycle/LiturgicalCycleGenerator'
+import { EncryptedDateField as EncryptedDateField_48c818182bdbf692de99ff7ca1da8d2c } from '../../../admin/fields/EncryptedDateField'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -27,10 +28,12 @@ import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
 import { BroadcastCenterCard as BroadcastCenterCard_2b53da5f58be42d69978792092ca848d } from '../../../admin/dashboard/BroadcastCenterCard'
 import { CalendarReportsCard as CalendarReportsCard_87c7acc34169d9c554e80721c78b904a } from '../../../admin/dashboard/CalendarReportsCard'
+import { SchoolDataExchangeCard as SchoolDataExchangeCard_37aec115439725e7b4f1267ecab292ed } from '../../../admin/dashboard/SchoolDataExchangeCard'
 import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { BroadcastCenter as BroadcastCenter_159e85314a6d84589d3f366a0193056a } from '../../../admin/broadcast-center/BroadcastCenter'
 import { CalendarReports as CalendarReports_88f8db853f37ffb0521be036580532c6 } from '../../../admin/calendar-reports/CalendarReports'
+import { SchoolDataExchange as SchoolDataExchange_cc94588b5f5702df239646bdfb931fba } from '../../../admin/school-data-exchange/SchoolDataExchange'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -57,6 +60,7 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator": LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d,
+  "/admin/fields/EncryptedDateField#EncryptedDateField": EncryptedDateField_48c818182bdbf692de99ff7ca1da8d2c,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/plugin-search/client#ReindexButton": ReindexButton_aead06e4cbf6b2620c5c51c9ab283634,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
@@ -64,9 +68,11 @@ export const importMap = {
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
   "/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard": BroadcastCenterCard_2b53da5f58be42d69978792092ca848d,
   "/admin/dashboard/CalendarReportsCard#CalendarReportsCard": CalendarReportsCard_87c7acc34169d9c554e80721c78b904a,
+  "/admin/dashboard/SchoolDataExchangeCard#SchoolDataExchangeCard": SchoolDataExchangeCard_37aec115439725e7b4f1267ecab292ed,
   "@/components/BeforeLogin#default": default_8a7ab0eb7ab5c511aba12e68480bfe5e,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "/admin/broadcast-center/BroadcastCenter#BroadcastCenter": BroadcastCenter_159e85314a6d84589d3f366a0193056a,
   "/admin/calendar-reports/CalendarReports#CalendarReports": CalendarReports_88f8db853f37ffb0521be036580532c6,
+  "/admin/school-data-exchange/SchoolDataExchange#SchoolDataExchange": SchoolDataExchange_cc94588b5f5702df239646bdfb931fba,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

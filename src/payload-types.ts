@@ -80,6 +80,7 @@ export interface Config {
     'school-families': SchoolFamily;
     'school-students': SchoolStudent;
     'school-enrollments': SchoolEnrollment;
+    'school-data-audit-events': SchoolDataAuditEvent;
     'school-family-access-tokens': SchoolFamilyAccessToken;
     'school-family-sessions': SchoolFamilySession;
     'school-portal-attempts': SchoolPortalAttempt;
@@ -114,6 +115,7 @@ export interface Config {
     'school-families': SchoolFamiliesSelect<false> | SchoolFamiliesSelect<true>;
     'school-students': SchoolStudentsSelect<false> | SchoolStudentsSelect<true>;
     'school-enrollments': SchoolEnrollmentsSelect<false> | SchoolEnrollmentsSelect<true>;
+    'school-data-audit-events': SchoolDataAuditEventsSelect<false> | SchoolDataAuditEventsSelect<true>;
     'school-family-access-tokens': SchoolFamilyAccessTokensSelect<false> | SchoolFamilyAccessTokensSelect<true>;
     'school-family-sessions': SchoolFamilySessionsSelect<false> | SchoolFamilySessionsSelect<true>;
     'school-portal-attempts': SchoolPortalAttemptsSelect<false> | SchoolPortalAttemptsSelect<true>;
@@ -1077,6 +1079,24 @@ export interface SchoolEnrollment {
   createdAt: string;
 }
 /**
+ * Read-only history of sensitive school exports and spreadsheet imports.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-data-audit-events".
+ */
+export interface SchoolDataAuditEvent {
+  id: number;
+  actor: number | User;
+  action: 'export' | 'import-preview' | 'import-apply';
+  scope: 'minimal-roster' | 'emergency-roster' | 'data-exchange';
+  schoolYear: string;
+  recordsAffected: number;
+  workbookFingerprint?: string | null;
+  summary?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "school-family-access-tokens".
  */
@@ -1123,15 +1143,7 @@ export interface SchoolRegistrationDraft {
   tokenHash: string;
   parishFamilyID: string;
   verificationEmail: string;
-  registrationData:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  registrationData: string;
   expiresAt: string;
   updatedAt: string;
   createdAt: string;
@@ -1377,6 +1389,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'school-enrollments';
         value: number | SchoolEnrollment;
+      } | null)
+    | ({
+        relationTo: 'school-data-audit-events';
+        value: number | SchoolDataAuditEvent;
       } | null)
     | ({
         relationTo: 'school-family-access-tokens';
@@ -1939,6 +1955,21 @@ export interface SchoolEnrollmentsSelect<T extends boolean = true> {
   certificatesRequired?: T;
   certificatesVerified?: T;
   staffNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "school-data-audit-events_select".
+ */
+export interface SchoolDataAuditEventsSelect<T extends boolean = true> {
+  actor?: T;
+  action?: T;
+  scope?: T;
+  schoolYear?: T;
+  recordsAffected?: T;
+  workbookFingerprint?: T;
+  summary?: T;
   updatedAt?: T;
   createdAt?: T;
 }

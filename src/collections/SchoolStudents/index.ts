@@ -1,11 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
-
-const dayOnly = {
-  pickerAppearance: 'dayOnly' as const,
-  displayFormat: 'MMMM d, yyyy',
-}
+import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
 
 export const SchoolStudents: CollectionConfig = {
   slug: 'school-students',
@@ -66,13 +62,23 @@ export const SchoolStudents: CollectionConfig = {
           name: 'baptismalName',
           type: 'text',
           label: 'Tên Thánh · Baptismal Name',
+          hooks: vslEncryptedFieldHooks,
         },
         {
           name: 'dateOfBirth',
-          type: 'date',
+          type: 'text',
           label: 'Ngày Sinh · Date of Birth',
           required: true,
-          admin: { date: dayOnly },
+          hooks: vslEncryptedFieldHooks,
+          admin: {
+            components: {
+              Field: '/admin/fields/EncryptedDateField#EncryptedDateField',
+            },
+          },
+          validate: (value: unknown) =>
+            typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+              ? true
+              : 'Use the date format YYYY-MM-DD.',
         },
       ],
     },
@@ -81,14 +87,24 @@ export const SchoolStudents: CollectionConfig = {
       fields: [
         {
           name: 'baptismDate',
-          type: 'date',
+          type: 'text',
           label: 'Ngày Rửa Tội · Baptism Date',
-          admin: { date: dayOnly },
+          hooks: vslEncryptedFieldHooks,
+          admin: {
+            components: {
+              Field: '/admin/fields/EncryptedDateField#EncryptedDateField',
+            },
+          },
+          validate: (value: unknown) =>
+            !value || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+              ? true
+              : 'Use the date format YYYY-MM-DD.',
         },
         {
           name: 'baptismChurch',
           type: 'text',
           label: 'Nhà Thờ Rửa Tội · Baptism Church',
+          hooks: vslEncryptedFieldHooks,
         },
       ],
     },
@@ -102,6 +118,7 @@ export const SchoolStudents: CollectionConfig = {
       type: 'textarea',
       label: 'Dị Ứng · Allergies / Medical Notes',
       admin: { rows: 3 },
+      hooks: vslEncryptedFieldHooks,
     },
   ],
   timestamps: true,

@@ -91,6 +91,10 @@ export function canUseBroadcastCenter(req: { user?: RoleUser }): boolean {
   return hasRole(req.user, ['administrator', 'editor'])
 }
 
+export function canUseSchoolDataTools(req: { user?: RoleUser }): boolean {
+  return hasRole(req.user, ['administrator', 'school-manager'])
+}
+
 export function hideUnless(user: RoleUser, roles: readonly UserRole[]): boolean {
   return !hasRole(user, roles)
 }

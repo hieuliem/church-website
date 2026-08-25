@@ -15,6 +15,7 @@ import { Pages } from './collections/Pages'
 import { ParishEvents } from './collections/ParishEvents'
 import { Posts } from './collections/Posts'
 import { SchoolEnrollments } from './collections/SchoolEnrollments'
+import { SchoolDataAuditEvents } from './collections/SchoolDataAuditEvents'
 import { SchoolFamilies } from './collections/SchoolFamilies'
 import { SchoolFamilyAccessTokens } from './collections/SchoolFamilyAccessTokens'
 import { SchoolFamilySessions } from './collections/SchoolFamilySessions'
@@ -36,6 +37,7 @@ import { VSLSchoolPage } from './globals/VSLSchoolPage'
 import { contactEndpoint } from './endpoints/contact'
 import { calendarReportEndpoint } from './endpoints/calendarReport'
 import { calendarReportImportEndpoint } from './endpoints/calendarReportImport'
+import { vslSchoolExportEndpoint, vslSchoolImportEndpoint } from './endpoints/vslSchoolData'
 import { hasRole } from './access/roles'
 import { redeemVSLRegistrationEndpoint, vslRegistrationEndpoint } from './endpoints/vslRegistration'
 import {
@@ -87,6 +89,7 @@ export default buildConfig({
       beforeDashboard: [
         '/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard',
         '/admin/dashboard/CalendarReportsCard#CalendarReportsCard',
+        '/admin/dashboard/SchoolDataExchangeCard#SchoolDataExchangeCard',
       ],
       views: {
         broadcastCenter: {
@@ -105,6 +108,15 @@ export default buildConfig({
           meta: {
             title: 'Calendar Reports',
             description: 'Export parish calendar planning and council reports.',
+          },
+        },
+        schoolDataExchange: {
+          Component: '/admin/school-data-exchange/SchoolDataExchange#SchoolDataExchange',
+          path: '/school-data-exchange',
+          exact: true,
+          meta: {
+            title: 'School Data Exchange',
+            description: 'Prepare protected VSL rosters and controlled spreadsheet exchanges.',
           },
         },
       },
@@ -158,6 +170,7 @@ export default buildConfig({
     SchoolFamilies,
     SchoolStudents,
     SchoolEnrollments,
+    SchoolDataAuditEvents,
     SchoolFamilyAccessTokens,
     SchoolFamilySessions,
     SchoolPortalAttempts,
@@ -169,6 +182,8 @@ export default buildConfig({
   endpoints: [
     calendarReportEndpoint,
     calendarReportImportEndpoint,
+    vslSchoolExportEndpoint,
+    vslSchoolImportEndpoint,
     contactEndpoint,
     requestVSLFamilyAccessEndpoint,
     redeemVSLFamilyAccessEndpoint,
