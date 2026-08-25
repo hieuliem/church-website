@@ -2,6 +2,10 @@ import type { CollectionConfig } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
+import {
+  validateVSLOptionalEncryptedDate,
+  validateVSLRequiredEncryptedDate,
+} from '@/features/school-registration/validation'
 
 export const SchoolStudents: CollectionConfig = {
   slug: 'school-students',
@@ -75,10 +79,7 @@ export const SchoolStudents: CollectionConfig = {
               Field: '/admin/fields/EncryptedDateField#EncryptedDateField',
             },
           },
-          validate: (value: unknown) =>
-            typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
-              ? true
-              : 'Use the date format YYYY-MM-DD.',
+          validate: validateVSLRequiredEncryptedDate,
         },
       ],
     },
@@ -95,10 +96,7 @@ export const SchoolStudents: CollectionConfig = {
               Field: '/admin/fields/EncryptedDateField#EncryptedDateField',
             },
           },
-          validate: (value: unknown) =>
-            !value || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
-              ? true
-              : 'Use the date format YYYY-MM-DD.',
+          validate: validateVSLOptionalEncryptedDate,
         },
         {
           name: 'baptismChurch',
