@@ -74,6 +74,7 @@ export const canCreateMedia = roleAccess([
 export const canUpdateMedia = roleAccess(['administrator', 'editor', 'calendar-manager'])
 export const canDeleteMedia = canManageSiteContent
 export const canManageSchool = roleAccess(['administrator', 'school-manager'])
+export const canManageSchoolPage = roleAccess(['administrator', 'editor', 'school-manager'])
 
 export const canReadUsers: Access = ({ req }) => {
   if (hasRole(req.user, ['administrator'])) return true

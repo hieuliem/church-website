@@ -1069,17 +1069,12 @@ function StudentEnrollmentForm({
 function CompletionNotice({
   onAddChild,
   onDismiss,
-  onSelectStudent,
-  profile,
   result,
 }: {
   onAddChild: () => void
   onDismiss: () => void
-  onSelectStudent: (student: StudentProfile) => void
-  profile: FamilyProfile
   result: SubmissionResult
 }) {
-  const studentsStillToRegister = profile.students.filter((student) => !student.currentEnrollment)
   return (
     <div
       className="rounded-2xl border border-primary/20 bg-primary/[0.045] p-5 sm:p-7"
@@ -1100,23 +1095,13 @@ function CompletionNotice({
             tuition <strong className="text-primary">${result.expectedTuition}</strong>
           </p>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            The family profile has been refreshed. You may continue with another child now.
+            The family profile has been refreshed. This registration form is now closed.
           </p>
         </div>
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
-        {studentsStillToRegister.map((student) => (
-          <button
-            className={secondaryButtonClassName}
-            key={student.id}
-            onClick={() => onSelectStudent(student)}
-            type="button"
-          >
-            Register {student.studentName}
-          </button>
-        ))}
         <button className={secondaryButtonClassName} onClick={onAddChild} type="button">
-          <Plus aria-hidden="true" className="h-4 w-4" /> Add another child
+          <Plus aria-hidden="true" className="h-4 w-4" /> Add New Child
         </button>
         <button
           className="min-h-11 px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
@@ -1271,14 +1256,16 @@ function FamilyPortal({
               setSelectedStudentID(null)
               setResult(null)
             }}
-            onDismiss={() => setResult(null)}
-            onSelectStudent={selectStudent}
-            profile={profile}
+            onDismiss={() => {
+              setResult(null)
+              setSelectedStudentID(null)
+              setIsAddingChild(false)
+            }}
             result={result}
           />
         </div>
       ) : null}
-      {selectedStudent || isAddingChild ? (
+      {!result && (selectedStudent || isAddingChild) ? (
         <div className="mt-9 border-t border-border pt-9">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
             {selectedStudent ? 'Review & Confirm' : 'New Student'}

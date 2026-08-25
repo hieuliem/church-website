@@ -139,6 +139,7 @@ export interface Config {
     homepage: Homepage;
     'contact-page': ContactPage;
     'posts-page': PostsPage;
+    'vsl-school-page': VslSchoolPage;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
@@ -146,6 +147,7 @@ export interface Config {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
     'contact-page': ContactPageSelect<false> | ContactPageSelect<true>;
     'posts-page': PostsPageSelect<false> | PostsPageSelect<true>;
+    'vsl-school-page': VslSchoolPageSelect<false> | VslSchoolPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2667,6 +2669,21 @@ export interface PostsPage {
   createdAt?: string | null;
 }
 /**
+ * Manage page-level settings for Trường Thánh Vinh-Sơn Liêm.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vsl-school-page".
+ */
+export interface VslSchoolPage {
+  id: number;
+  /**
+   * Turn off to hide the complete registration section from the public VSL school page. Existing family, student, and enrollment records are not changed.
+   */
+  registrationEnabled?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
@@ -3002,6 +3019,16 @@ export interface PostsPageSelect<T extends boolean = true> {
   eyebrow?: T;
   heading?: T;
   description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vsl-school-page_select".
+ */
+export interface VslSchoolPageSelect<T extends boolean = true> {
+  registrationEnabled?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

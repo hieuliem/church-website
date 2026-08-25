@@ -10,6 +10,7 @@ import {
 } from '@/features/school-registration/endpointSecurity'
 import { isSameVerifiedVSLFamilyClaim } from '@/features/school-registration/familyReview'
 import { getAuthenticatedVSLFamily } from '@/features/school-registration/portalServer'
+import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 import {
   createVSLOpaqueToken,
   hashVSLAccessToken,
@@ -300,8 +301,7 @@ async function requestNewFamilyVerification(
     },
   })
 
-  const baseURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
-  const verificationURL = new URL('/ministries/truong-thanh-vinh-son-liem', baseURL)
+  const verificationURL = getVSLPublicURL()
   verificationURL.hash = new URLSearchParams({ vslRegistration: verificationToken }).toString()
 
   if (req.payload.email.name !== 'console') {

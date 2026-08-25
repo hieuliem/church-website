@@ -16,6 +16,7 @@ import * as migration_20260821_184917_shared_ministry_calendars from './20260821
 import * as migration_20260821_190000_vsl_school_calendar from './20260821_190000_vsl_school_calendar'
 import * as migration_20260822_212916_persistent_vsl_family_enrollment from './20260822_212916_persistent_vsl_family_enrollment'
 import * as migration_20260822_233636_pending_vsl_family_review from './20260822_233636_pending_vsl_family_review'
+import * as migration_20260825_003336_vsl_school_page_settings from './20260825_003336_vsl_school_page_settings'
 
 export const migrations = [
   {
@@ -107,5 +108,10 @@ export const migrations = [
     up: migration_20260822_233636_pending_vsl_family_review.up,
     down: migration_20260822_233636_pending_vsl_family_review.down,
     name: '20260822_233636_pending_vsl_family_review',
+  },
+  {
+    up: migration_20260825_003336_vsl_school_page_settings.up,
+    down: migration_20260825_003336_vsl_school_page_settings.down,
+    name: '20260825_003336_vsl_school_page_settings',
   },
 ]

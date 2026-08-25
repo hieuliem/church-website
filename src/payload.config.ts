@@ -27,10 +27,12 @@ import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { getVSLPublicURL } from './features/school-registration/publicURL'
 
 import { Homepage } from './globals/Homepage'
 import { ContactPage } from './globals/ContactPage'
 import { PostsPage } from './globals/PostsPage'
+import { VSLSchoolPage } from './globals/VSLSchoolPage'
 import { contactEndpoint } from './endpoints/contact'
 import { calendarReportEndpoint } from './endpoints/calendarReport'
 import { calendarReportImportEndpoint } from './endpoints/calendarReportImport'
@@ -71,6 +73,8 @@ const emailAdapter = smtpHost
       },
     })
   : undefined
+
+const trustedOrigins = [...new Set([getServerSideURL(), getVSLPublicURL().origin])]
 
 export default buildConfig({
   admin: {
@@ -159,9 +163,9 @@ export default buildConfig({
     SchoolPortalAttempts,
     SchoolRegistrationDrafts,
   ],
-  cors: [getServerSideURL()].filter(Boolean),
-  csrf: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, Homepage, ContactPage, PostsPage],
+  cors: trustedOrigins,
+  csrf: trustedOrigins,
+  globals: [Header, Footer, Homepage, ContactPage, PostsPage, VSLSchoolPage],
   endpoints: [
     calendarReportEndpoint,
     calendarReportImportEndpoint,
