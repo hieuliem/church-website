@@ -1,0 +1,273 @@
+.school-rosters {
+  padding-bottom: calc(var(--base) * 3);
+}
+.school-rosters__header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  margin: calc(var(--base) * 1.5) 0 20px;
+}
+.school-rosters__header > div {
+  max-width: 790px;
+}
+.school-rosters__header h1 {
+  margin: 0 0 10px;
+  font-size: clamp(34px, 4vw, 50px);
+}
+.school-rosters__header > div > p:last-child,
+.school-rosters__blank,
+.school-rosters__empty {
+  color: var(--theme-elevation-650);
+  line-height: 1.55;
+}
+.school-rosters__eyebrow,
+.school-rosters__program {
+  color: var(--theme-success-500);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  margin: 0 0 7px;
+}
+.school-rosters__header form {
+  display: grid;
+  flex: 0 0 250px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.school-rosters__header form span {
+  display: flex;
+}
+.school-rosters__header input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px 0 0 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  padding: 10px 11px;
+}
+.school-rosters__header button,
+.school-rosters__actions a,
+.school-rosters__nav a {
+  border: 0;
+  background: var(--theme-success-500);
+  color: white;
+  cursor: pointer;
+  font-weight: 650;
+  text-decoration: none;
+}
+.school-rosters__header button {
+  border-radius: 0 8px 8px 0;
+  padding: 9px 14px;
+}
+.school-rosters__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.school-rosters__nav a {
+  border-radius: 999px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-text);
+  padding: 9px 13px;
+}
+.school-rosters__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.school-rosters__summary article {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background: var(--theme-elevation-0);
+  padding: 18px 20px;
+}
+.school-rosters__summary strong {
+  color: var(--theme-success-500);
+  font-size: 28px;
+}
+.school-rosters__summary span {
+  color: var(--theme-elevation-650);
+}
+.school-rosters__summary .needs-attention strong {
+  color: #a05b22;
+}
+.school-rosters__notice {
+  margin-top: 14px;
+  border: 1px solid #c99050;
+  border-radius: 10px;
+  background: color-mix(in srgb, #c99050 10%, transparent);
+  padding: 14px 16px;
+  line-height: 1.5;
+}
+.school-rosters__program-section {
+  margin-top: 34px;
+}
+.school-rosters__section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+}
+.school-rosters__section-heading h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.school-rosters__section-heading span {
+  color: var(--theme-elevation-650);
+}
+.school-rosters__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.school-rosters__card {
+  align-self: start;
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 13px;
+  background: var(--theme-elevation-0);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 4%);
+}
+.school-rosters__card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  cursor: pointer;
+  list-style: none;
+  padding: 20px;
+}
+.school-rosters__card summary::-webkit-details-marker {
+  display: none;
+}
+.school-rosters__card-heading {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.school-rosters__card-heading strong {
+  overflow-wrap: anywhere;
+  font-size: 21px;
+}
+.school-rosters__card-heading small,
+.school-rosters__count small {
+  color: var(--theme-elevation-650);
+}
+.school-rosters__count {
+  display: grid;
+  flex: 0 0 auto;
+  text-align: right;
+}
+.school-rosters__count strong {
+  color: var(--theme-success-500);
+  font-size: 25px;
+}
+.school-rosters__card-body {
+  border-top: 1px solid var(--theme-elevation-150);
+  padding: 0 20px 20px;
+}
+.school-rosters__staff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  padding: 16px 0;
+}
+.school-rosters__staff p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.school-rosters__staff span {
+  color: var(--theme-elevation-650);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.school-rosters__students {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  counter-reset: roster;
+}
+.school-rosters__students li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+  padding: 10px 0;
+  counter-increment: roster;
+}
+.school-rosters__students li > span::before {
+  content: counter(roster) '. ';
+  color: var(--theme-elevation-500);
+}
+.school-rosters__students small {
+  color: var(--theme-elevation-650);
+}
+.school-rosters__empty {
+  margin: 0;
+  padding: 20px 0;
+}
+.school-rosters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}
+.school-rosters__actions a {
+  border-radius: 7px;
+  padding: 8px 11px;
+  font-size: 13px;
+}
+.school-rosters__actions a:first-child {
+  background: var(--theme-elevation-100);
+  color: var(--theme-text);
+}
+.school-rosters__blank {
+  border: 1px dashed var(--theme-elevation-250);
+  border-radius: 12px;
+  padding: 24px;
+}
+.school-rosters__unauthorized {
+  padding: 48px 0;
+}
+@media (max-width: 900px) {
+  .school-rosters__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .school-rosters__header form {
+    flex-basis: auto;
+    max-width: 320px;
+  }
+  .school-rosters__grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .school-rosters__summary {
+    grid-template-columns: 1fr;
+  }
+  .school-rosters__staff {
+    grid-template-columns: 1fr;
+  }
+  .school-rosters__students li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .school-rosters__students li small {
+    grid-column: 1;
+  }
+}

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
@@ -15,6 +15,16 @@ import {
 const dayOnly = {
   pickerAppearance: 'dayOnly' as const,
   displayFormat: 'MMMM d, yyyy',
+}
+
+function activeClassFilter(program: 'catechism' | 'vietnamese', schoolYear: unknown): Where {
+  return {
+    and: [
+      { program: { equals: program } },
+      { schoolYear: { equals: String(schoolYear || VSL_SCHOOL_YEAR) } },
+      { active: { equals: true } },
+    ],
+  }
 }
 
 export const SchoolEnrollments: CollectionConfig = {
@@ -167,6 +177,39 @@ export const SchoolEnrollments: CollectionConfig = {
           ],
         },
         {
+          label: 'Confirmed Class Placement',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'catechismClass',
+                  type: 'relationship',
+                  label: 'Lớp Giáo Lý · Confirmed Catechism Class',
+                  relationTo: 'school-classes',
+                  filterOptions: ({ data }) => activeClassFilter('catechism', data.schoolYear),
+                },
+                {
+                  name: 'vietnameseClass',
+                  type: 'relationship',
+                  label: 'Lớp Việt Ngữ · Confirmed Vietnamese Class',
+                  relationTo: 'school-classes',
+                  filterOptions: ({ data }) => activeClassFilter('vietnamese', data.schoolYear),
+                },
+              ],
+            },
+            {
+              type: 'ui',
+              name: 'classPlacementHelp',
+              admin: {
+                components: {
+                  Field: '/admin/fields/ClassPlacementHelp#ClassPlacementHelp',
+                },
+              },
+            },
+          ],
+        },
+        {
           label: 'Office Use',
           fields: [
             {
@@ -255,11 +298,35 @@ export const SchoolEnrollments: CollectionConfig = {
         // created student is not always visible to a nested hook query until that transaction commits.
         if (req.context.vslPortal === true) return data
 
-        const studentID = typeof data.student === 'object' ? data.student?.id : data.student
-        const familyID = typeof data.family === 'object' ? data.family?.id : data.family
+        const selectedStudent = data.student ?? originalDoc?.student
+        const selectedFamily = data.family ?? originalDoc?.family
+        const studentID =
+          typeof selectedStudent === 'object' ? selectedStudent?.id : selectedStudent
+        const familyID = typeof selectedFamily === 'object' ? selectedFamily?.id : selectedFamily
         const schoolYear = data.schoolYear || originalDoc?.schoolYear
 
         if (!studentID || !familyID || !schoolYear) return data
+
+        for (const [field, program] of [
+          ['catechismClass', 'catechism'],
+          ['vietnameseClass', 'vietnamese'],
+        ] as const) {
+          const selected = Object.prototype.hasOwnProperty.call(data, field)
+            ? data[field]
+            : originalDoc?.[field]
+          const classID = typeof selected === 'object' ? selected?.id : selected
+          if (!classID) continue
+          const schoolClass = await req.payload.findByID({
+            collection: 'school-classes',
+            id: classID,
+            overrideAccess: true,
+          })
+          if (schoolClass.program !== program || schoolClass.schoolYear !== schoolYear) {
+            throw new Error(
+              `The selected ${program === 'catechism' ? 'Giáo Lý' : 'Việt Ngữ'} class must belong to this enrollment's school year and program.`,
+            )
+          }
+        }
 
         const student = await req.payload.findByID({
           collection: 'school-students',
