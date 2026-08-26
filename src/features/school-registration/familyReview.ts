@@ -1,20 +1,25 @@
+import type { VSLFamilyRegistrationType } from './familyIdentity'
+
 export type VSLFamilyStatus = 'active' | 'inactive' | 'pending-review'
 
 type VSLFamilyClaim = {
   emailVerifiedAt?: string | null
-  parishFamilyID: string
+  familyRegistrationType?: VSLFamilyRegistrationType | null
+  parishFamilyID?: string | null
   status: VSLFamilyStatus
   verifiedParentEmail?: string | null
 }
 
 type VSLFamilyIdentity = {
-  parishFamilyID: string
+  familyRegistrationType?: VSLFamilyRegistrationType | null
+  parishFamilyID?: string | null
+  schoolFamilyID?: string | null
   status: VSLFamilyStatus
   verifiedParentEmail?: string | null
 }
 
-function normalizeFamilyID(value: string): string {
-  return value.trim().toUpperCase()
+function normalizeFamilyID(value: string | null | undefined): string {
+  return value?.trim().toUpperCase() || ''
 }
 
 function normalizeEmail(value: string | null | undefined): string {
@@ -28,16 +33,22 @@ function normalizeEmail(value: string | null | undefined): string {
  */
 export function isSameVerifiedVSLFamilyClaim(
   family: VSLFamilyClaim,
-  parishFamilyID: string,
+  registration: {
+    familyRegistrationType: VSLFamilyRegistrationType
+    parishFamilyID?: string | null
+  },
   email: string,
 ): boolean {
   const normalizedEmail = normalizeEmail(email)
+  if (!normalizedEmail) return false
+
+  const familyType = family.familyRegistrationType || 'parish'
+  if (familyType !== registration.familyRegistrationType) return false
   if (
-    !normalizedEmail ||
-    normalizeFamilyID(family.parishFamilyID) !== normalizeFamilyID(parishFamilyID)
-  ) {
+    familyType === 'parish' &&
+    normalizeFamilyID(family.parishFamilyID) !== normalizeFamilyID(registration.parishFamilyID)
+  )
     return false
-  }
 
   const verifiedEmailMatches = normalizeEmail(family.verifiedParentEmail) === normalizedEmail
   if (!verifiedEmailMatches) return false
@@ -61,15 +72,20 @@ export function shouldStampVSLProfileVerification(
 }
 
 export function shouldRevokeVSLFamilyAccess(
-  previousFamily: VSLFamilyIdentity | null | undefined,
+  previousFamily: VSLFamilyIdentity,
   nextFamily: VSLFamilyIdentity,
 ): boolean {
-  if (!previousFamily) return false
+  const previousRegistrationType = previousFamily.familyRegistrationType ?? 'parish'
+
+  const nextRegistrationType = nextFamily.familyRegistrationType ?? 'parish'
 
   return (
     (previousFamily.status === 'active' && nextFamily.status !== 'active') ||
+    previousRegistrationType !== nextRegistrationType ||
     normalizeFamilyID(previousFamily.parishFamilyID) !==
       normalizeFamilyID(nextFamily.parishFamilyID) ||
+    normalizeFamilyID(previousFamily.schoolFamilyID) !==
+      normalizeFamilyID(nextFamily.schoolFamilyID) ||
     normalizeEmail(previousFamily.verifiedParentEmail) !==
       normalizeEmail(nextFamily.verifiedParentEmail)
   )

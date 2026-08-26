@@ -74,13 +74,15 @@ type FamilyDetails = {
   address: string
   emergencyContactName: string
   emergencyContactPhone: string
+  familyRegistrationType: 'parish' | 'non-parish'
   fatherEmail: string
   fatherName: string
   fatherPhone: string
   motherEmail: string
   motherName: string
   motherPhone: string
-  parishFamilyID: string
+  parishFamilyID: string | null
+  schoolFamilyID: string
 }
 
 type FamilyProfile = {
@@ -266,24 +268,82 @@ function HouseholdFields({
   includeFamilyID: boolean
   lockEmails?: boolean
 }) {
+  const [familyRegistrationType, setFamilyRegistrationType] =
+    useState<'parish' | 'non-parish'>(
+      family?.familyRegistrationType ?? 'parish',
+    )
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {includeFamilyID ? (
-        <Field
-          className="sm:col-span-2"
-          label="Số Danh Bộ · Parish Family ID"
-          hint="Use the family number assigned by the parish. This is not a password."
-          required
-        >
-          <input
-            className={inputClassName}
-            defaultValue={family?.parishFamilyID}
-            name="parishFamilyID"
-            autoCapitalize="characters"
-            autoComplete="off"
-            required
-          />
-        </Field>
+        <div className="sm:col-span-2 grid gap-5">
+          <fieldset>
+            <legend className={labelClassName}>Parish Registration</legend>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
+                <input
+                  className="mt-1"
+                  checked={familyRegistrationType === 'parish'}
+                  name="familyRegistrationType"
+                  onChange={() => setFamilyRegistrationType('parish')}
+                  type="radio"
+                  value="parish"
+                />
+
+                <span>
+                  <span className="block font-semibold text-foreground">
+                    Registered Parish Family
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    Our family has a parish Family ID.
+                  </span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
+                <input
+                  className="mt-1"
+                  checked={familyRegistrationType === 'non-parish'}
+                  name="familyRegistrationType"
+                  onChange={() => setFamilyRegistrationType('non-parish')}
+                  type="radio"
+                  value="non-parish"
+                />
+
+                <span>
+                  <span className="block font-semibold text-foreground">
+                    Not Registered with the Parish
+                  </span>
+                  <span className="mt-1 block text-sm text-muted-foreground">
+                    VSL will assign our family a permanent School Family ID.
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          {familyRegistrationType === 'parish' ? (
+            <Field
+              label="Số Danh Bộ · Parish Family ID"
+              hint="Use the family number assigned by the parish. This is not a password."
+              required
+            >
+              <input
+                className={inputClassName}
+                defaultValue={family?.parishFamilyID ?? ''}
+                name="parishFamilyID"
+                autoCapitalize="characters"
+                autoComplete="off"
+                required
+              />
+            </Field>
+          ) : (
+            <div className="rounded-xl border border-primary/15 bg-primary/5 p-4 text-sm leading-6 text-muted-foreground">
+              No Parish Family ID is required. After registration, VSL will assign your household a
+              permanent School Family ID for future registration and secure portal access.
+            </div>
+          )}
+        </div>
       ) : null}
 
       <Field className="sm:col-span-2" label="Địa Chỉ · Home Address" required>
@@ -650,7 +710,7 @@ function ReturningFamilyAccess({
 
       setConfirmation(
         data.message ||
-          'If those details match an active family, a secure access link will be sent by email.',
+        'If those details match an active family, a secure access link will be sent by email.',
       )
       setDevelopmentAccessURL(data.developmentAccessURL || '')
       form.reset()
@@ -728,17 +788,21 @@ function ReturningFamilyAccess({
         <div>
           <h3 className="font-serif text-2xl font-semibold text-foreground">Returning Family</h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Enter your parish Family ID and a parent email already on file. We will email a secure,
-            temporary link—no password to remember.
+            Enter your Parish Family ID or School Family ID and a verified parent email already on file.
+            We will email a secure, temporary link—no password to remember.
           </p>
         </div>
       </div>
       <form className="mt-7" onSubmit={handleSubmit}>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Số Danh Bộ · Parish Family ID" required>
+          <Field
+            label="Family ID"
+            hint="Enter your Parish Family ID or VSL School Family ID."
+            required
+          >
             <input
               className={inputClassName}
-              name="parishFamilyID"
+              name="familyIdentifier"
               autoCapitalize="characters"
               autoComplete="off"
               required
@@ -1168,7 +1232,19 @@ function FamilyPortal({
           </p>
           <h3 className="mt-2 font-serif text-3xl font-semibold text-foreground">Welcome back</h3>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Family ID <strong className="text-foreground">{profile.family.parishFamilyID}</strong> ·
+            {profile.family.familyRegistrationType === 'parish' && profile.family.parishFamilyID ? (
+              <>
+                Parish Family ID{' '}
+                <strong className="text-foreground">{profile.family.parishFamilyID}</strong>
+                {' · '}
+              </>
+            ) : (
+              <>
+                School Family ID{' '}
+                <strong className="text-foreground">{profile.family.schoolFamilyID}</strong>
+                {' · '}
+              </>
+            )}
             School year {profile.schoolYear}
           </p>
         </div>

@@ -22,9 +22,18 @@ export const SchoolRegistrationDrafts: CollectionConfig = {
       index: true,
     },
     {
+      name: 'familyRegistrationType',
+      type: 'select',
+      required: true,
+      defaultValue: 'parish',
+      options: [
+        { label: 'Registered Parish Family', value: 'parish' },
+        { label: 'Not Registered with the Parish', value: 'non-parish' },
+      ],
+    },
+    {
       name: 'parishFamilyID',
       type: 'text',
-      required: true,
       index: true,
     },
     {

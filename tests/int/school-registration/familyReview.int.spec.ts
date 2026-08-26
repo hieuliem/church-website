@@ -17,42 +17,110 @@ describe('VSL family claim review', () => {
     verifiedParentEmail: 'father@example.com',
   }
 
-  it('recognizes the same normalized Family ID and verified parent email', () => {
-    expect(isSameVerifiedVSLFamilyClaim(pendingFamily, ' cn-1204 ', ' FATHER@EXAMPLE.COM ')).toBe(
-      true,
-    )
+  it('recognizes the same verified non-parish family claim', () => {
+    const family = {
+      ...pendingFamily,
+      familyRegistrationType: 'non-parish' as const,
+      parishFamilyID: null,
+    }
+
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        family,
+        {
+          familyRegistrationType: 'non-parish',
+          parishFamilyID: null,
+        },
+        'father@example.com',
+      ),
+    ).toBe(true)
+  })
+
+  it('does not match parish and non-parish family claims', () => {
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        pendingFamily,
+        {
+          familyRegistrationType: 'non-parish',
+          parishFamilyID: null,
+        },
+        'father@example.com',
+      ),
+    ).toBe(false)
   })
 
   it('allows a competing email claim to remain separate for staff review', () => {
-    expect(isSameVerifiedVSLFamilyClaim(pendingFamily, 'CN-1204', 'other@example.com')).toBe(false)
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        pendingFamily,
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
+        'other@example.com',
+      ),
+    ).toBe(false)
   })
 
   it('does not treat an unverified pending submission as an established claim', () => {
     expect(
       isSameVerifiedVSLFamilyClaim(
         { ...pendingFamily, emailVerifiedAt: null },
-        'CN-1204',
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
         'father@example.com',
       ),
     ).toBe(false)
   })
 
   it('does not treat a second unconfirmed parent address as verified', () => {
-    expect(isSameVerifiedVSLFamilyClaim(pendingFamily, 'CN-1204', 'mother@example.com')).toBe(false)
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        pendingFamily,
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
+        'mother@example.com',
+      ),
+    ).toBe(false)
   })
 
   it('uses the exact verified parent address for approved returning access', () => {
     const activeFamily = { ...pendingFamily, emailVerifiedAt: null, status: 'active' as const }
 
-    expect(isSameVerifiedVSLFamilyClaim(activeFamily, 'CN-1204', 'father@example.com')).toBe(true)
-    expect(isSameVerifiedVSLFamilyClaim(activeFamily, 'CN-1204', 'mother@example.com')).toBe(false)
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        activeFamily,
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
+        'father@example.com',
+      ),
+    ).toBe(true)
+    expect(
+      isSameVerifiedVSLFamilyClaim(
+        activeFamily,
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
+        'mother@example.com',
+      ),
+    ).toBe(false)
   })
 
   it('recognizes a staff-reviewed legacy family even without an email timestamp', () => {
     expect(
       isSameVerifiedVSLFamilyClaim(
         { ...pendingFamily, emailVerifiedAt: null, status: 'active' },
-        'CN-1204',
+        {
+          familyRegistrationType: 'parish',
+          parishFamilyID: 'CN-1204',
+        },
         'father@example.com',
       ),
     ).toBe(true)
@@ -94,5 +162,22 @@ describe('VSL family claim review', () => {
       }),
     ).toBe(true)
     expect(shouldRevokeVSLFamilyAccess(activeFamily, { ...activeFamily })).toBe(false)
+  })
+
+  it('does not revoke access when a legacy family is normalized to parish', () => {
+    const previousFamily = {
+      familyRegistrationType: undefined,
+      parishFamilyID: 'CN-1204',
+      schoolFamilyID: 'VSL-F-ABC123DEF456',
+      status: 'active' as const,
+      verifiedParentEmail: 'father@example.com',
+    }
+
+    const nextFamily = {
+      ...previousFamily,
+      familyRegistrationType: 'parish' as const,
+    }
+
+    expect(shouldRevokeVSLFamilyAccess(previousFamily, nextFamily)).toBe(false)
   })
 })

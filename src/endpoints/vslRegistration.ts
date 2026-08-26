@@ -8,6 +8,11 @@ import {
   privateJSON,
   pruneVSLRateLimitAttempts,
 } from '@/features/school-registration/endpointSecurity'
+import {
+  createVSLSchoolFamilyID,
+  isVSLFamilyRegistrationType,
+  type VSLFamilyRegistrationType,
+} from '@/features/school-registration/familyIdentity'
 import { isSameVerifiedVSLFamilyClaim } from '@/features/school-registration/familyReview'
 import { getAuthenticatedVSLFamily } from '@/features/school-registration/portalServer'
 import { getVSLPublicURL } from '@/features/school-registration/publicURL'
@@ -98,6 +103,8 @@ function getNewFamilyRegistration(body: RegistrationRequestBody) {
   const common = getCommonRegistration(body)
   if (!common) return null
 
+  const familyRegistrationType = body.familyRegistrationType
+  if (!isVSLFamilyRegistrationType(familyRegistrationType)) return null
   const parishFamilyID = getString(body.parishFamilyID, 80).toUpperCase()
   const address = getString(body.address, 500)
   const fatherName = getString(body.fatherName, 160)
@@ -110,7 +117,7 @@ function getNewFamilyRegistration(body: RegistrationRequestBody) {
   const emergencyContactPhone = getString(body.emergencyContactPhone, 40)
 
   if (
-    !parishFamilyID ||
+    (familyRegistrationType === 'parish' && !parishFamilyID) ||
     !address ||
     !(fatherName || motherName) ||
     !(isEmail(fatherEmail) || isEmail(motherEmail)) ||
@@ -123,6 +130,7 @@ function getNewFamilyRegistration(body: RegistrationRequestBody) {
   }
 
   const registrationData: RegistrationRequestBody = {
+    familyRegistrationType,
     parishFamilyID,
     address,
     fatherName,
@@ -149,6 +157,7 @@ function getNewFamilyRegistration(body: RegistrationRequestBody) {
   }
 
   return {
+    familyRegistrationType,
     parishFamilyID,
     registrationData,
     verificationEmail: fatherEmail || motherEmail,
@@ -157,7 +166,10 @@ function getNewFamilyRegistration(body: RegistrationRequestBody) {
 
 async function findExistingFamilyClaim(
   req: VSLRequest,
-  parishFamilyID: string,
+  registration: {
+    familyRegistrationType: VSLFamilyRegistrationType
+    parishFamilyID: string
+  },
   verifiedEmail: string,
 ) {
   const matches = await req.payload.find({
@@ -168,7 +180,10 @@ async function findExistingFamilyClaim(
     req,
     where: {
       and: [
-        { parishFamilyID: { equals: parishFamilyID } },
+        { familyRegistrationType: { equals: registration.familyRegistrationType } },
+        ...(registration.familyRegistrationType === 'parish'
+          ? [{ parishFamilyID: { equals: registration.parishFamilyID } }]
+          : []),
         {
           verifiedParentEmail: { equals: verifiedEmail },
         },
@@ -178,7 +193,7 @@ async function findExistingFamilyClaim(
 
   return (
     matches.docs.find((family) =>
-      isSameVerifiedVSLFamilyClaim(family, parishFamilyID, verifiedEmail),
+      isSameVerifiedVSLFamilyClaim(family, registration, verifiedEmail),
     ) || null
   )
 }
@@ -243,6 +258,7 @@ async function existingPendingReviewResponse(
         'Email confirmed. This registration is already waiting for school review and activation.',
       pendingReview: true,
       reference: enrollment.reference,
+      schoolFamilyID: family.schoolFamilyID,
     },
     { status: 202 },
   )
@@ -265,7 +281,7 @@ async function requestNewFamilyVerification(
 
   const existingFamily = await findExistingFamilyClaim(
     req,
-    registration.parishFamilyID,
+    registration,
     registration.verificationEmail,
   )
   if (existingFamily) return existingFamilyClaimResponse(existingFamily)
@@ -282,8 +298,11 @@ async function requestNewFamilyVerification(
         { expiresAt: { less_than: now } },
         {
           and: [
-            { parishFamilyID: { equals: registration.parishFamilyID } },
+            { familyRegistrationType: { equals: registration.familyRegistrationType } },
             { verificationEmail: { equals: registration.verificationEmail } },
+            ...(registration.familyRegistrationType === 'parish'
+              ? [{ parishFamilyID: { equals: registration.parishFamilyID } }]
+              : []),
           ],
         },
       ],
@@ -294,7 +313,9 @@ async function requestNewFamilyVerification(
     overrideAccess: true,
     data: {
       tokenHash: hashVSLAccessToken(verificationToken),
-      parishFamilyID: registration.parishFamilyID,
+      familyRegistrationType: registration.familyRegistrationType,
+      parishFamilyID:
+        registration.familyRegistrationType === 'parish' ? registration.parishFamilyID : null,
       verificationEmail: registration.verificationEmail,
       registrationData: JSON.stringify(registration.registrationData),
       expiresAt,
@@ -388,7 +409,7 @@ async function saveVSLRegistration({
 
       const existingFamily = await findExistingFamilyClaim(
         req,
-        registration.parishFamilyID,
+        registration,
         registration.verificationEmail,
       )
       if (existingFamily) {
@@ -402,15 +423,15 @@ async function saveVSLRegistration({
         overrideAccess: true,
         req,
         data: {
-          parishFamilyID: registration.parishFamilyID,
+          schoolFamilyID: createVSLSchoolFamilyID(),
+          familyRegistrationType: registration.familyRegistrationType,
+          parishFamilyID:
+            registration.familyRegistrationType === 'parish' ? registration.parishFamilyID : null,
+
           status: 'pending-review',
+
+          // ALL the original fields must remain here:
           address: getString(body.address, 500),
-          fatherName: getString(body.fatherName, 160) || undefined,
-          fatherPhone: getString(body.fatherPhone, 40) || undefined,
-          fatherEmail: getString(body.fatherEmail, 254).toLowerCase() || undefined,
-          motherName: getString(body.motherName, 160) || undefined,
-          motherPhone: getString(body.motherPhone, 40) || undefined,
-          motherEmail: getString(body.motherEmail, 254).toLowerCase() || undefined,
           emergencyContactName,
           emergencyContactPhone,
           verifiedParentEmail: registration.verificationEmail,
@@ -543,6 +564,18 @@ async function saveVSLRegistration({
         [replyTo, family.fatherPhone || family.motherPhone].filter(Boolean).join(' · '),
       )
       const requiresSchoolReview = family.status === 'pending-review'
+      const familyReviewMessage =
+        family.familyRegistrationType === 'parish'
+          ? 'Parent email confirmed; Parish Family ID requires school review before portal activation.'
+          : 'Parent email confirmed; non-parish family designation requires school review before portal activation.'
+      const familyIdentifierSummary = [
+        `School Family ID: ${family.schoolFamilyID}`,
+        family.parishFamilyID ? `Parish Family ID: ${family.parishFamilyID}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+      const safeSchoolFamilyID = escapeHTML(family.schoolFamilyID)
+      const safeParishFamilyID = family.parishFamilyID ? escapeHTML(family.parishFamilyID) : ''
       const adminURL = requiresSchoolReview
         ? `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/admin/collections/school-families/${family.id}`
         : `${process.env.NEXT_PUBLIC_SERVER_URL || ''}/admin/collections/school-enrollments/${enrollment.id}`
@@ -552,15 +585,15 @@ async function saveVSLRegistration({
           to: deliveryAddress,
           ...(replyTo ? { replyTo } : {}),
           subject: `${requiresSchoolReview ? '[VSL Review Required]' : '[VSL Enrollment]'} ${emailStudentName} · ${enrollment.reference}`,
-          text: `Enrollment: ${enrollment.reference}\nStudent: ${emailStudentName}\nParent: ${family.fatherName || family.motherName || ''}\nContact: ${[replyTo, family.fatherPhone || family.motherPhone].filter(Boolean).join(' · ')}\nExpected tuition: $${expectedTuition}${requiresSchoolReview ? '\nParent email confirmed; Parish Family ID requires school review before portal activation.' : ''}\n\nReview: ${adminURL}`,
-          html: `<div style="font-family:Arial,sans-serif;color:#222;line-height:1.6"><h1 style="font-size:22px">${requiresSchoolReview ? 'VSL registration requires review' : 'VSL enrollment received'}</h1><p><strong>Reference:</strong> ${enrollment.reference}</p><p><strong>Student:</strong> ${safeStudentName}</p><p><strong>Parent:</strong> ${safeParentName}</p><p><strong>Contact:</strong> ${safeParentContact}</p><p><strong>Expected tuition:</strong> $${expectedTuition}</p>${requiresSchoolReview ? '<p>The parent email is confirmed. Please verify the Parish Family ID and activate the family before portal access begins.</p>' : ''}<p><a href="${escapeHTML(adminURL)}">Review the protected Admin record</a></p></div>`,
+          text: `Enrollment: ${enrollment.reference}\n${familyIdentifierSummary}\nStudent: ${emailStudentName}\nParent: ${family.fatherName || family.motherName || ''}\nContact: ${[replyTo, family.fatherPhone || family.motherPhone].filter(Boolean).join(' · ')}\nExpected tuition: $${expectedTuition}${requiresSchoolReview ? `\n${familyReviewMessage}` : ''}\n\nReview: ${adminURL}`,
+          html: `<div style="font-family:Arial,sans-serif;color:#222;line-height:1.6"><h1 style="font-size:22px">${requiresSchoolReview ? 'VSL registration requires review' : 'VSL enrollment received'}</h1><p><strong>Reference:</strong> ${enrollment.reference}<br><strong>School Family ID:</strong> ${safeSchoolFamilyID}${safeParishFamilyID ? `<br><strong>Parish Family ID:</strong> ${safeParishFamilyID}` : ''}</p><p><strong>Student:</strong> ${safeStudentName}</p><p><strong>Parent:</strong> ${safeParentName}</p><p><strong>Contact:</strong> ${safeParentContact}</p><p><strong>Expected tuition:</strong> $${expectedTuition}</p>${requiresSchoolReview ? `<p>${escapeHTML(familyReviewMessage)}</p>` : ''}<p><a href="${escapeHTML(adminURL)}">Review the protected Admin record</a></p></div>`,
         })
         if (replyTo) {
           await req.payload.sendEmail({
             to: replyTo,
             subject: `VSL enrollment received · ${enrollment.reference}`,
-            text: `We received the ${VSL_SCHOOL_YEAR} enrollment for ${emailStudentName}. Reference: ${enrollment.reference}. Expected tuition: $${expectedTuition}. ${requiresSchoolReview ? 'Your email is confirmed. School staff will verify the Parish Family ID before activating Returning Family access.' : 'The school will confirm placement, payment, and any required documents.'}`,
-            html: `<div style="font-family:Arial,sans-serif;color:#222;line-height:1.6"><h1 style="font-size:22px">Enrollment received</h1><p>We received the ${VSL_SCHOOL_YEAR} enrollment for <strong>${safeStudentName}</strong>.</p><p><strong>Reference:</strong> ${enrollment.reference}<br><strong>Expected tuition:</strong> $${expectedTuition}</p><p>${requiresSchoolReview ? 'Your email is confirmed. School staff will verify the Parish Family ID before activating Returning Family access.' : 'The school will confirm placement, payment, and any required documents.'}</p></div>`,
+            text: `We received the ${VSL_SCHOOL_YEAR} enrollment for ${emailStudentName}. Reference: ${enrollment.reference}. School Family ID: ${family.schoolFamilyID}. Expected tuition: $${expectedTuition}. ${requiresSchoolReview ? 'Your email is confirmed. School staff will review and activate Returning Family access.' : 'The school will confirm placement, payment, and any required documents.'}`,
+            html: `<div style="font-family:Arial,sans-serif;color:#222;line-height:1.6"><h1 style="font-size:22px">Enrollment received</h1><p>We received the ${VSL_SCHOOL_YEAR} enrollment for <strong>${safeStudentName}</strong>.</p><p><strong>Reference:</strong> ${enrollment.reference}<br><strong>School Family ID:</strong> ${safeSchoolFamilyID}<br><strong>Expected tuition:</strong> $${expectedTuition}</p><p>${requiresSchoolReview ? 'Your email is confirmed. School staff will review and activate Returning Family access.' : 'The school will confirm placement, payment, and any required documents.'}</p><p>Please retain the School Family ID for future registration.</p></div>`,
           })
         }
       } catch (error) {
@@ -579,6 +612,7 @@ async function saveVSLRegistration({
             : 'Enrollment received.',
         ...(pendingReview ? { pendingReview: true } : {}),
         reference: enrollment.reference,
+        schoolFamilyID: family.schoolFamilyID,
       },
       pendingReview ? { status: 202 } : undefined,
     )
@@ -633,10 +667,11 @@ export const vslRegistrationEndpoint: Endpoint = {
 
     const authenticatedFamily = await getAuthenticatedVSLFamily(req)
     const parishFamilyID = getString(body.parishFamilyID, 80).toUpperCase()
+    const verificationEmail = getString(body.fatherEmail || body.motherEmail, 254).toLowerCase()
     const allowed = await passRegistrationRateLimit({
       identity: authenticatedFamily
         ? `family:${authenticatedFamily.id}`
-        : `new:${parishFamilyID || 'empty'}`,
+        : `new:${parishFamilyID || verificationEmail || 'empty'}`,
       limit: 20,
       req,
     })

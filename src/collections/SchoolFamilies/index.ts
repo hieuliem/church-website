@@ -6,6 +6,7 @@ import {
   shouldRevokeVSLFamilyAccess,
   shouldStampVSLProfileVerification,
 } from '@/features/school-registration/familyReview'
+import { createVSLSchoolFamilyID } from '@/features/school-registration/familyIdentity'
 import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 import { vslEncryptedFieldHooks } from '@/features/school-registration/encryption'
 import { validateVSLEncryptedEmail } from '@/features/school-registration/validation'
@@ -19,8 +20,15 @@ export const SchoolFamilies: CollectionConfig = {
   admin: {
     hidden: ({ user }) => hideUnless(user, ['administrator', 'school-manager']),
     group: 'School Ministry',
-    useAsTitle: 'parishFamilyID',
-    defaultColumns: ['parishFamilyID', 'fatherName', 'motherName', 'status', 'updatedAt'],
+    useAsTitle: 'schoolFamilyID',
+    defaultColumns: [
+      'schoolFamilyID',
+      'familyRegistrationType',
+      'parishFamilyID',
+      'fatherName',
+      'motherName',
+      'status',
+    ],
     description:
       'One long-lived household record shared by every VSL student and yearly enrollment.',
   },
@@ -32,11 +40,52 @@ export const SchoolFamilies: CollectionConfig = {
   },
   fields: [
     {
+      name: 'schoolFamilyID',
+      type: 'text',
+      label: 'Mã Gia Đình Trường · School Family ID',
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        description:
+          'Permanent VSL household identifier, generated automatically and retained across school years.',
+        position: 'sidebar',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'familyRegistrationType',
+      type: 'select',
+      label: 'Parish Registration',
+      required: true,
+      defaultValue: 'parish',
+      index: true,
+      options: [
+        { label: 'Registered Parish Family', value: 'parish' },
+        { label: 'Not Registered with the Parish', value: 'non-parish' },
+      ],
+      admin: {
+        description:
+          'Non-parish families use their generated School Family ID for future secure registration.',
+        position: 'sidebar',
+      },
+    },
+    {
       name: 'parishFamilyID',
       type: 'text',
       label: 'Số Danh Bộ · Parish Family ID',
-      required: true,
       index: true,
+      validate: (
+        value: unknown,
+        { siblingData }: { siblingData: { familyRegistrationType?: string } },
+      ) =>
+        siblingData.familyRegistrationType !== 'parish' ||
+        (typeof value === 'string' && Boolean(value.trim())) ||
+        'Parish Family ID is required for a registered parish family.',
+      admin: {
+        condition: (_, siblingData) => siblingData.familyRegistrationType !== 'non-parish',
+        description: 'Required only when the household is registered with the parish.',
+      },
     },
     {
       name: 'status',
@@ -187,6 +236,10 @@ export const SchoolFamilies: CollectionConfig = {
     beforeValidate: [
       ({ data }) => {
         if (!data) return data
+        if (!data.schoolFamilyID) data.schoolFamilyID = createVSLSchoolFamilyID()
+        if (typeof data.schoolFamilyID === 'string') {
+          data.schoolFamilyID = data.schoolFamilyID.trim().toUpperCase()
+        }
         if (typeof data.parishFamilyID === 'string') {
           data.parishFamilyID = data.parishFamilyID.trim().toUpperCase()
         }
@@ -246,7 +299,9 @@ export const SchoolFamilies: CollectionConfig = {
         if (
           operation === 'update' &&
           shouldRevokeVSLFamilyAccess(previousDoc, {
+            familyRegistrationType: doc.familyRegistrationType,
             parishFamilyID: doc.parishFamilyID,
+            schoolFamilyID: doc.schoolFamilyID,
             status: doc.status,
             verifiedParentEmail: doc.verifiedParentEmail,
           })
