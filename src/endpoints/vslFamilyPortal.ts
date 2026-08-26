@@ -95,7 +95,10 @@ export const requestVSLFamilyAccessEndpoint: Endpoint = {
     if (!body) return privateJSON({ message: 'Invalid request.' }, { status: 400 })
     if (getString(body.website, 200)) return privateJSON(ACCESS_RESPONSE, { status: 202 })
 
-    const parishFamilyID = getString(body.parishFamilyID, 80).toUpperCase()
+    const familyIdentifier = getString(
+      body.familyIdentifier || body.parishFamilyID,
+      80,
+    ).toUpperCase()
     const email = getString(body.email, 254).toLowerCase()
     await Promise.all([pruneVSLRateLimitAttempts(req), pruneExpiredVSLAccess(req)])
     const ipAllowed = await consumeVSLRateLimit({
@@ -107,7 +110,7 @@ export const requestVSLFamilyAccessEndpoint: Endpoint = {
     })
     const allowed = ipAllowed
       ? await consumeVSLRateLimit({
-          identity: email || parishFamilyID || 'empty',
+          identity: email || familyIdentifier || 'empty',
           limit: 5,
           purpose: 'access-request',
           req,
@@ -115,7 +118,7 @@ export const requestVSLFamilyAccessEndpoint: Endpoint = {
         })
       : false
 
-    if (!allowed || !ipAllowed || !parishFamilyID || !isEmail(email)) {
+    if (!allowed || !ipAllowed || !familyIdentifier || !isEmail(email)) {
       return privateJSON(ACCESS_RESPONSE, { status: 202 })
     }
 
@@ -125,7 +128,12 @@ export const requestVSLFamilyAccessEndpoint: Endpoint = {
       overrideAccess: true,
       where: {
         and: [
-          { parishFamilyID: { equals: parishFamilyID } },
+          {
+            or: [
+              { schoolFamilyID: { equals: familyIdentifier } },
+              { parishFamilyID: { equals: familyIdentifier } },
+            ],
+          },
           { status: { equals: 'active' } },
           { verifiedParentEmail: { equals: email } },
         ],
@@ -373,7 +381,9 @@ export const getVSLFamilyProfileEndpoint: Endpoint = {
     return privateJSON({
       schoolYear: VSL_SCHOOL_YEAR,
       family: {
+        familyRegistrationType: family.familyRegistrationType,
         parishFamilyID: family.parishFamilyID,
+        schoolFamilyID: family.schoolFamilyID,
         address: family.address,
         fatherName: family.fatherName || '',
         fatherPhone: family.fatherPhone || '',

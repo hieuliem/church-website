@@ -1003,7 +1003,18 @@ export interface ParishEvent {
  */
 export interface SchoolFamily {
   id: number;
-  parishFamilyID: string;
+  /**
+   * Permanent VSL household identifier, generated automatically and retained across school years.
+   */
+  schoolFamilyID: string;
+  /**
+   * Non-parish families use their generated School Family ID for future secure registration.
+   */
+  familyRegistrationType: 'parish' | 'non-parish';
+  /**
+   * Required only when the household is registered with the parish.
+   */
+  parishFamilyID?: string | null;
   status: 'pending-review' | 'active' | 'inactive';
   activeParishFamilyKey?: string | null;
   address: string;
@@ -1196,7 +1207,8 @@ export interface SchoolPortalAttempt {
 export interface SchoolRegistrationDraft {
   id: number;
   tokenHash: string;
-  parishFamilyID: string;
+  familyRegistrationType: 'parish' | 'non-parish';
+  parishFamilyID?: string | null;
   verificationEmail: string;
   registrationData: string;
   expiresAt: string;
@@ -1953,6 +1965,8 @@ export interface ParishEventsSelect<T extends boolean = true> {
  * via the `definition` "school-families_select".
  */
 export interface SchoolFamiliesSelect<T extends boolean = true> {
+  schoolFamilyID?: T;
+  familyRegistrationType?: T;
   parishFamilyID?: T;
   status?: T;
   activeParishFamilyKey?: T;
@@ -2112,6 +2126,7 @@ export interface SchoolPortalAttemptsSelect<T extends boolean = true> {
  */
 export interface SchoolRegistrationDraftsSelect<T extends boolean = true> {
   tokenHash?: T;
+  familyRegistrationType?: T;
   parishFamilyID?: T;
   verificationEmail?: T;
   registrationData?: T;
