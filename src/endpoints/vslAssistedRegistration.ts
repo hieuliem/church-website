@@ -92,11 +92,37 @@ export const vslAssistedRegistrationEndpoint: Endpoint = {
 
     const parishFamilyID = getString(body.parishFamilyID, 80).toUpperCase()
 
-    if (familyRegistrationType === 'parish' && !parishFamilyID) {
-      return Response.json(
-        { message: 'Parish Family ID is required for a registered parish family.' },
-        { status: 400 },
-      )
+    if (familyRegistrationType === 'parish') {
+      if (!parishFamilyID) {
+        return Response.json(
+          { message: 'Parish Family ID is required for a registered parish family.' },
+          { status: 400 },
+        )
+      }
+
+      const existing = await req.payload.find({
+        collection: 'school-families',
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+        req,
+        where: {
+          parishFamilyID: { equals: parishFamilyID },
+        },
+      })
+
+      if (existing.totalDocs > 0) {
+        return Response.json(
+          {
+            code: 'FAMILY_ALREADY_EXISTS',
+            familyID: existing.docs[0]?.id,
+            schoolFamilyID: existing.docs[0]?.schoolFamilyID,
+            message:
+              'A VSL family already exists for this Parish Family ID. Open the existing family record instead of creating a duplicate.',
+          },
+          { status: 409 },
+        )
+      }
     }
 
     const address = getString(body.address, 500)

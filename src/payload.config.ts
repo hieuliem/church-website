@@ -92,6 +92,7 @@ export default buildConfig({
       beforeDashboard: [
         '/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard',
         '/admin/dashboard/CalendarReportsCard#CalendarReportsCard',
+        '/admin/dashboard/VSLAssistedRegistrationCard#VSLAssistedRegistrationCard',
         '/admin/dashboard/SchoolRostersCard#SchoolRostersCard',
         '/admin/dashboard/SchoolDataExchangeCard#SchoolDataExchangeCard',
       ],
@@ -130,6 +131,17 @@ export default buildConfig({
           meta: {
             title: 'Class Rosters',
             description: 'Manage protected VSL class placement and everyday rosters.',
+          },
+        },
+        vslAssistedRegistration: {
+          Component:
+            '/admin/vsl-assisted-registration/VSLAssistedRegistration#VSLAssistedRegistration',
+          path: '/vsl-assisted-registration',
+          exact: true,
+          meta: {
+            title: 'VSL Assisted Registration',
+            description:
+              'Help a parent complete VSL registration without bypassing secure Family Portal verification.',
           },
         },
       },
