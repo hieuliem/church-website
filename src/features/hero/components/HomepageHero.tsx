@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Homepage, Media } from '@/payload-types'
 import { SiteContainer } from '@/shared/components'
 
-import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
+import { EditorialEyebrow, EditorialHeading } from '@/design-system'
 
 type HomepageHeroProps = {
   hero?: Homepage['hero'] | null
