@@ -1,5 +1,3 @@
-import type { EventSplash as EventSplashData } from '@/payload-types'
-
 import { getActiveEventSplash } from '../lib/getActiveEventSplash'
 import { EventSplash } from './EventSplash'
 import { safeLoad } from '@/lib/safe-loader'

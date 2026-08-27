@@ -6,6 +6,13 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
 
+  {
+    files: ['src/migrations/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': 'off',
+    },
+  },
+
   globalIgnores([
     '.next/**',
     'node_modules/**',
