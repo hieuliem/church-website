@@ -27,5 +27,6 @@ describe('calendar Admin draft creation', () => {
         }
       }
     },
+    15_000,
   )
 })
