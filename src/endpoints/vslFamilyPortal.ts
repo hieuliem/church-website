@@ -251,7 +251,7 @@ export const redeemVSLFamilyAccessEndpoint: Endpoint = {
           overrideAccess: true,
         })
       : null
-    if (!accessToken || !family || family.status !== 'active') {
+    if (!accessToken || !family || family.status !== 'active' || !family.emailVerifiedAt) {
       return privateJSON(
         { message: 'This secure link is invalid or has expired.' },
         { status: 400 },

@@ -424,16 +424,27 @@ async function saveVSLRegistration({
         req,
         data: {
           schoolFamilyID: createVSLSchoolFamilyID(),
+
           familyRegistrationType: registration.familyRegistrationType,
           parishFamilyID:
             registration.familyRegistrationType === 'parish' ? registration.parishFamilyID : null,
 
+          registrationSource: 'parent',
           status: 'pending-review',
 
-          // ALL the original fields must remain here:
           address: getString(body.address, 500),
+
           emergencyContactName,
           emergencyContactPhone,
+
+          fatherName: getString(body.fatherName, 160) || undefined,
+          fatherPhone: getString(body.fatherPhone, 40) || undefined,
+          fatherEmail: getString(body.fatherEmail, 254).toLowerCase() || undefined,
+
+          motherName: getString(body.motherName, 160) || undefined,
+          motherPhone: getString(body.motherPhone, 40) || undefined,
+          motherEmail: getString(body.motherEmail, 254).toLowerCase() || undefined,
+
           verifiedParentEmail: registration.verificationEmail,
           emailVerifiedAt: new Date().toISOString(),
         },

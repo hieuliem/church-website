@@ -49,6 +49,7 @@ import {
   requestVSLFamilyAccessEndpoint,
   updateVSLFamilyProfileEndpoint,
 } from './endpoints/vslFamilyPortal'
+import { vslAssistedRegistrationEndpoint } from './endpoints/vslAssistedRegistration'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -206,6 +207,7 @@ export default buildConfig({
     logoutVSLFamilyEndpoint,
     vslRegistrationEndpoint,
     redeemVSLRegistrationEndpoint,
+    vslAssistedRegistrationEndpoint,
   ],
   plugins,
   secret: process.env.PAYLOAD_SECRET,

@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { canManageSchool, hideUnless } from '@/access/roles'
 
+import { vslSchoolAuditActions, vslSchoolAuditScopes } from '@/features/school-registration/audit'
+
 const deny = () => false
 
 export const SchoolDataAuditEvents: CollectionConfig = {
@@ -12,7 +14,7 @@ export const SchoolDataAuditEvents: CollectionConfig = {
     hidden: ({ user }) => hideUnless(user, ['administrator', 'school-manager']),
     useAsTitle: 'action',
     defaultColumns: ['createdAt', 'actor', 'action', 'scope', 'schoolYear', 'recordsAffected'],
-    description: 'Read-only history of sensitive school exports and spreadsheet imports.',
+    description: 'Read-only history of sensitive VSL school data and administrative actions.',
   },
   access: { create: deny, delete: deny, read: canManageSchool, update: deny },
   fields: [
@@ -21,13 +23,13 @@ export const SchoolDataAuditEvents: CollectionConfig = {
       name: 'action',
       type: 'select',
       required: true,
-      options: ['export', 'import-preview', 'import-apply'],
+      options: [...vslSchoolAuditActions],
     },
     {
       name: 'scope',
       type: 'select',
       required: true,
-      options: ['minimal-roster', 'emergency-roster', 'data-exchange'],
+      options: [...vslSchoolAuditScopes],
     },
     { name: 'schoolYear', type: 'text', required: true },
     { name: 'recordsAffected', type: 'number', required: true, min: 0 },
