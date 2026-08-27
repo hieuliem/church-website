@@ -100,6 +100,58 @@ export const SchoolFamilies: CollectionConfig = {
       ],
     },
     {
+      name: 'registrationSource',
+      type: 'select',
+      label: 'Registration Source',
+      required: true,
+      defaultValue: 'parent',
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description:
+          'Shows whether this household registered directly or was entered with school staff assistance.',
+      },
+      options: [
+        { label: 'Parent Registration', value: 'parent' },
+        { label: 'Staff-Assisted Registration', value: 'staff-assisted' },
+      ],
+    },
+    {
+      name: 'assistedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Assisted By',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (_, siblingData) => siblingData.registrationSource === 'staff-assisted',
+        description: 'School account that entered or completed this registration for the family.',
+      },
+    },
+    {
+      name: 'assistedAt',
+      type: 'date',
+      label: 'Assisted At',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (_, siblingData) => siblingData.registrationSource === 'staff-assisted',
+      },
+    },
+    {
+      name: 'assistanceNote',
+      type: 'textarea',
+      label: 'Assistance Note',
+      hooks: vslEncryptedFieldHooks,
+      admin: {
+        rows: 3,
+        condition: (_, siblingData) => siblingData.registrationSource === 'staff-assisted',
+        description:
+          'Internal note describing the staff assistance provided. This is not shown to the parent.',
+      },
+    },
+    {
       name: 'activeParishFamilyKey',
       type: 'text',
       unique: true,

@@ -29,7 +29,7 @@ export async function getAuthenticatedVSLFamily(req: PayloadRequest) {
       overrideAccess: true,
     })
 
-    return family.status === 'active' ? family : null
+    return family.status === 'active' && Boolean(family.emailVerifiedAt) ? family : null
   } catch {
     return null
   }

@@ -1016,6 +1016,19 @@ export interface SchoolFamily {
    */
   parishFamilyID?: string | null;
   status: 'pending-review' | 'active' | 'inactive';
+  /**
+   * Shows whether this household registered directly or was entered with school staff assistance.
+   */
+  registrationSource: 'parent' | 'staff-assisted';
+  /**
+   * School account that entered or completed this registration for the family.
+   */
+  assistedBy?: (number | null) | User;
+  assistedAt?: string | null;
+  /**
+   * Internal note describing the staff assistance provided. This is not shown to the parent.
+   */
+  assistanceNote?: string | null;
   activeParishFamilyKey?: string | null;
   address: string;
   emergencyContactName: string;
@@ -1145,7 +1158,7 @@ export interface SchoolEnrollment {
   createdAt: string;
 }
 /**
- * Read-only history of sensitive school exports and spreadsheet imports.
+ * Read-only history of sensitive VSL school data and administrative actions.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "school-data-audit-events".
@@ -1153,8 +1166,16 @@ export interface SchoolEnrollment {
 export interface SchoolDataAuditEvent {
   id: number;
   actor: number | User;
-  action: 'export' | 'import-preview' | 'import-apply';
-  scope: 'minimal-roster' | 'emergency-roster' | 'data-exchange';
+  action:
+    | 'export'
+    | 'import-preview'
+    | 'import-apply'
+    | 'assisted-registration-create'
+    | 'assisted-registration-complete'
+    | 'family-email-change'
+    | 'portal-access-enabled'
+    | 'portal-access-revoked';
+  scope: 'minimal-roster' | 'emergency-roster' | 'data-exchange' | 'family-registration' | 'family-portal';
   schoolYear: string;
   recordsAffected: number;
   workbookFingerprint?: string | null;
@@ -1969,6 +1990,10 @@ export interface SchoolFamiliesSelect<T extends boolean = true> {
   familyRegistrationType?: T;
   parishFamilyID?: T;
   status?: T;
+  registrationSource?: T;
+  assistedBy?: T;
+  assistedAt?: T;
+  assistanceNote?: T;
   activeParishFamilyKey?: T;
   address?: T;
   emergencyContactName?: T;

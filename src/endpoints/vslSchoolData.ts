@@ -1,5 +1,5 @@
-import type { Endpoint, PayloadRequest } from 'payload'
-
+import type { Endpoint } from 'payload'
+import { recordVSLSchoolAudit } from '@/features/school-registration/audit'
 import { canUseSchoolDataTools, canUseSchoolRosters, hasRole } from '@/access/roles'
 import {
   applyVSLWorkbookImport,
@@ -14,34 +14,6 @@ import { getVSLTeacherClassIDs } from '@/features/school-registration/teacherAcc
 
 const MAX_WORKBOOK_SIZE = 8 * 1024 * 1024
 const scopes = new Set<VSLExportScope>(['data-exchange', 'emergency-roster', 'minimal-roster'])
-
-async function recordAudit(
-  req: PayloadRequest,
-  values: {
-    action: 'export' | 'import-apply' | 'import-preview'
-    fingerprint?: string
-    recordsAffected: number
-    schoolYear: string
-    scope: VSLExportScope
-    summary: string
-  },
-) {
-  if (!req.user?.id) throw new Error('An authenticated school account is required.')
-  await req.payload.create({
-    collection: 'school-data-audit-events',
-    overrideAccess: true,
-    req,
-    data: {
-      actor: req.user.id,
-      action: values.action,
-      scope: values.scope,
-      schoolYear: values.schoolYear,
-      recordsAffected: values.recordsAffected,
-      workbookFingerprint: values.fingerprint,
-      summary: values.summary,
-    },
-  })
-}
 
 export const vslSchoolExportEndpoint: Endpoint = {
   path: '/vsl-school-export',
@@ -79,7 +51,7 @@ export const vslSchoolExportEndpoint: Endpoint = {
         return Response.json({ message: 'School Manager access required.' }, { status: 403 })
       }
       const workbook = await createVSLWorkbook(req, schoolYear, scope, classID)
-      await recordAudit(req, {
+      await recordVSLSchoolAudit(req, {
         action: 'export',
         fingerprint: fingerprintVSLWorkbook(workbook),
         recordsAffected: workbook.recordCount,
@@ -128,7 +100,7 @@ export const vslSchoolImportEndpoint: Endpoint = {
       const result =
         action === 'apply'
           ? await applyVSLWorkbookImport(req, input, async (appliedResult) => {
-              await recordAudit(req, {
+              await recordVSLSchoolAudit(req, {
                 action: 'import-apply',
                 fingerprint,
                 recordsAffected: appliedResult.applied.updated,
@@ -140,7 +112,7 @@ export const vslSchoolImportEndpoint: Endpoint = {
           : await previewVSLWorkbookImport(req, input)
       if (action === 'preview') {
         const preview = result as VSLImportPreview
-        await recordAudit(req, {
+        await recordVSLSchoolAudit(req, {
           action: 'import-preview',
           fingerprint,
           recordsAffected: preview.summary.update,
