@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 
 import type { Homepage, Media } from '@/payload-types'
 import type { FolderBulletin } from '@/features/bulletins'
@@ -19,6 +19,53 @@ type QuickNewsData = NonNullable<ParishInformationData['quickNews']>
 type DeathNoticeData = NonNullable<ParishInformationData['deathNotice']>
 
 type TabID = 'mass' | 'bulletin' | 'news' | 'death-notice'
+
+type FreshTabID = Exclude<TabID, 'death-notice'>
+
+const TAB_SEEN_STORAGE_PREFIX = 'chung-nhan:parish-information:seen:v1'
+
+const TAB_SEEN_EVENT = 'chung-nhan:parish-information:seen'
+
+function getTabSeenStorageKey(tabID: FreshTabID) {
+  return `${TAB_SEEN_STORAGE_PREFIX}:${tabID}`
+}
+
+function subscribeToSeenTabs(onStoreChange: () => void) {
+  const handleChange = () => onStoreChange()
+
+  window.addEventListener('storage', handleChange)
+  window.addEventListener(TAB_SEEN_EVENT, handleChange)
+
+  return () => {
+    window.removeEventListener('storage', handleChange)
+    window.removeEventListener(TAB_SEEN_EVENT, handleChange)
+  }
+}
+
+function getSeenTabSignature(tabID: FreshTabID) {
+  try {
+    return window.localStorage.getItem(getTabSeenStorageKey(tabID)) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function useSeenTabSignature(tabID: FreshTabID) {
+  return useSyncExternalStore(
+    subscribeToSeenTabs,
+    () => getSeenTabSignature(tabID),
+    () => '',
+  )
+}
+
+function markTabSeen(tabID: FreshTabID, signature: string) {
+  try {
+    window.localStorage.setItem(getTabSeenStorageKey(tabID), signature)
+    window.dispatchEvent(new Event(TAB_SEEN_EVENT))
+  } catch {
+    // localStorage may be unavailable in privacy-restricted browsers.
+  }
+}
 
 type ParishInformationTabsProps = {
   data: ParishInformationData
@@ -58,37 +105,92 @@ function formatDate(value?: string | null): string | null {
 }
 
 export function ParishInformationTabs({ data, latestBulletin }: ParishInformationTabsProps) {
-  const [activeTab, setActiveTab] = useState<TabID>('bulletin')
-  const tabGroupID = useId()
-
   const massSchedule: MassScheduleData = data.massSchedule ?? {}
-
   const bulletin: BulletinData = data.bulletin ?? {}
-
   const quickNews: QuickNewsData = data.quickNews ?? {}
-
   const deathNotice = data.deathNotice
+
+  const [activeTab, setActiveTab] = useState<TabID>(() =>
+    deathNotice ? 'death-notice' : 'bulletin',
+  )
+
+  const tabGroupID = useId()
 
   const bulletinURL = latestBulletin?.url || getMediaURL(bulletin?.file)
 
-  const tabs: Array<{
-    id: TabID
-    label: string
-  }> = [
-    {
-      id: 'mass',
-      label: massSchedule?.heading || 'Mass Schedule',
-    },
-    {
-      id: 'bulletin',
-      label: bulletin?.heading || 'Weekly Bulletin',
-    },
-    {
-      id: 'news',
-      label: quickNews?.heading || 'Quick News',
-    },
-  ]
+  const tabSignatures: Record<FreshTabID, string> = {
+    mass: JSON.stringify({
+      heading: massSchedule.heading,
+      note: massSchedule.note,
+      entries: massSchedule.entries,
+    }),
 
+    bulletin: JSON.stringify({
+      heading: bulletin.heading,
+      title: bulletin.title,
+      summary: bulletin.summary,
+      archiveURL: bulletin.archiveURL,
+      fileURL: getMediaURL(bulletin.file),
+      latestIssueNumber: latestBulletin?.issueNumber,
+      latestURL: latestBulletin?.url,
+    }),
+
+    news: JSON.stringify({
+      heading: quickNews.heading,
+      items: quickNews.items,
+    }),
+  }
+
+  const seenMassSignature = useSeenTabSignature('mass')
+  const seenBulletinSignature = useSeenTabSignature('bulletin')
+  const seenNewsSignature = useSeenTabSignature('news')
+
+  const freshTabs = new Set<FreshTabID>()
+
+  if (seenMassSignature !== tabSignatures.mass) {
+    freshTabs.add('mass')
+  }
+
+  if (seenBulletinSignature !== tabSignatures.bulletin) {
+    freshTabs.add('bulletin')
+  }
+
+  if (seenNewsSignature !== tabSignatures.news) {
+    freshTabs.add('news')
+  }
+
+  const activeFreshTab: FreshTabID | null =
+    activeTab === 'death-notice' ? null : activeTab
+
+  const activeSignature = activeFreshTab
+    ? tabSignatures[activeFreshTab]
+    : null
+
+  useEffect(() => {
+    if (!activeFreshTab || !activeSignature) {
+      return
+    }
+
+    markTabSeen(activeFreshTab, activeSignature)
+  }, [activeFreshTab, activeSignature])
+
+const tabs: Array<{
+  id: TabID
+  label: string
+}> = [
+  {
+    id: 'mass',
+    label: massSchedule.heading || 'Mass Schedule',
+  },
+  {
+    id: 'bulletin',
+    label: bulletin.heading || 'Weekly Bulletin',
+  },
+  {
+    id: 'news',
+    label: quickNews.heading || 'Quick News',
+  },
+]
   if (deathNotice) {
     tabs.push({
       id: 'death-notice',
@@ -159,16 +261,31 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={[
-                'relative min-h-12 px-2 py-2 text-sm font-semibold transition sm:min-h-14 sm:px-4 sm:py-4',
+                'relative min-h-12 cursor-pointer px-2 py-2 text-sm font-semibold transition sm:min-h-14 sm:px-4 sm:py-4',
                 'focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                 selected
                   ? 'bg-card text-primary'
                   : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
               ].join(' ')}
             >
-              {tab.label}
+              <span className="inline-flex items-center justify-center gap-1.5 sm:gap-2">
+  <span>{tab.label}</span>
 
-              {selected ? (
+  {tab.id !== 'death-notice' && freshTabs.has(tab.id) && !selected ? (
+    <span
+      className={[
+        'inline-flex min-w-5 items-center justify-center rounded-full',
+        'bg-primary px-1.5 py-0.5 text-[9px] font-extrabold leading-none',
+        'tracking-[0.08em] text-primary-foreground shadow-sm',
+        'motion-safe:animate-[pulse_1.2s_ease-out_2]',
+      ].join(' ')}
+    >
+      NEW
+    </span>
+  ) : null}
+</span>
+
+{selected ? (
                 <span
                   aria-hidden="true"
                   className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-primary"
@@ -233,6 +350,14 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
 function DeathNoticePanel({ data }: { data: DeathNoticeData }) {
   const pdfURL = getUploadedMediaURL(data.pdf)
 
+  const imageURL =
+  data.image && typeof data.image === 'object'
+    ? data.image.url ?? null
+    : null
+
+const hasImage = Boolean(imageURL)
+const hasPDF = Boolean(pdfURL)
+
   return (
     <article aria-label={data.heading || data.tabLabel || 'Death notice'}>
       <div className="mx-auto max-w-3xl text-center">
@@ -260,36 +385,47 @@ function DeathNoticePanel({ data }: { data: DeathNoticeData }) {
         ) : null}
       </div>
 
-      {data.image && typeof data.image === 'object' ? (
-        <MediaComponent
-          resource={data.image}
-          className="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm"
-          imgClassName="h-auto w-full object-contain"
-          size="(max-width: 768px) 100vw, 768px"
-        />
-      ) : null}
+      {hasImage && data.image && typeof data.image === 'object' ? (
+  <div className="mt-8">
+    <MediaComponent
+      resource={data.image}
+      className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm"
+      imgClassName="h-auto w-full object-contain"
+      size="(max-width: 768px) 100vw, 768px"
+    />
 
-      {pdfURL ? (
-        <div className="mt-8">
-          <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
-            <iframe
-              src={`${pdfURL}#view=FitH&toolbar=1&navpanes=0`}
-              title={`${data.heading || 'Death notice'} PDF`}
-              loading="lazy"
-              className="h-[520px] w-full sm:h-[680px] lg:h-[780px]"
-            />
-          </div>
+    <div className="mt-5">
+      <a
+        href={hasPDF ? pdfURL! : imageURL!}
+        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        target="_blank"
+        rel="noreferrer"
+      >
+        {hasPDF ? 'Open PDF' : 'Open Image'}
+      </a>
+    </div>
+  </div>
+) : hasPDF ? (
+  <div className="mt-8">
+    <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
+      <iframe
+        src={`${pdfURL}#view=FitH&toolbar=1&navpanes=0`}
+        title={`${data.heading || 'Death notice'} PDF`}
+        loading="lazy"
+        className="h-[520px] w-full sm:h-[680px] lg:h-[780px]"
+      />
+    </div>
 
-          <a
-            href={pdfURL}
-            className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open PDF
-          </a>
-        </div>
-      ) : null}
+    <a
+      href={pdfURL!}
+      className="mt-5 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Open PDF
+    </a>
+  </div>
+) : null}
     </article>
   )
 }
