@@ -1,5 +1,30 @@
-import { getYouTubeVideoID } from '@/features/livestream/lib/youtube'
+import { getYouTubePlaylistID, getYouTubeVideoID } from '@/features/livestream/lib/youtube'
 import type { Field, TextFieldSingleValidation } from 'payload'
+
+const validateYouTubePlaylist = ((value) => {
+  if (!value) {
+    return true
+  }
+
+  return getYouTubePlaylistID(value)
+    ? true
+    : 'Please enter a valid YouTube playlist URL or playlist ID.'
+}) as TextFieldSingleValidation
+
+const playlistField = (
+  name: 'moralTheologyYoutubePlaylist' | 'wisdomBooksYoutubePlaylist' | 'johannineYoutubePlaylist',
+  label: string,
+): Field => ({
+  name,
+  type: 'text',
+  label,
+  validate: validateYouTubePlaylist,
+  admin: {
+    condition: (_, siblingData) => siblingData?.enabled !== false,
+    description: 'Permanent playlist source. The newest published video is selected automatically.',
+    placeholder: 'https://www.youtube.com/playlist?list=...',
+  },
+})
 
 const validateYouTubeURL = ((value) => {
   if (!value) {
@@ -67,20 +92,25 @@ export const formationCarouselField: Field = {
         rows: 3,
       },
     },
+    playlistField('moralTheologyYoutubePlaylist', 'Thần Học Luân Lý — YouTube Playlist'),
     youtubeField(
       'moralTheologyYoutubeURL',
-      'Thần Học Luân Lý — Weekly YouTube URL',
-      'Video tuần này về thần học luân lý theo Thánh Tô-ma A-qui-nô.',
+      'Thần Học Luân Lý — Manual Video Override',
+      'Optional. Leave blank to automatically use the newest video from the playlist.',
     ),
+
+    playlistField('wisdomBooksYoutubePlaylist', 'Các Sách Khôn Ngoan — YouTube Playlist'),
     youtubeField(
       'wisdomBooksYoutubeURL',
-      'Các Sách Khôn Ngoan — Weekly YouTube URL',
-      'Video tuần này về các sách Khôn Ngoan trong Cựu Ước.',
+      'Các Sách Khôn Ngoan — Manual Video Override',
+      'Optional. Leave blank to automatically use the newest video from the playlist.',
     ),
+
+    playlistField('johannineYoutubePlaylist', 'Các Tác Phẩm của Thánh Gio-an — YouTube Playlist'),
     youtubeField(
       'johannineYoutubeURL',
-      'Các Tác Phẩm của Thánh Gio-an — Weekly YouTube URL',
-      'Video tuần này về Phúc Âm, các thư và Sách Khải Huyền của Thánh Gio-an.',
+      'Các Tác Phẩm của Thánh Gio-an — Manual Video Override',
+      'Optional. Leave blank to automatically use the newest video from the playlist.',
     ),
   ],
 }

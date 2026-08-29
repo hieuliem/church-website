@@ -174,23 +174,23 @@ export function ParishInformationTabs({ data, latestBulletin }: ParishInformatio
     markTabSeen(activeFreshTab, activeSignature)
   }, [activeFreshTab, activeSignature])
 
-const tabs: Array<{
-  id: TabID
-  label: string
-}> = [
-  {
-    id: 'mass',
-    label: massSchedule.heading || 'Mass Schedule',
-  },
-  {
-    id: 'bulletin',
-    label: bulletin.heading || 'Weekly Bulletin',
-  },
-  {
-    id: 'news',
-    label: quickNews.heading || 'Quick News',
-  },
-]
+  const tabs: Array<{
+    id: TabID
+    label: string
+  }> = [
+      {
+        id: 'mass',
+        label: massSchedule.heading || 'Mass Schedule',
+      },
+      {
+        id: 'bulletin',
+        label: bulletin.heading || 'Weekly Bulletin',
+      },
+      {
+        id: 'news',
+        label: quickNews.heading || 'Quick News',
+      },
+    ]
   if (deathNotice) {
     tabs.push({
       id: 'death-notice',
@@ -269,23 +269,23 @@ const tabs: Array<{
               ].join(' ')}
             >
               <span className="inline-flex items-center justify-center gap-1.5 sm:gap-2">
-  <span>{tab.label}</span>
+                <span>{tab.label}</span>
 
-  {tab.id !== 'death-notice' && freshTabs.has(tab.id) && !selected ? (
-    <span
-      className={[
-        'inline-flex min-w-5 items-center justify-center rounded-full',
-        'bg-primary px-1.5 py-0.5 text-[9px] font-extrabold leading-none',
-        'tracking-[0.08em] text-primary-foreground shadow-sm',
-        'motion-safe:animate-[pulse_1.2s_ease-out_2]',
-      ].join(' ')}
-    >
-      NEW
-    </span>
-  ) : null}
-</span>
+                {tab.id !== 'death-notice' && freshTabs.has(tab.id) && !selected ? (
+                  <span
+                    className={[
+                      'inline-flex min-w-5 items-center justify-center rounded-full',
+                      'bg-primary px-1.5 py-0.5 text-[9px] font-extrabold leading-none',
+                      'tracking-[0.08em] text-primary-foreground shadow-sm',
+                      'motion-safe:animate-[pulse_1.2s_ease-out_2]',
+                    ].join(' ')}
+                  >
+                    NEW
+                  </span>
+                ) : null}
+              </span>
 
-{selected ? (
+              {selected ? (
                 <span
                   aria-hidden="true"
                   className="absolute inset-x-4 bottom-0 h-0.5 rounded-full bg-primary"
@@ -351,12 +351,12 @@ function DeathNoticePanel({ data }: { data: DeathNoticeData }) {
   const pdfURL = getUploadedMediaURL(data.pdf)
 
   const imageURL =
-  data.image && typeof data.image === 'object'
-    ? data.image.url ?? null
-    : null
+    data.image && typeof data.image === 'object'
+      ? data.image.url ?? null
+      : null
 
-const hasImage = Boolean(imageURL)
-const hasPDF = Boolean(pdfURL)
+  const hasImage = Boolean(imageURL)
+  const hasPDF = Boolean(pdfURL)
 
   return (
     <article aria-label={data.heading || data.tabLabel || 'Death notice'}>
@@ -386,46 +386,46 @@ const hasPDF = Boolean(pdfURL)
       </div>
 
       {hasImage && data.image && typeof data.image === 'object' ? (
-  <div className="mt-8">
-    <MediaComponent
-      resource={data.image}
-      className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm"
-      imgClassName="h-auto w-full object-contain"
-      size="(max-width: 768px) 100vw, 768px"
-    />
+        <div className="mt-8">
+          <MediaComponent
+            resource={data.image}
+            className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm"
+            imgClassName="h-auto w-full object-contain"
+            size="(max-width: 768px) 100vw, 768px"
+          />
 
-    <div className="mt-5">
-      <a
-        href={hasPDF ? pdfURL! : imageURL!}
-        className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        target="_blank"
-        rel="noreferrer"
-      >
-        {hasPDF ? 'Open PDF' : 'Open Image'}
-      </a>
-    </div>
-  </div>
-) : hasPDF ? (
-  <div className="mt-8">
-    <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
-      <iframe
-        src={`${pdfURL}#view=FitH&toolbar=1&navpanes=0`}
-        title={`${data.heading || 'Death notice'} PDF`}
-        loading="lazy"
-        className="h-[520px] w-full sm:h-[680px] lg:h-[780px]"
-      />
-    </div>
+          <div className="mt-5">
+            <a
+              href={hasPDF ? pdfURL! : imageURL!}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {hasPDF ? 'Open PDF' : 'Open Image'}
+            </a>
+          </div>
+        </div>
+      ) : hasPDF ? (
+        <div className="mt-8">
+          <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-sm">
+            <iframe
+              src={`${pdfURL}#view=FitH&toolbar=1&navpanes=0`}
+              title={`${data.heading || 'Death notice'} PDF`}
+              loading="lazy"
+              className="h-[520px] w-full sm:h-[680px] lg:h-[780px]"
+            />
+          </div>
 
-    <a
-      href={pdfURL!}
-      className="mt-5 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      target="_blank"
-      rel="noreferrer"
-    >
-      Open PDF
-    </a>
-  </div>
-) : null}
+          <a
+            href={pdfURL!}
+            className="mt-5 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-primary/20 px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open PDF
+          </a>
+        </div>
+      ) : null}
     </article>
   )
 }
@@ -513,7 +513,7 @@ function BulletinPanel({ data, bulletinURL, issueNumber }: BulletinPanelProps) {
               src={`${bulletinURL}#view=FitH&toolbar=1&navpanes=0`}
               title={title}
               loading="lazy"
-              className="h-[600px] w-full sm:h-[720px] lg:h-[820px]"
+              className="h-[900px] w-full sm:h-[1080px] lg:h-[1180px]"
             />
           </div>
 

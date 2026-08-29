@@ -2661,15 +2661,27 @@ export interface Homepage {
     heading?: string | null;
     description?: string | null;
     /**
-     * Video tuần này về thần học luân lý theo Thánh Tô-ma A-qui-nô.
+     * Permanent playlist source. The newest published video is selected automatically.
+     */
+    moralTheologyYoutubePlaylist?: string | null;
+    /**
+     * Optional. Leave blank to automatically use the newest video from the playlist.
      */
     moralTheologyYoutubeURL?: string | null;
     /**
-     * Video tuần này về các sách Khôn Ngoan trong Cựu Ước.
+     * Permanent playlist source. The newest published video is selected automatically.
+     */
+    wisdomBooksYoutubePlaylist?: string | null;
+    /**
+     * Optional. Leave blank to automatically use the newest video from the playlist.
      */
     wisdomBooksYoutubeURL?: string | null;
     /**
-     * Video tuần này về Phúc Âm, các thư và Sách Khải Huyền của Thánh Gio-an.
+     * Permanent playlist source. The newest published video is selected automatically.
+     */
+    johannineYoutubePlaylist?: string | null;
+    /**
+     * Optional. Leave blank to automatically use the newest video from the playlist.
      */
     johannineYoutubeURL?: string | null;
   };
@@ -3052,8 +3064,11 @@ export interface HomepageSelect<T extends boolean = true> {
         eyebrow?: T;
         heading?: T;
         description?: T;
+        moralTheologyYoutubePlaylist?: T;
         moralTheologyYoutubeURL?: T;
+        wisdomBooksYoutubePlaylist?: T;
         wisdomBooksYoutubeURL?: T;
+        johannineYoutubePlaylist?: T;
         johannineYoutubeURL?: T;
       };
   featuredArticle?:
