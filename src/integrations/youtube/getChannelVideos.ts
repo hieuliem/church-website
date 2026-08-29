@@ -20,7 +20,7 @@ function getBestThumbnail(thumbnails?: YouTubeThumbnails): string | null {
   )
 }
 
-function mapVideo(video: YouTubeVideoResource): YouTubeChannelVideo | null {
+export function mapYouTubeVideo(video: YouTubeVideoResource): YouTubeChannelVideo | null {
   if (!video.id || !video.snippet?.title) {
     return null
   }
@@ -112,6 +112,6 @@ export async function getYouTubeChannelVideos(maxResults = 20): Promise<YouTubeC
   )
 
   return (response.items ?? [])
-    .map(mapVideo)
+    .map(mapYouTubeVideo)
     .filter((video): video is YouTubeChannelVideo => video !== null)
 }

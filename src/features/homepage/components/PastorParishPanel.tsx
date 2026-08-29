@@ -6,6 +6,7 @@ import { isDeathNoticeActive } from '@/features/parish-information/lib/isDeathNo
 import { PastorWelcomeCard } from '@/features/pastor'
 import { SiteContainer } from '@/shared/components'
 import { FormationCarousel } from './FormationCarousel'
+import { resolveFormationCarousel } from '../lib/resolveFormationCarousel'
 
 type PastorWelcomeData = Homepage['pastorWelcome']
 type ParishInformationData = Homepage['parishInformation']
@@ -18,7 +19,7 @@ type PastorParishPanelProps = {
   latestBulletin?: FolderBulletin | null
 }
 
-export function PastorParishPanel({
+export async function PastorParishPanel({
   pastor,
   parishInformation,
   formationCarousel,
@@ -26,6 +27,7 @@ export function PastorParishPanel({
 }: PastorParishPanelProps) {
   const pastorEnabled = pastor?.enabled !== false
   const parishInformationEnabled = parishInformation?.enabled !== false
+  const resolvedFormationCarousel = await resolveFormationCarousel(formationCarousel)
 
   if (!pastorEnabled && !parishInformationEnabled) {
     return null
@@ -35,17 +37,17 @@ export function PastorParishPanel({
   const hasParishInformation = parishInformationEnabled && Boolean(parishInformation)
   const visibleParishInformation = parishInformation
     ? {
-        ...parishInformation,
-        quickNews: parishInformation.quickNews
-          ? {
-              ...parishInformation.quickNews,
-              items: filterActiveAnnouncements(parishInformation.quickNews.items),
-            }
-          : parishInformation.quickNews,
-        deathNotice: isDeathNoticeActive(parishInformation.deathNotice)
-          ? parishInformation.deathNotice
-          : undefined,
-      }
+      ...parishInformation,
+      quickNews: parishInformation.quickNews
+        ? {
+          ...parishInformation.quickNews,
+          items: filterActiveAnnouncements(parishInformation.quickNews.items),
+        }
+        : parishInformation.quickNews,
+      deathNotice: isDeathNoticeActive(parishInformation.deathNotice)
+        ? parishInformation.deathNotice
+        : undefined,
+    }
     : parishInformation
 
   return (
@@ -90,7 +92,7 @@ export function PastorParishPanel({
           )}
         </div>
 
-        <FormationCarousel data={formationCarousel} />
+        <FormationCarousel data={resolvedFormationCarousel} />
       </SiteContainer>
     </section>
   )

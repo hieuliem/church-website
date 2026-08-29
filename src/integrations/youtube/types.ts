@@ -24,14 +24,17 @@ export type YouTubeChannelListResponse = {
 }
 
 export type YouTubePlaylistItemsResponse = {
+  nextPageToken?: string
   items?: Array<{
     snippet?: {
+      publishedAt?: string
       resourceId?: {
         videoId?: string
       }
     }
     contentDetails?: {
       videoId?: string
+      videoPublishedAt?: string
     }
   }>
 }

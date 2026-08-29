@@ -45,6 +45,35 @@ export function getYouTubeVideoID(value?: string | null): string | null {
   return null
 }
 
+const YOUTUBE_PLAYLIST_ID_PATTERN = /^[a-zA-Z0-9_-]{12,}$/
+
+export function getYouTubePlaylistID(value?: string | null): string | null {
+  const input = value?.trim()
+
+  if (!input) {
+    return null
+  }
+
+  if (YOUTUBE_PLAYLIST_ID_PATTERN.test(input)) {
+    return input
+  }
+
+  try {
+    const url = new URL(input)
+    const hostname = url.hostname.replace(/^www\./, '')
+
+    if (hostname !== 'youtube.com' && hostname !== 'm.youtube.com' && hostname !== 'youtu.be') {
+      return null
+    }
+
+    const playlistID = url.searchParams.get('list')?.trim()
+
+    return playlistID && YOUTUBE_PLAYLIST_ID_PATTERN.test(playlistID) ? playlistID : null
+  } catch {
+    return null
+  }
+}
+
 export function getYouTubeEmbedURL(value?: string | null): string | null {
   const videoID = getYouTubeVideoID(value)
 
