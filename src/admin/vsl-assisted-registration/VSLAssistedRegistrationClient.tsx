@@ -60,16 +60,6 @@ async function submitRegistration(
         method: 'POST',
     })
 
-    let result: SubmissionResult & { message?: string }
-
-    try {
-        result = (await response.json()) as SubmissionResult & {
-            message?: string
-        }
-    } catch {
-        throw new Error('The registration service returned an unexpected response.')
-    }
-
     const data = await response.json().catch(() => null)
 
     if (!data || typeof data !== 'object') {
