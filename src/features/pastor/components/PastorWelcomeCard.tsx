@@ -1,7 +1,9 @@
 import Image from 'next/image'
-import Link from 'next/link'
 
 import type { Homepage, Media } from '@/payload-types'
+
+import { PastorDailyHomilyCard } from './PastorDailyHomilyCard'
+import { getLatestPastorHomily } from '../lib/getLatestPastorHomily'
 
 type PastorWelcomeData = NonNullable<Homepage['pastorWelcome']>
 
@@ -25,7 +27,7 @@ function getPortraitAlt(portrait: PastorWelcomeData['portrait'], pastorName: str
   return `Portrait of ${pastorName}`
 }
 
-export function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
+export async function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
   if (data?.enabled === false) {
     return null
   }
@@ -37,11 +39,11 @@ export function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
   const message =
     data?.message ??
     'We warmly welcome you to Nhà Thờ Các Thánh Tử Đạo Việt Nam. May our parish be a place where you encounter Christ, grow in faith, and find a spiritual home.'
-  const actionLabel = data?.action?.label ?? 'Meet Our Pastor'
-  const actionURL = data?.action?.url ?? '/about/pastor'
 
   const portrait = getPortrait(data?.portrait)
   const portraitAlt = getPortraitAlt(data?.portrait, pastorName)
+
+  const latestHomily = await getLatestPastorHomily()
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -92,7 +94,9 @@ export function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
           <p className="text-pretty leading-7 text-muted-foreground">“{message}”</p>
         </blockquote>
 
-        {actionLabel && actionURL && (
+        <PastorDailyHomilyCard homily={latestHomily} />
+
+        {/* {actionLabel && actionURL && (
           <div className="mt-auto pt-7">
             <Link
               href={actionURL}
@@ -101,7 +105,7 @@ export function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
               {actionLabel}
             </Link>
           </div>
-        )}
+        )} */}
       </div>
     </article>
   )
