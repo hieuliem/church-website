@@ -33,7 +33,12 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'i.ytimg.com',
-        pathname: '/vi/**',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'loi-nhap-the.com',
+        pathname: '/wp-content/**',
       },
     ],
   },
