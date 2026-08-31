@@ -128,13 +128,13 @@ export default async function BulletinsPage({ searchParams }: BulletinsPageProps
           </div>
 
           {selectedBulletin ? (
-            <div className="mx-auto mt-12 max-w-5xl">
+            <div className="mx-auto mt-12 max-w-6xl">
               <div className="hidden overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-xl sm:block">
                 <iframe
                   src={`${selectedBulletin.url}#view=FitH&toolbar=1&navpanes=0`}
                   title={selectedBulletin.title}
                   loading="lazy"
-                  className="h-[760px] w-full lg:h-[900px]"
+                  className="h-[820px] w-full lg:h-[980px]"
                 />
               </div>
 
