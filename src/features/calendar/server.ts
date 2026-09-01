@@ -1,15 +1,16 @@
 import 'server-only'
 
 import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 
 import { safeLoad } from '@/lib/safe-loader'
-import type { ParishEvent } from '@/payload-types'
+import type { LiturgicalDay, ParishEvent } from '@/payload-types'
 
 import { isEventOnCalendar, type CalendarGroup } from './calendarGroups'
 import { groupCalendarEntries } from './lib/groupCalendarEntries'
 import { getEventDateKey } from './lib/groupCalendarEntries'
 import type { CalendarDateGroup } from './types'
+import { slugifyReadingCelebration, type ReadingCycle } from './lib/readingReference'
 
 export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup[]> {
   const entries = await safeLoad(async () => {
@@ -62,6 +63,85 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
   }, 'UpcomingCalendar')
 
   return entries ?? []
+}
+
+export async function getLiturgicalDayByDate(dateKey: string): Promise<LiturgicalDay | null> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null
+
+  const day = await safeLoad(async () => {
+    const payload = await getPayload({ config: configPromise })
+    const result = await payload.find({
+      collection: 'liturgical-days',
+      depth: 1,
+      draft: false,
+      limit: 1,
+      overrideAccess: false,
+      pagination: false,
+      where: {
+        and: [
+          { date: { greater_than_equal: `${dateKey}T00:00:00.000Z` } },
+          { date: { less_than_equal: `${dateKey}T23:59:59.999Z` } },
+        ],
+      },
+    })
+
+    return result.docs[0] || null
+  }, `LiturgicalDay:${dateKey}`)
+
+  return day ?? null
+}
+
+export async function getLiturgicalDayByReadingReference(
+  celebration: string,
+  cycle: ReadingCycle,
+): Promise<LiturgicalDay | null> {
+  const day = await safeLoad(async () => {
+    const payload = await getPayload({ config: configPromise })
+    const conditions: Where[] = [{ liturgicalCalendarKey: { equals: celebration } }]
+
+    if (cycle === 'year-a' || cycle === 'year-b' || cycle === 'year-c') {
+      conditions.push({ sundayCycle: { equals: cycle.slice(-1) } })
+    } else if (cycle === 'year-I' || cycle === 'year-II') {
+      conditions.push({ weekdayCycle: { equals: cycle.replace('year-', '').toLowerCase() } })
+    }
+
+    const result = await payload.find({
+      collection: 'liturgical-days',
+      depth: 1,
+      draft: false,
+      limit: 1,
+      overrideAccess: false,
+      pagination: false,
+      sort: 'date',
+      where: {
+        and: conditions,
+      },
+    })
+
+    if (result.docs[0]) return result.docs[0]
+
+    const fallbackConditions = conditions.slice(1)
+    const fallback = await payload.find({
+      collection: 'liturgical-days',
+      depth: 1,
+      draft: false,
+      limit: 500,
+      overrideAccess: false,
+      pagination: false,
+      sort: 'date',
+      where: fallbackConditions.length > 0 ? { and: fallbackConditions } : undefined,
+    })
+
+    return (
+      fallback.docs.find(
+        (candidate) =>
+          slugifyReadingCelebration(candidate.titleVietnamese).toLowerCase() ===
+          celebration.toLowerCase(),
+      ) || null
+    )
+  }, `LiturgicalReading:${celebration}:${cycle}`)
+
+  return day ?? null
 }
 
 export async function getCalendarGroupEvents(

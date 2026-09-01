@@ -23,6 +23,7 @@ import * as migration_20260825_224556_vsl_school_teacher_role from './20260825_2
 import * as migration_20260826_201546_vsl_non_parish_family_id from './20260826_201546_vsl_non_parish_family_id'
 import * as migration_20260827_145618_vsl_assisted_registration from './20260827_145618_vsl_assisted_registration'
 import * as migration_20260830_030646_homepage_formation_playlist_sources from './20260830_030646_homepage_formation_playlist_sources'
+import * as migration_20260901_003622 from './20260901_003622'
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20260830_030646_homepage_formation_playlist_sources.up,
     down: migration_20260830_030646_homepage_formation_playlist_sources.down,
     name: '20260830_030646_homepage_formation_playlist_sources',
+  },
+  {
+    up: migration_20260901_003622.up,
+    down: migration_20260901_003622.down,
+    name: '20260901_003622',
   },
 ]

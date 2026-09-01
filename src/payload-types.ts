@@ -76,6 +76,7 @@ export interface Config {
     livestreams: Livestream;
     'event-splashes': EventSplash;
     'liturgical-days': LiturgicalDay;
+    'reading-references': ReadingReference;
     'parish-events': ParishEvent;
     'school-families': SchoolFamily;
     'school-students': SchoolStudent;
@@ -113,6 +114,7 @@ export interface Config {
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
+    'reading-references': ReadingReferencesSelect<false> | ReadingReferencesSelect<true>;
     'parish-events': ParishEventsSelect<false> | ParishEventsSelect<true>;
     'school-families': SchoolFamiliesSelect<false> | SchoolFamiliesSelect<true>;
     'school-students': SchoolStudentsSelect<false> | SchoolStudentsSelect<true>;
@@ -968,6 +970,49 @@ export interface LiturgicalDay {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Reusable Mass-reading citations captured by liturgical celebration and cycle. Scripture text is not stored.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reading-references".
+ */
+export interface ReadingReference {
+  id: number;
+  identityKey: string;
+  celebrationKey: string;
+  cycle: 'year-a' | 'year-b' | 'year-c' | 'year-I' | 'year-II' | 'proper';
+  titleVietnamese: string;
+  reading1?:
+    | {
+        citation: string;
+        id?: string | null;
+      }[]
+    | null;
+  psalm?:
+    | {
+        citation: string;
+        id?: string | null;
+      }[]
+    | null;
+  reading2?:
+    | {
+        citation: string;
+        id?: string | null;
+      }[]
+    | null;
+  gospel?:
+    | {
+        citation: string;
+        id?: string | null;
+      }[]
+    | null;
+  sourceName: 'ktcgkpv' | 'mtghn';
+  sourceURL: string;
+  alternateSourceURL?: string | null;
+  capturedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Publish the gatherings, formation, service, and ministry life of the parish.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1461,6 +1506,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'liturgical-days';
         value: number | LiturgicalDay;
+      } | null)
+    | ({
+        relationTo: 'reading-references';
+        value: number | ReadingReference;
       } | null)
     | ({
         relationTo: 'parish-events';
@@ -1958,6 +2007,46 @@ export interface LiturgicalDaysSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reading-references_select".
+ */
+export interface ReadingReferencesSelect<T extends boolean = true> {
+  identityKey?: T;
+  celebrationKey?: T;
+  cycle?: T;
+  titleVietnamese?: T;
+  reading1?:
+    | T
+    | {
+        citation?: T;
+        id?: T;
+      };
+  psalm?:
+    | T
+    | {
+        citation?: T;
+        id?: T;
+      };
+  reading2?:
+    | T
+    | {
+        citation?: T;
+        id?: T;
+      };
+  gospel?:
+    | T
+    | {
+        citation?: T;
+        id?: T;
+      };
+  sourceName?: T;
+  sourceURL?: T;
+  alternateSourceURL?: T;
+  capturedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

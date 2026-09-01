@@ -13,6 +13,7 @@ import {
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { getUpcomingCalendar } from '@/features/calendar'
+import { getReadingReferenceHref } from '@/features/calendar/lib/readingReference'
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
 import { SiteContainer } from '@/shared/components'
 
@@ -165,6 +166,7 @@ export default async function CalendarPage() {
                 return (
                   <details
                     className={`group overflow-hidden rounded-3xl border bg-card shadow-sm ${theme?.border || 'border-border'}`}
+                    id={`date-${group.key}`}
                     key={group.key}
                   >
                     <summary
@@ -239,7 +241,7 @@ export default async function CalendarPage() {
 
                             <div className="mt-7 flex flex-wrap gap-3">
                               <a
-                                href={group.liturgy.readingsURL}
+                                href={getReadingReferenceHref(group.liturgy)}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-5 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

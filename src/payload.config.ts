@@ -13,6 +13,7 @@ import { LiturgicalDays } from './collections/LiturgicalDays'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { ParishEvents } from './collections/ParishEvents'
+import { ReadingReferences } from './collections/ReadingReferences'
 import { Posts } from './collections/Posts'
 import { SchoolEnrollments } from './collections/SchoolEnrollments'
 import { SchoolClasses } from './collections/SchoolClasses'
@@ -191,6 +192,7 @@ export default buildConfig({
     Livestreams,
     EventSplashes,
     LiturgicalDays,
+    ReadingReferences,
     ParishEvents,
     SchoolFamilies,
     SchoolStudents,
