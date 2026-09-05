@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canEditCalendar,
+  canManageGroupEvents,
+  canReadManagedMinistries,
+  canUpdateManagedPosts,
   canManageSchool,
   canManageSchoolPage,
   canReadUsers,
@@ -11,6 +14,7 @@ import {
   canUseSchoolDataTools,
   canUseSchoolRosters,
   getUserRole,
+  getManagedCalendarGroup,
   hasRole,
 } from '@/access/roles'
 import { forceContributorDraft } from '@/hooks/forceContributorDraft'
@@ -107,6 +111,28 @@ describe('Admin roles', () => {
   it('does not grant permissions to signed-out visitors', () => {
     expect(hasRole(null, ['administrator'])).toBe(false)
     expect(canUseCalendarTools({})).toBe(false)
+  })
+
+  it('limits Group Managers to their assigned ministry', async () => {
+    const manager = { role: 'group-manager' as const, managedCalendarGroup: 'seraphim' }
+
+    expect(getManagedCalendarGroup(manager)).toBe('seraphim')
+    expect(await canReadManagedMinistries({ req: { user: manager } } as never)).toEqual({
+      calendarGroup: { equals: 'seraphim' },
+    })
+    expect(await canUpdateManagedPosts({ req: { user: manager } } as never)).toEqual({
+      'ministries.calendarGroup': { equals: 'seraphim' },
+    })
+    expect(await canManageGroupEvents({ req: { user: manager } } as never)).toEqual({
+      calendarGroups: { contains: 'seraphim' },
+    })
+  })
+
+  it('gives an unassigned Group Manager no managed access', async () => {
+    const manager = { role: 'group-manager' as const }
+
+    expect(await canUpdateManagedPosts({ req: { user: manager } } as never)).toBe(false)
+    expect(await canManageGroupEvents({ req: { user: manager } } as never)).toBe(false)
   })
 
   it('forces Contributor changes to remain drafts', async () => {

@@ -6,6 +6,7 @@ export const userRoles = [
   'calendar-manager',
   'calendar-contributor',
   'contributor',
+  'group-manager',
   'school-manager',
   'school-teacher',
 ] as const
@@ -17,6 +18,7 @@ type RoleUser =
       collection?: string
       id?: number | string
       role?: UserRole | null
+      managedCalendarGroup?: string | null
     }
   | null
   | undefined
@@ -71,11 +73,69 @@ export const canCreateMedia = roleAccess([
   'calendar-manager',
   'calendar-contributor',
   'contributor',
+  'group-manager',
 ])
 export const canUpdateMedia = roleAccess(['administrator', 'editor', 'calendar-manager'])
 export const canDeleteMedia = canManageSiteContent
 export const canManageSchool = roleAccess(['administrator', 'school-manager'])
 export const canManageSchoolPage = roleAccess(['administrator', 'editor', 'school-manager'])
+
+export function getManagedCalendarGroup(user: RoleUser): string | null {
+  return getUserRole(user) === 'group-manager' ? user?.managedCalendarGroup ?? null : null
+}
+
+export const canReadManagedMinistries: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'editor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  if (group) return { calendarGroup: { equals: group } } as Where
+  return { _status: { equals: 'published' } } as Where
+}
+
+export const canUpdateManagedMinistries: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'editor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  return group ? ({ calendarGroup: { equals: group } } as Where) : false
+}
+
+export const canReadManagedPosts: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'editor', 'contributor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  if (group) return { 'ministries.calendarGroup': { equals: group } } as Where
+  return { _status: { equals: 'published' } } as Where
+}
+
+export const canUpdateManagedPosts: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'editor', 'contributor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  return group ? ({ 'ministries.calendarGroup': { equals: group } } as Where) : false
+}
+
+export const canDeleteManagedPosts: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'editor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  return group ? ({ 'ministries.calendarGroup': { equals: group } } as Where) : false
+}
+
+export const canCreateManagedPosts = roleAccess([
+  'administrator', 'editor', 'contributor', 'group-manager',
+])
+
+export const canReadManagedEvents: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  if (group) return { calendarGroups: { contains: group } } as Where
+  return { _status: { equals: 'published' } } as Where
+}
+
+export const canManageGroupEvents: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor'])) return true
+  const group = getManagedCalendarGroup(req.user)
+  return group ? ({ calendarGroups: { contains: group } } as Where) : false
+}
+
+export const canCreateManagedEvents = roleAccess([
+  'administrator', 'calendar-manager', 'calendar-contributor', 'group-manager',
+])
 
 export const canReadUsers: Access = ({ req }) => {
   if (hasRole(req.user, ['administrator'])) return true

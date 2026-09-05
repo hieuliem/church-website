@@ -20,6 +20,7 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { LiturgicalCycleGenerator as LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d } from '../../../admin/liturgical-cycle/LiturgicalCycleGenerator'
+import { KPVReadingsSync as KPVReadingsSync_e2cbca2317c4108f685ffd0249d19bd3 } from '../../../admin/liturgical-cycle/KPVReadingsSync'
 import { EncryptedDateField as EncryptedDateField_48c818182bdbf692de99ff7ca1da8d2c } from '../../../admin/fields/EncryptedDateField'
 import { ClassPlacementHelp as ClassPlacementHelp_e1f3bb578e63ecc9425dd213994ba8ba } from '../../../admin/fields/ClassPlacementHelp'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -65,6 +66,7 @@ export const importMap = {
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator": LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d,
+  "/admin/liturgical-cycle/KPVReadingsSync#KPVReadingsSync": KPVReadingsSync_e2cbca2317c4108f685ffd0249d19bd3,
   "/admin/fields/EncryptedDateField#EncryptedDateField": EncryptedDateField_48c818182bdbf692de99ff7ca1da8d2c,
   "/admin/fields/ClassPlacementHelp#ClassPlacementHelp": ClassPlacementHelp_e1f3bb578e63ecc9425dd213994ba8ba,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,

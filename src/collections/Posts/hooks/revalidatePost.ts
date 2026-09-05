@@ -13,6 +13,12 @@ function revalidatePostArchives(post: Post) {
       revalidatePath(`/posts/category/${category.slug}`)
     }
   })
+
+  post.ministries?.forEach((ministry) => {
+    if (typeof ministry === 'object' && ministry?.slug) {
+      revalidatePath(`/ministries/${ministry.slug}`)
+    }
+  })
 }
 
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({

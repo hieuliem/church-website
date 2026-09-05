@@ -396,7 +396,7 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
       addItem(items, {
         action: 'error',
         label,
-        message: `Unknown shared calendar: ${calendars.invalid.join(', ')}. Use Parish-wide, VSL School, TNTT, or OCIA.`,
+        message: `Unknown shared calendar: ${calendars.invalid.join(', ')}. Use a calendar name from the Shared Calendars field.`,
         row: rowNumber,
         sheet: activitiesSheet.name,
       })

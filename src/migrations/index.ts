@@ -24,6 +24,10 @@ import * as migration_20260826_201546_vsl_non_parish_family_id from './20260826_
 import * as migration_20260827_145618_vsl_assisted_registration from './20260827_145618_vsl_assisted_registration'
 import * as migration_20260830_030646_homepage_formation_playlist_sources from './20260830_030646_homepage_formation_playlist_sources'
 import * as migration_20260901_003622 from './20260901_003622'
+import * as migration_20260903_155942_ministry_pages from './20260903_155942_ministry_pages'
+import * as migration_20260904_170000_ministry_section_labels from './20260904_170000_ministry_section_labels'
+import * as migration_20260904_180000_group_manager from './20260904_180000_group_manager'
+import * as migration_20260904_190000_kpv_reading_sync from './20260904_190000_kpv_reading_sync'
 
 export const migrations = [
   {
@@ -155,5 +159,25 @@ export const migrations = [
     up: migration_20260901_003622.up,
     down: migration_20260901_003622.down,
     name: '20260901_003622',
+  },
+  {
+    up: migration_20260903_155942_ministry_pages.up,
+    down: migration_20260903_155942_ministry_pages.down,
+    name: '20260903_155942_ministry_pages',
+  },
+  {
+    up: migration_20260904_170000_ministry_section_labels.up,
+    down: migration_20260904_170000_ministry_section_labels.down,
+    name: '20260904_170000_ministry_section_labels',
+  },
+  {
+    up: migration_20260904_180000_group_manager.up,
+    down: migration_20260904_180000_group_manager.down,
+    name: '20260904_180000_group_manager',
+  },
+  {
+    up: migration_20260904_190000_kpv_reading_sync.up,
+    down: migration_20260904_190000_kpv_reading_sync.down,
+    name: '20260904_190000_kpv_reading_sync',
   },
 ]

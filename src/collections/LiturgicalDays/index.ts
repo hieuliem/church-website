@@ -12,6 +12,7 @@ import {
   revalidateLiturgicalDayDelete,
 } from './hooks/revalidateLiturgicalDay'
 import { generateLiturgicalCycleEndpoint } from './endpoints/generateCycle'
+import { syncKPVReadingsEndpoint } from './endpoints/syncKPVReadings'
 
 export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   slug: 'liturgical-days',
@@ -30,7 +31,10 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     description:
       'Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.',
     components: {
-      beforeList: ['/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator'],
+      beforeList: [
+        '/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator',
+        '/admin/liturgical-cycle/KPVReadingsSync#KPVReadingsSync',
+      ],
     },
   },
 
@@ -226,7 +230,7 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     },
   ],
 
-  endpoints: [generateLiturgicalCycleEndpoint],
+  endpoints: [generateLiturgicalCycleEndpoint, syncKPVReadingsEndpoint],
 
   hooks: {
     afterChange: [revalidateLiturgicalDay],

@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
         search: '',
       },
       {
+        pathname: '/images/ministries-community-montage.png',
+        search: '',
+      },
+      {
         pathname: '/api/media/file/**',
       },
     ],

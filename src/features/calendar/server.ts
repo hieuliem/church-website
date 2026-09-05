@@ -10,7 +10,12 @@ import { isEventOnCalendar, type CalendarGroup } from './calendarGroups'
 import { groupCalendarEntries } from './lib/groupCalendarEntries'
 import { getEventDateKey } from './lib/groupCalendarEntries'
 import type { CalendarDateGroup } from './types'
-import { slugifyReadingCelebration, type ReadingCycle } from './lib/readingReference'
+import {
+  getReadingCelebrationKey,
+  getReadingCycle,
+  slugifyReadingCelebration,
+  type ReadingCycle,
+} from './lib/readingReference'
 
 export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup[]> {
   const entries = await safeLoad(async () => {
@@ -20,7 +25,7 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
     const windowEnd = new Date(today)
     windowEnd.setMonth(windowEnd.getMonth() + 12)
 
-    const [liturgicalDays, parishEvents] = await Promise.all([
+    const [liturgicalDays, parishEvents, readingReferences] = await Promise.all([
       payload.find({
         collection: 'liturgical-days',
         depth: 1,
@@ -51,15 +56,31 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
           ],
         },
       }),
+      payload.find({
+        collection: 'reading-references',
+        depth: 0,
+        limit: 500,
+        overrideAccess: false,
+        pagination: false,
+      }),
     ])
 
     const parishCalendarEvents = parishEvents.docs.filter((event) =>
       isEventOnCalendar(event, 'parish'),
     )
 
-    return groupCalendarEntries(liturgicalDays.docs, parishCalendarEvents).filter(
-      (group) => !todayKey || group.key >= todayKey,
+    const referencesByIdentity = new Map(
+      readingReferences.docs.map((reference) => [reference.identityKey, reference]),
     )
+
+    return groupCalendarEntries(liturgicalDays.docs, parishCalendarEvents)
+      .map((group) => {
+        if (!group.liturgy) return group
+
+        const identityKey = `${getReadingCelebrationKey(group.liturgy)}:${getReadingCycle(group.liturgy)}`
+        return { ...group, readingReference: referencesByIdentity.get(identityKey) ?? null }
+      })
+      .filter((group) => !todayKey || group.key >= todayKey)
   }, 'UpcomingCalendar')
 
   return entries ?? []

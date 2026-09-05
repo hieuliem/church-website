@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     pages: Page;
     posts: Post;
+    ministries: Ministry;
     bulletins: Bulletin;
     media: Media;
     categories: Category;
@@ -107,6 +108,7 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    ministries: MinistriesSelect<false> | MinistriesSelect<true>;
     bulletins: BulletinsSelect<false> | BulletinsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -285,6 +287,10 @@ export interface Post {
   };
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Show this post on one or more ministry pages.
+   */
+  ministries?: (number | Ministry)[] | null;
   meta?: {
     title?: string | null;
     /**
@@ -471,6 +477,74 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Shared identity, contact, calendar, and gallery settings for ministry pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ministries".
+ */
+export interface Ministry {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  heroImage?: (number | null) | Media;
+  patronName?: string | null;
+  introduction: string;
+  mission?: string | null;
+  leaders?:
+    | {
+        name: string;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  rehearsalDetails?: string | null;
+  joinHeading?: string | null;
+  joinBody?: string | null;
+  /**
+   * Customize the headings shown on this ministry page.
+   */
+  sectionLabels?: {
+    aboutEyebrow?: string | null;
+    aboutHeading?: string | null;
+    scheduleHeading?: string | null;
+    calendarEyebrow?: string | null;
+    calendarHeading?: string | null;
+    postsEyebrow?: string | null;
+    /**
+     * Leave blank to use “From [ministry name]”.
+     */
+    postsHeading?: string | null;
+    galleryEyebrow?: string | null;
+    galleryHeading?: string | null;
+    contactEyebrow?: string | null;
+    contactHeading?: string | null;
+    participationEyebrow?: string | null;
+    contactButtonLabel?: string | null;
+  };
+  /**
+   * Events in this shared parish calendar appear on the page.
+   */
+  calendarGroup: 'parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia';
+  /**
+   * Choose event and celebration photos from the shared Media library.
+   */
+  galleryImages?: (number | Media)[] | null;
+  display?: {
+    showCalendar?: boolean | null;
+    showPosts?: boolean | null;
+    showGalleries?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -486,8 +560,13 @@ export interface User {
     | 'calendar-manager'
     | 'calendar-contributor'
     | 'contributor'
+    | 'group-manager'
     | 'school-manager'
     | 'school-teacher';
+  /**
+   * The only ministry page, posts, and events this Group Manager may administer.
+   */
+  managedCalendarGroup?: ('parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1005,7 +1084,7 @@ export interface ReadingReference {
         id?: string | null;
       }[]
     | null;
-  sourceName: 'ktcgkpv' | 'mtghn';
+  sourceName: 'kpv' | 'ktcgkpv' | 'mtghn';
   sourceURL: string;
   alternateSourceURL?: string | null;
   capturedAt: string;
@@ -1030,7 +1109,7 @@ export interface ParishEvent {
   /**
    * Choose every calendar where this event should appear. One event may be shared by several ministries.
    */
-  calendarGroups?: ('parish' | 'vsl' | 'tntt' | 'ocia')[] | null;
+  calendarGroups?: ('parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia')[] | null;
   location?: string | null;
   relatedLiturgicalDay?: (number | null) | LiturgicalDay;
   registrationURL?: string | null;
@@ -1480,6 +1559,10 @@ export interface PayloadLockedDocument {
         value: number | Post;
       } | null)
     | ({
+        relationTo: 'ministries';
+        value: number | Ministry;
+      } | null)
+    | ({
         relationTo: 'bulletins';
         value: number | Bulletin;
       } | null)
@@ -1762,6 +1845,7 @@ export interface PostsSelect<T extends boolean = true> {
   content?: T;
   relatedPosts?: T;
   categories?: T;
+  ministries?: T;
   meta?:
     | T
     | {
@@ -1779,6 +1863,60 @@ export interface PostsSelect<T extends boolean = true> {
       };
   generateSlug?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ministries_select".
+ */
+export interface MinistriesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  heroImage?: T;
+  patronName?: T;
+  introduction?: T;
+  mission?: T;
+  leaders?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        id?: T;
+      };
+  contactEmail?: T;
+  contactPhone?: T;
+  rehearsalDetails?: T;
+  joinHeading?: T;
+  joinBody?: T;
+  sectionLabels?:
+    | T
+    | {
+        aboutEyebrow?: T;
+        aboutHeading?: T;
+        scheduleHeading?: T;
+        calendarEyebrow?: T;
+        calendarHeading?: T;
+        postsEyebrow?: T;
+        postsHeading?: T;
+        galleryEyebrow?: T;
+        galleryHeading?: T;
+        contactEyebrow?: T;
+        contactHeading?: T;
+        participationEyebrow?: T;
+        contactButtonLabel?: T;
+      };
+  calendarGroup?: T;
+  galleryImages?: T;
+  display?:
+    | T
+    | {
+        showCalendar?: T;
+        showPosts?: T;
+        showGalleries?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1922,6 +2060,7 @@ export interface CategoriesSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  managedCalendarGroup?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -3332,6 +3471,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'ministries';
+          value: number | Ministry;
         } | null)
       | ({
           relationTo: 'bulletins';

@@ -12,7 +12,40 @@ import type { MinistryGroup } from './types'
 const MINISTRY_FOLDER_NAME = 'hoi-doan'
 
 export async function getMinistryGroups(): Promise<MinistryGroup[]> {
-  const result = await safeLoad(async () => {
+  const configuredGroups = await safeLoad(async () => {
+    const payload = await getPayload({ config: configPromise })
+    const ministries = await payload.find({
+      collection: 'ministries',
+      depth: 1,
+      limit: 100,
+      overrideAccess: true,
+      pagination: false,
+      sort: 'title',
+      where: { _status: { equals: 'published' } },
+    })
+
+    return ministries.docs.map((ministry) => {
+      const image = typeof ministry.heroImage === 'object' ? ministry.heroImage : null
+      const imageURL =
+        image?.sizes?.large?.url ||
+        image?.sizes?.medium?.url ||
+        image?.sizes?.small?.url ||
+        image?.url
+      return {
+        id: ministry.id,
+        title: ministry.title,
+        slug: ministry.slug,
+        image: {
+          url: imageURL
+            ? getMediaUrl(imageURL, image?.updatedAt)
+            : '/images/ministries-community-montage.png',
+          alt: image?.alt || ministry.title,
+        },
+      }
+    })
+  }, 'ConfiguredMinistryGroups')
+
+  const legacyGroups = await safeLoad(async () => {
     const payload = await getPayload({ config: configPromise })
     const folders = await payload.find({
       collection: 'payload-folders',
@@ -72,7 +105,17 @@ export async function getMinistryGroups(): Promise<MinistryGroup[]> {
         },
       ]
     })
-  }, 'MinistryGroups')
+  }, 'LegacyMinistryGroups')
 
-  return result ?? []
+  const configured = configuredGroups ?? []
+  const legacy = legacyGroups ?? []
+  const legacyBySlug = new Map(legacy.map((group) => [group.slug, group]))
+  const resolvedConfigured = configured.map((group) => {
+    if (group.image.url !== '/images/ministries-community-montage.png') return group
+
+    const matchingLegacyGroup = legacyBySlug.get(group.slug)
+    return matchingLegacyGroup ? { ...group, image: matchingLegacyGroup.image } : group
+  })
+  const configuredSlugs = new Set(configured.map((group) => group.slug))
+  return [...resolvedConfigured, ...legacy.filter((group) => !configuredSlugs.has(group.slug))]
 }

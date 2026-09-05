@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { CALENDAR_GROUP_OPTIONS } from '@/features/calendar/calendarGroups'
 
 import {
   canReadUsers,
@@ -71,9 +72,23 @@ export const Users: CollectionConfig = {
         { label: 'Calendar Manager', value: userRoles[2] },
         { label: 'Calendar Contributor', value: userRoles[3] },
         { label: 'Contributor', value: userRoles[4] },
-        { label: 'School Manager', value: userRoles[5] },
-        { label: 'School Teacher', value: userRoles[6] },
+        { label: 'Group Manager', value: userRoles[5] },
+        { label: 'School Manager', value: userRoles[6] },
+        { label: 'School Teacher', value: userRoles[7] },
       ],
+    },
+    {
+      name: 'managedCalendarGroup',
+      type: 'select',
+      label: 'Managed Ministry Group',
+      options: [...CALENDAR_GROUP_OPTIONS],
+      saveToJWT: true,
+      access: { create: isAdministratorField, update: isAdministratorField },
+      admin: {
+        condition: (_, siblingData) => siblingData.role === 'group-manager',
+        description: 'The only ministry page, posts, and events this Group Manager may administer.',
+        position: 'sidebar',
+      },
     },
   ],
   hooks: {

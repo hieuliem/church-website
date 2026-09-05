@@ -9,6 +9,7 @@ export const revalidateParishEvent: CollectionAfterChangeHook = ({ doc, previous
   if (!req.context.disableRevalidate && affectsPublishedCalendar) {
     req.payload.logger.info(`Revalidating parish calendar: ${doc.title}`)
     revalidatePath('/calendar')
+    revalidatePath('/ministries/[slug]', 'page')
   }
 
   return doc
@@ -18,6 +19,7 @@ export const revalidateParishEventDelete: CollectionAfterDeleteHook = ({ doc, re
   if (!req.context.disableRevalidate && doc._status === 'published') {
     req.payload.logger.info(`Revalidating parish calendar after deletion: ${doc.title}`)
     revalidatePath('/calendar')
+    revalidatePath('/ministries/[slug]', 'page')
   }
 
   return doc

@@ -2,6 +2,9 @@ export const CALENDAR_GROUP_OPTIONS = [
   { label: 'Parish-wide', value: 'parish' },
   { label: 'VSL School', value: 'vsl' },
   { label: 'TNTT', value: 'tntt' },
+  { label: 'Ca đoàn Seraphim', value: 'seraphim' },
+  { label: 'Ca đoàn Ave Maria', value: 'ave-maria' },
+  { label: 'Ca đoàn Teresa', value: 'teresa' },
   { label: 'OCIA', value: 'ocia' },
 ] as const
 

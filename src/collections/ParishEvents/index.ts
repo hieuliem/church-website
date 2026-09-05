@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
 import {
-  canEditCalendar,
-  canManageCalendar,
-  canManageCalendarOrPublished,
+  canCreateManagedEvents,
+  canManageGroupEvents,
+  canReadManagedEvents,
+  getManagedCalendarGroup,
   hideUnless,
 } from '@/access/roles'
 import { CALENDAR_GROUP_OPTIONS } from '@/features/calendar/calendarGroups'
@@ -20,7 +21,7 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
 
   admin: {
     hidden: ({ user }) =>
-      hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor']),
+      hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor', 'group-manager']),
     group: 'Liturgy & Calendar',
     useAsTitle: 'title',
     defaultColumns: ['title', 'startAt', 'calendarGroups', 'category', 'location', '_status'],
@@ -28,10 +29,10 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
   },
 
   access: {
-    create: canEditCalendar,
-    delete: canManageCalendar,
-    read: canManageCalendarOrPublished,
-    update: canEditCalendar,
+    create: canCreateManagedEvents,
+    delete: canManageGroupEvents,
+    read: canReadManagedEvents,
+    update: canManageGroupEvents,
   },
 
   defaultSort: 'startAt',
@@ -146,7 +147,14 @@ export const ParishEvents: CollectionConfig<'parish-events'> = {
 
   hooks: {
     beforeValidate: [
-      ({ data }) => {
+      ({ data, originalDoc, req }) => {
+        const managedGroup = getManagedCalendarGroup(req.user)
+        if (managedGroup) {
+          const groups = data?.calendarGroups ?? originalDoc?.calendarGroups ?? []
+          if (groups.length !== 1 || groups[0] !== managedGroup) {
+            throw new Error('Group Managers may only publish events to their own ministry calendar.')
+          }
+        }
         if (
           data?.startAt &&
           data?.endAt &&

@@ -11,6 +11,7 @@ import { Livestreams } from './collections/Livestreams'
 import { EventSplashes } from './collections/EventSplashes'
 import { LiturgicalDays } from './collections/LiturgicalDays'
 import { Media } from './collections/Media'
+import { Ministries } from './collections/Ministries'
 import { Pages } from './collections/Pages'
 import { ParishEvents } from './collections/ParishEvents'
 import { ReadingReferences } from './collections/ReadingReferences'
@@ -185,6 +186,7 @@ export default buildConfig({
   collections: [
     Pages,
     Posts,
+    Ministries,
     Bulletins,
     Media,
     Categories,

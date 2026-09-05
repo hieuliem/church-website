@@ -10,9 +10,11 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import {
-  canContributeContent,
-  canDeleteContent,
-  canReadEditorialContent,
+  canCreateManagedPosts,
+  canDeleteManagedPosts,
+  canReadManagedPosts,
+  canUpdateManagedPosts,
+  getManagedCalendarGroup,
   hideUnless,
 } from '../../access/roles'
 import { Banner } from '../../blocks/Banner/config'
@@ -36,10 +38,10 @@ import { slugField } from 'payload'
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
   access: {
-    create: canContributeContent,
-    delete: canDeleteContent,
-    read: canReadEditorialContent,
-    update: canContributeContent,
+    create: canCreateManagedPosts,
+    delete: canDeleteManagedPosts,
+    read: canReadManagedPosts,
+    update: canUpdateManagedPosts,
   },
   // This config controls what's populated by default when a post is referenced
   // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
@@ -55,7 +57,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   },
   admin: {
-    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor', 'contributor']),
+    hidden: ({ user }) => hideUnless(user, ['administrator', 'editor', 'contributor', 'group-manager']),
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) =>
@@ -136,6 +138,16 @@ export const Posts: CollectionConfig<'posts'> = {
               },
               hasMany: true,
               relationTo: 'categories',
+            },
+            {
+              name: 'ministries',
+              type: 'relationship',
+              admin: {
+                position: 'sidebar',
+                description: 'Show this post on one or more ministry pages.',
+              },
+              hasMany: true,
+              relationTo: 'ministries',
             },
           ],
           label: 'Meta',
@@ -228,7 +240,31 @@ export const Posts: CollectionConfig<'posts'> = {
     afterChange: [revalidatePost],
     afterRead: [populateAuthors],
     afterDelete: [revalidateDelete],
-    beforeChange: [forceContributorDraft],
+    beforeChange: [
+      async ({ data, originalDoc, req }) => {
+        const group = getManagedCalendarGroup(req.user)
+        if (!group) return data
+
+        const assignedMinistries = data.ministries ?? originalDoc?.ministries ?? []
+        const ministryIDs = assignedMinistries.map((value: number | { id: number }) =>
+          typeof value === 'object' ? value.id : value,
+        )
+        if (ministryIDs.length === 0) throw new Error('Choose your assigned ministry for this post.')
+
+        const allowed = await req.payload.find({
+          collection: 'ministries',
+          limit: ministryIDs.length,
+          overrideAccess: true,
+          pagination: false,
+          where: { id: { in: ministryIDs }, calendarGroup: { equals: group } },
+        })
+        if (allowed.docs.length !== ministryIDs.length) {
+          throw new Error('Group Managers may only assign posts to their own ministry.')
+        }
+        return data
+      },
+      forceContributorDraft,
+    ],
   },
   versions: {
     drafts: {
