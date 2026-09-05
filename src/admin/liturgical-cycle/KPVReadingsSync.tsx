@@ -21,7 +21,12 @@ export function KPVReadingsSync() {
     setBusy(true)
     setError('')
     try {
-      const response = await fetch('/api/liturgical-days/sync-kpv-readings', { method: 'POST' })
+      const response = await fetch('/api/liturgical-days/sync-kpv-readings', {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
       const body = await response.json()
       if (!response.ok) throw new Error(body.message || 'Không thể đồng bộ KPV.')
       setResult(body)

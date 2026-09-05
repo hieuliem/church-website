@@ -33,8 +33,19 @@ export const syncKPVReadingsEndpoint: Endpoint = {
   path: '/sync-kpv-readings',
   method: 'post',
   handler: async (req) => {
-    if (!req.user || !canUseCalendarTools(req)) {
-      return Response.json({ message: 'Calendar Manager access required.' }, { status: 403 })
+    if (!req.user) {
+      return Response.json(
+        { message: 'Phiên đăng nhập Admin chưa được gửi. Vui lòng đăng nhập lại rồi thử lần nữa.' },
+        { status: 401 },
+      )
+    }
+    if (!canUseCalendarTools(req)) {
+      return Response.json(
+        {
+          message: `Tài khoản vai trò “${req.user.role || 'unknown'}” không có quyền đồng bộ lịch.`,
+        },
+        { status: 403 },
+      )
     }
 
     try {
