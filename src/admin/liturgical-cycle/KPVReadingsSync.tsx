@@ -1,5 +1,6 @@
 'use client'
 
+import { useAuth } from '@payloadcms/ui'
 import { useState } from 'react'
 
 type Result = {
@@ -13,6 +14,7 @@ type Result = {
 }
 
 export function KPVReadingsSync() {
+  const { token } = useAuth()
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<Result | null>(null)
   const [error, setError] = useState('')
@@ -23,7 +25,10 @@ export function KPVReadingsSync() {
     try {
       const response = await fetch('/api/liturgical-days/sync-kpv-readings', {
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `JWT ${token}` } : {}),
+        },
         method: 'POST',
         body: JSON.stringify({}),
       })
