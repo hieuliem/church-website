@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { PayloadImage as Image } from '@/components/Media/PayloadImage'
 import Link from 'next/link'
 import configPromise from '@payload-config'
 import { ArrowRight } from 'lucide-react'
@@ -110,6 +110,7 @@ export default async function PastorPage() {
               <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white/10 shadow-2xl">
                 {portrait?.url ? (
                   <Image
+                    resource={portrait}
                     src={portrait.url}
                     alt={portrait.alt || `Portrait of ${pastorName}`}
                     fill

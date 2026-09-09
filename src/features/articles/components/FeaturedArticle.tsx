@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { PayloadImage as Image } from '@/components/Media/PayloadImage'
 import Link from 'next/link'
 
 import type { Homepage, Media, Post } from '@/payload-types'
@@ -198,6 +198,7 @@ export function FeaturedArticle({ data }: FeaturedArticleProps) {
           <div className="relative flex-1 overflow-hidden">
             {imageURL ? (
               <Image
+                resource={image}
                 src={imageURL}
                 alt={imageAlt}
                 fill

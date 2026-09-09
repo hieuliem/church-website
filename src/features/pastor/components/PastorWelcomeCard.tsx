@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { PayloadImage as Image } from '@/components/Media/PayloadImage'
 
 import type { Homepage, Media } from '@/payload-types'
 
@@ -50,6 +50,7 @@ export async function PastorWelcomeCard({ data }: PastorWelcomeCardProps) {
       <div className="relative overflow-hidden bg-muted lg:aspect-[4/5]">
         {portrait?.url ? (
           <Image
+            resource={portrait}
             src={portrait.url}
             alt={portraitAlt}
             width={portrait.width ?? 800}

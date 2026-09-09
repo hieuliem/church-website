@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import { PayloadImage as Image } from '@/components/Media/PayloadImage'
 import Link from 'next/link'
 
 import type { Homepage, Media } from '@/payload-types'
@@ -65,6 +65,7 @@ export function PastorWelcome({ data }: PastorWelcomeProps) {
             <div className="relative overflow-hidden rounded-2xl bg-muted shadow-xl lg:aspect-[4/5]">
               {portrait?.url ? (
                 <Image
+                  resource={portrait}
                   src={portrait.url}
                   alt={portraitAlt}
                   width={portrait.width ?? 800}

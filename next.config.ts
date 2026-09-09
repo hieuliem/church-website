@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
     loadPaths: ['./node_modules/@payloadcms/ui/dist/scss/'],
   },
   images: {
+    // Payload generates responsive WebP files on upload; serve them directly.
+    unoptimized: true,
     localPatterns: [
       {
         pathname: '/images/brand/**',
