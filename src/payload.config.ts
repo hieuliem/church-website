@@ -30,6 +30,7 @@ import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
+import { publicContentCachePlugin } from './plugins/publicContentCache'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { getVSLPublicURL } from './features/school-registration/publicURL'
@@ -225,7 +226,7 @@ export default buildConfig({
     redeemVSLRegistrationEndpoint,
     vslAssistedRegistrationEndpoint,
   ],
-  plugins,
+  plugins: [...plugins, publicContentCachePlugin],
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

@@ -1,8 +1,7 @@
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import configPromise from '@payload-config'
 import { ArrowUpRight, MapPin } from 'lucide-react'
-import { getPayload } from 'payload'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { siteIdentity } from '@/features/brand'
@@ -31,12 +30,7 @@ const defaults = {
 
 async function getContactPage() {
   return safeLoad(async () => {
-    const payload = await getPayload({ config: configPromise })
-
-    return payload.findGlobal({
-      slug: 'contact-page',
-      depth: 0,
-    })
+    return getCachedGlobal('contact-page', 0)()
   }, 'ContactPage')
 }
 

@@ -1,9 +1,8 @@
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Metadata } from 'next'
 import { PayloadImage as Image } from '@/components/Media/PayloadImage'
 import Link from 'next/link'
-import configPromise from '@payload-config'
 import { ArrowRight } from 'lucide-react'
-import { getPayload } from 'payload'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { safeLoad } from '@/lib/safe-loader'
@@ -38,12 +37,7 @@ function getPortrait(portrait: PastorWelcomeData['portrait']) {
 
 async function getPastorWelcome() {
   const homepage = await safeLoad(async () => {
-    const payload = await getPayload({ config: configPromise })
-
-    return payload.findGlobal({
-      slug: 'homepage',
-      depth: 1,
-    })
+    return getCachedGlobal('homepage', 1)()
   }, 'PastorPage')
 
   return homepage?.pastorWelcome

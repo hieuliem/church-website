@@ -1,8 +1,7 @@
+import { findPublicContent } from '@/utilities/findPublicContent'
 import type { Metadata } from 'next'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
@@ -19,12 +18,10 @@ type Args = {
 
 export default async function CategoryArchive({ params: paramsPromise }: Args) {
   const { slug } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
 
-  const categories = await payload.find({
+  const categories = await findPublicContent({
     collection: 'categories',
     limit: 1,
-    overrideAccess: false,
     pagination: false,
     where: {
       slug: {
@@ -37,12 +34,10 @@ export default async function CategoryArchive({ params: paramsPromise }: Args) {
 
   if (!category) notFound()
 
-  const posts = await payload.find({
+  const posts = await findPublicContent({
     collection: 'posts',
     depth: 1,
-    draft: false,
     limit: 100,
-    overrideAccess: false,
     pagination: false,
     sort: '-publishedAt',
     where: {
@@ -84,11 +79,9 @@ export default async function CategoryArchive({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
-  const categories = await payload.find({
+  const categories = await findPublicContent({
     collection: 'categories',
     limit: 1,
-    overrideAccess: false,
     pagination: false,
     select: {
       title: true,
@@ -107,11 +100,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const categories = await payload.find({
+  const categories = await findPublicContent({
     collection: 'categories',
     limit: 100,
-    overrideAccess: false,
     pagination: false,
     select: {
       slug: true,

@@ -1,24 +1,12 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { PastorWelcome } from './PastorWelcome'
 import { safeLoad } from '@/lib/safe-loader'
 
 export async function PastorWelcomeSection() {
-    const homepage = await safeLoad(
-        async () => {
-            const payload = await getPayload({
-                config: configPromise,
-            })
+  const homepage = await safeLoad(async () => {
+    return getCachedGlobal('homepage', 1)()
+  }, 'PastorWelcome')
 
-            return payload.findGlobal({
-                slug: 'homepage',
-                depth: 1,
-            })
-        },
-        'PastorWelcome',
-    )
-
-    return <PastorWelcome data={homepage?.pastorWelcome} />
+  return <PastorWelcome data={homepage?.pastorWelcome} />
 }
-

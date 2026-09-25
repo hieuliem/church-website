@@ -1,3 +1,4 @@
+import { readPublicContent } from '@/utilities/publicContentCache'
 import 'server-only'
 
 import configPromise from '@payload-config'
@@ -37,6 +38,11 @@ export async function getMinistryPage(
   slug: string,
   requestedMonth?: string,
 ): Promise<MinistryPageData | null> {
+  const month = resolveMonth(requestedMonth)
+  return readPublicContent(() => loadMinistryPage(slug, month), ['ministry-page', slug, month])
+}
+
+async function loadMinistryPage(slug: string, month: string): Promise<MinistryPageData | null> {
   const payload = await getPayload({ config: configPromise })
   const ministries = await payload.find({
     collection: 'ministries',
@@ -71,7 +77,6 @@ export async function getMinistryPage(
     if (imageURL) fallbackHeroURL = getMediaUrl(imageURL, matchingImage.updatedAt)
   }
 
-  const month = resolveMonth(requestedMonth)
   const [year, monthNumber] = month.split('-').map(Number)
   // Include a UTC-day buffer because parish events are grouped by America/New_York date.
   const rangeStart = new Date(Date.UTC(year, monthNumber - 1, 0)).toISOString()

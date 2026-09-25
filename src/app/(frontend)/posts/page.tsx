@@ -1,3 +1,4 @@
+import { findPublicContent } from '@/utilities/findPublicContent'
 import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
@@ -5,8 +6,6 @@ import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
 import { PostsArchiveHeader } from '@/features/articles/components/PostsArchiveHeader'
 import { getPostsPageContent } from '@/features/articles/server/getPostsPageContent'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
 
@@ -14,14 +13,11 @@ export const dynamic = 'force-static'
 export const revalidate = 600
 
 export default async function Page() {
-  const payload = await getPayload({ config: configPromise })
-
   const [posts, pageContent] = await Promise.all([
-    payload.find({
+    findPublicContent({
       collection: 'posts',
       depth: 1,
       limit: 12,
-      overrideAccess: false,
       select: {
         title: true,
         slug: true,

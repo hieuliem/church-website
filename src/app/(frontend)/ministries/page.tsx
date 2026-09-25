@@ -1,9 +1,8 @@
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import configPromise from '@payload-config'
 import { ArrowRight, BookOpen, CalendarDays, Music2 } from 'lucide-react'
-import { getPayload } from 'payload'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { defaultCommunityData } from '@/features/community/components/CommunitySection'
@@ -27,12 +26,7 @@ export const dynamic = 'force-dynamic'
 
 async function getMinistriesPageData() {
   const homepage = await safeLoad(async () => {
-    const payload = await getPayload({ config: configPromise })
-
-    return payload.findGlobal({
-      slug: 'homepage',
-      depth: 1,
-    })
+    return getCachedGlobal('homepage', 1)()
   }, 'MinistriesPage')
 
   return (homepage && mapHomepageCommunity(homepage.community)) || defaultCommunityData

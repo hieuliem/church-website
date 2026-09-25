@@ -1,3 +1,4 @@
+import { findPublicContent } from '@/utilities/findPublicContent'
 import type { Metadata } from 'next'
 
 import { PayloadRedirects } from '@/components/PayloadRedirects'
@@ -93,6 +94,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
+  if (!draft) {
+    const result = await findPublicContent({
+      collection: 'pages',
+      limit: 1,
+      pagination: false,
+      where: { slug: { equals: slug } },
+    })
+    return result.docs[0] ?? null
+  }
 
   const payload = await getPayload({ config: configPromise })
 

@@ -1,3 +1,6 @@
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import { findPublicContent } from '@/utilities/findPublicContent'
 import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
@@ -5,8 +8,6 @@ import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
 import { PostsArchiveHeader } from '@/features/articles/components/PostsArchiveHeader'
 import { getPostsPageContent } from '@/features/articles/server/getPostsPageContent'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
 import { notFound } from 'next/navigation'
@@ -21,19 +22,17 @@ type Args = {
 
 export default async function Page({ params: paramsPromise }: Args) {
   const { pageNumber } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
 
   const sanitizedPageNumber = Number(pageNumber)
 
   if (!Number.isInteger(sanitizedPageNumber)) notFound()
 
   const [posts, pageContent] = await Promise.all([
-    payload.find({
+    findPublicContent({
       collection: 'posts',
       depth: 1,
       limit: 12,
       page: sanitizedPageNumber,
-      overrideAccess: false,
     }),
     getPostsPageContent(),
   ])
@@ -76,7 +75,6 @@ export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
   const { totalDocs } = await payload.count({
     collection: 'posts',
-    overrideAccess: false,
   })
 
   const totalPages = Math.ceil(totalDocs / 10)

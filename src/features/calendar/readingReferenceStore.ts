@@ -90,6 +90,9 @@ export async function captureReadingReference({
   try {
     const record = await payload.create({
       collection: 'reading-references',
+      // This capture runs during page rendering, where Next forbids tag invalidation.
+      // Calendar caches pick up automatically captured citations on their hourly refresh.
+      context: { disableRevalidate: true },
       overrideAccess: true,
       data: {
         alternateSourceURL,

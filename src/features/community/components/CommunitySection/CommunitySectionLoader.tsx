@@ -1,5 +1,4 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { safeLoad } from '@/lib/safe-loader'
 
@@ -8,14 +7,7 @@ import { CommunitySection } from './CommunitySection'
 
 export async function CommunitySectionLoader() {
   const homepage = await safeLoad(async () => {
-    const payload = await getPayload({
-      config: configPromise,
-    })
-
-    return payload.findGlobal({
-      slug: 'homepage',
-      depth: 1,
-    })
+    return getCachedGlobal('homepage', 1)()
   }, 'CommunitySectionLoader')
 
   if (!homepage) {

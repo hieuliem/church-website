@@ -1,3 +1,4 @@
+import { findPublicContent } from '@/utilities/findPublicContent'
 import type { Metadata } from 'next'
 
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
@@ -139,6 +140,15 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
+  if (!draft) {
+    const result = await findPublicContent({
+      collection: 'posts',
+      limit: 1,
+      pagination: false,
+      where: { slug: { equals: slug } },
+    })
+    return result.docs[0] ?? null
+  }
 
   const payload = await getPayload({ config: configPromise })
 
@@ -163,15 +173,11 @@ const queryPostNavigation = cache(async (post: Post) => {
     return { previous: null, next: null }
   }
 
-  const payload = await getPayload({ config: configPromise })
-
   const [previousResult, nextResult] = await Promise.all([
-    payload.find({
+    findPublicContent({
       collection: 'posts',
       depth: 0,
-      draft: false,
       limit: 1,
-      overrideAccess: false,
       pagination: false,
       sort: '-publishedAt',
       select: {
@@ -184,12 +190,10 @@ const queryPostNavigation = cache(async (post: Post) => {
         },
       },
     }),
-    payload.find({
+    findPublicContent({
       collection: 'posts',
       depth: 0,
-      draft: false,
       limit: 1,
-      overrideAccess: false,
       pagination: false,
       sort: 'publishedAt',
       select: {

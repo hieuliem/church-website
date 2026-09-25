@@ -1,5 +1,4 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 import { FeaturedArticleSection } from '@/features/articles'
 import { getFolderBulletins } from '@/features/bulletins'
@@ -10,14 +9,7 @@ import { PastorParishPanel } from './PastorParishPanel'
 export async function HomepageContent() {
   const [homepage, bulletins] = await Promise.all([
     safeLoad(async () => {
-      const payload = await getPayload({
-        config: configPromise,
-      })
-
-      return payload.findGlobal({
-        slug: 'homepage',
-        depth: 2,
-      })
+      return getCachedGlobal('homepage', 2)()
     }, 'HomepageContent'),
     getFolderBulletins(1),
   ])

@@ -1,7 +1,6 @@
+import { getCachedGlobal } from '@/utilities/getGlobals'
 import 'server-only'
 
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { safeLoad } from '@/lib/safe-loader'
@@ -20,11 +19,7 @@ export const POSTS_PAGE_DEFAULTS: PostsPageContent = {
 
 export const getPostsPageContent = cache(async (): Promise<PostsPageContent> => {
   const content = await safeLoad(async () => {
-    const payload = await getPayload({ config: configPromise })
-
-    return payload.findGlobal({
-      slug: 'posts-page',
-    })
+    return getCachedGlobal('posts-page', 0)()
   }, 'PostsPageContent')
 
   if (!content) {
