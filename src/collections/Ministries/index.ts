@@ -9,6 +9,8 @@ import {
 } from '@/access/roles'
 import { CALENDAR_GROUP_OPTIONS } from '@/features/calendar/calendarGroups'
 
+import { normalizeSubdomainName, validateSubdomainName } from './subdomainName'
+
 import { revalidateDelete, revalidateMinistry } from './hooks/revalidateMinistry'
 
 export const Ministries: CollectionConfig<'ministries'> = {
@@ -18,7 +20,7 @@ export const Ministries: CollectionConfig<'ministries'> = {
     group: 'Content',
     hidden: ({ user }) => hideUnless(user, ['administrator', 'editor', 'group-manager']),
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'calendarGroup', '_status'],
+    defaultColumns: ['title', 'slug', 'subdomainName', 'calendarGroup', '_status'],
     description: 'Shared identity, contact, calendar, and gallery settings for ministry pages.',
   },
   access: {
@@ -30,6 +32,19 @@ export const Ministries: CollectionConfig<'ministries'> = {
   fields: [
     { name: 'title', type: 'text', required: true },
     slugField(),
+    {
+      name: 'subdomainName',
+      label: 'Subdomain name',
+      type: 'text',
+      unique: true,
+      admin: {
+        position: 'sidebar',
+        description:
+          'Enter only the name, e.g. avemaria for avemaria.chungnhan.org. Publish to activate. Leave blank to use the page slug.',
+      },
+      hooks: { beforeValidate: [({ value }) => normalizeSubdomainName(value)] },
+      validate: validateSubdomainName,
+    },
     {
       type: 'tabs',
       tabs: [

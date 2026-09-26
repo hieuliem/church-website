@@ -6,6 +6,7 @@ import { MinistryPlaceholderPage } from '@/features/ministry-groups/components/M
 import { SharedMinistryPage } from '@/features/ministry-groups/components/SharedMinistryPage'
 import { VincentLiemSchoolPage } from '@/features/ministry-groups/components/VincentLiemSchoolPage'
 import { VSL_GROUP_SLUG } from '@/features/ministry-groups/constants'
+import { getCachedMinistrySlug } from '@/features/ministry-groups/server/getCachedMinistrySlug'
 import { getMinistryPage } from '@/features/ministry-groups/server/getMinistryPage'
 import { getVSLPublicURL } from '@/features/school-registration/publicURL'
 
@@ -25,7 +26,8 @@ async function getMinistryGroup(slug: string) {
 }
 
 export async function generateMetadata({ params }: MinistryGroupPageProps): Promise<Metadata> {
-  const { slug } = await params
+  const { slug: requestedSlug } = await params
+  const slug = await getCachedMinistrySlug(requestedSlug)
   const data = slug === VSL_GROUP_SLUG ? null : await getMinistryPage(slug)
   const group = data?.ministry ?? (await getMinistryGroup(slug))
 
@@ -49,7 +51,8 @@ export async function generateMetadata({ params }: MinistryGroupPageProps): Prom
 }
 
 export default async function MinistryGroupPage({ params, searchParams }: MinistryGroupPageProps) {
-  const { slug } = await params
+  const { slug: requestedSlug } = await params
+  const slug = await getCachedMinistrySlug(requestedSlug)
   const { month } = await searchParams
 
   if (slug === VSL_GROUP_SLUG) {

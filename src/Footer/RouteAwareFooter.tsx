@@ -10,7 +10,7 @@ export type RouteAwareFooterProps = {
 
 export function RouteAwareFooter({ compact, full }: RouteAwareFooterProps) {
   const pathname = usePathname()
-  const isMinistryGroupPage = /^\/ministries\/[^/]+\/?$/.test(pathname)
+  const isMinistryGroupPage = /^\/(?:ministries|ministry-sites)\/[^/]+\/?$/.test(pathname)
 
   return isMinistryGroupPage ? compact : full
 }

@@ -128,7 +128,9 @@ export const youtubeBroadcastProvider: BroadcastProvider = {
   source: 'youtube',
 
   async getCurrentBroadcast({ now = new Date() } = {}): Promise<BroadcastProviderResult> {
-    const videos = await getYouTubeChannelVideos(20)
+    // Upload order reflects creation time, not the scheduled broadcast date.
+    // Use the full playlist page so services scheduled early are still considered.
+    const videos = await getYouTubeChannelVideos(50)
 
     const selectedVideo = selectCurrentVideo(videos, now)
 

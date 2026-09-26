@@ -490,6 +490,10 @@ export interface Ministry {
    */
   generateSlug?: boolean | null;
   slug: string;
+  /**
+   * Enter only the name, e.g. avemaria for avemaria.chungnhan.org. Publish to activate. Leave blank to use the page slug.
+   */
+  subdomainName?: string | null;
   heroImage?: (number | null) | Media;
   patronName?: string | null;
   introduction: string;
@@ -1875,6 +1879,7 @@ export interface MinistriesSelect<T extends boolean = true> {
   title?: T;
   generateSlug?: T;
   slug?: T;
+  subdomainName?: T;
   heroImage?: T;
   patronName?: T;
   introduction?: T;
