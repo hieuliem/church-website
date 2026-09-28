@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     'Prepare for the liturgy and follow the prayer, service, formation, and community life of Vietnamese Martyrs Church.',
 }
 
-export const dynamic = 'force-dynamic'
+// CMS writes invalidate the public data tag; ISR also refreshes time-based content.
+export const revalidate = 300
 
 export default async function CalendarPage() {
   const groups = await getUpcomingCalendar()

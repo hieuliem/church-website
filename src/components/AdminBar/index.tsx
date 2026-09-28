@@ -5,12 +5,24 @@ import type { PayloadAdminBarProps, PayloadMeUser } from '@payloadcms/admin-bar'
 import { cn } from '@/utilities/ui'
 import { useSelectedLayoutSegments } from 'next/navigation'
 import { PayloadAdminBar } from '@payloadcms/admin-bar'
-import React, { useState } from 'react'
+import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 
 import './index.scss'
 
 import { getClientSideURL } from '@/utilities/getURL'
+
+const subscribeToEditor = () => () => {}
+function getEditorEnabled() {
+  const preference = new URLSearchParams(window.location.search).get('editor')
+  if (preference === '1') return true
+  if (preference === '0') return false
+  try {
+    return sessionStorage.getItem('site-editor') === '1'
+  } catch {
+    return false
+  }
+}
 
 const baseClass = 'admin-bar'
 
@@ -37,6 +49,17 @@ export const AdminBar: React.FC<{
   const { adminBarProps } = props || {}
   const segments = useSelectedLayoutSegments()
   const [show, setShow] = useState(false)
+  const editorEnabled = useSyncExternalStore(subscribeToEditor, getEditorEnabled, () => false)
+
+  useEffect(() => {
+    const preference = new URLSearchParams(window.location.search).get('editor')
+    try {
+      if (preference === '1') sessionStorage.setItem('site-editor', '1')
+      if (preference === '0') sessionStorage.removeItem('site-editor')
+    } catch {
+      // The URL opt-in still works when browser storage is unavailable.
+    }
+  }, [])
   const collection = (
     collectionLabels[segments?.[1] as keyof typeof collectionLabels] ? segments[1] : 'pages'
   ) as keyof typeof collectionLabels
@@ -45,6 +68,8 @@ export const AdminBar: React.FC<{
   const onAuthChange = React.useCallback((user: PayloadMeUser) => {
     setShow(Boolean(user?.id))
   }, [])
+
+  if (!adminBarProps?.preview && !editorEnabled) return null
 
   return (
     <div

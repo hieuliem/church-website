@@ -2,9 +2,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { readPublicContent } from '@/utilities/publicContentCache'
 
-export async function getActiveEventSplash() {
-  // Cache candidates, not the current winner: schedules still change at the exact time.
-  const splashes = await readPublicContent(async () => {
+export async function getEventSplashCandidates() {
+  return readPublicContent(async () => {
     const payload = await getPayload({ config: configPromise })
     const result = await payload.find({
       collection: 'event-splashes',
@@ -17,7 +16,10 @@ export async function getActiveEventSplash() {
     })
     return result.docs
   }, ['event-splash-candidates'])
+}
 
+export async function getActiveEventSplash() {
+  const splashes = await getEventSplashCandidates()
   const now = Date.now()
   return (
     splashes.find(

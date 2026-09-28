@@ -19,10 +19,8 @@ export const metadata: Metadata = {
     'Discover ways to pray, grow, and serve with the community of Vietnamese Martyrs Church.',
 }
 
-// Ministry groups are managed as Media records. Always render against the
-// current Payload data so a newly uploaded group never waits on Vercel's Full
-// Route Cache, even if an external upload bypasses the revalidation hook.
-export const dynamic = 'force-dynamic'
+// CMS writes invalidate the public data tag; ISR also refreshes time-based content.
+export const revalidate = 300
 
 async function getMinistriesPageData() {
   const homepage = await safeLoad(async () => {

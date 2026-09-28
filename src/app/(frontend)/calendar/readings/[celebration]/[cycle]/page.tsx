@@ -18,7 +18,12 @@ import {
 } from '@/features/calendar/readingReferenceStore'
 import { SiteContainer } from '@/shared/components'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+
+// Generate each reference once on first visit, then reuse its rendered response.
+export function generateStaticParams() {
+  return []
+}
 
 type PageProps = {
   params: Promise<{ celebration: string; cycle: string }>
