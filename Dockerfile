@@ -18,6 +18,8 @@ RUN pnpm install --frozen-lockfile
 # Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
+COPY --from=deps /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" /usr/local/bin/$bin; done
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
@@ -26,7 +28,6 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 RUN pnpm build
 
 # Production image, copy all the files and run next
