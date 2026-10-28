@@ -86,16 +86,33 @@ Technology supports the mission. It never defines it.
 
 ## Production Deployment
 
-The intended production stack is Vercel, PostgreSQL, and Vercel Blob. The project uses pnpm exclusively.
+The app can run on a Linux server with Docker Compose instead of Vercel. Compose runs the standalone Next.js image, PostgreSQL, and Cloudflare Tunnel. The database and uploaded media use persistent Docker volumes. The project uses pnpm exclusively for development and image builds.
 
-Before the first deployment:
+### First setup
 
-1. Create the production PostgreSQL database and set `DATABASE_URL`.
-2. Connect a Vercel Blob store so Vercel provides `BLOB_READ_WRITE_TOKEN`.
-3. Set every required value from `.env.example` in the deployment environment.
-4. Use `pnpm run ci` as the deployment build command. It applies committed Payload migrations before building the site.
-5. Copy the existing `public/media` files into Blob and preserve their filenames before opening the site to visitors.
-6. Configure SMTP and verify the Contact Page recipients in Payload Admin before enabling the public contact form.
+1. Install Docker Engine and the Docker Compose plugin on the server, then clone this repository there.
+2. Run `cp .env.example .env.production`. Set strong, unique values for `PAYLOAD_SECRET`, `VSL_DATA_ENCRYPTION_KEY`, `CRON_SECRET`, and `PREVIEW_SECRET`. Set `NEXT_PUBLIC_SERVER_URL` to the public HTTPS domain. Configure SMTP and the VSL public URL as needed. Add `POSTGRES_PASSWORD` and `CLOUDFLARE_TUNNEL_TOKEN`. Use a long alphanumeric database password so it can be inserted safely into the database URL. Leave `BLOB_READ_WRITE_TOKEN` empty; this deployment stores uploads on the persistent local media volume.
+3. In Cloudflare Zero Trust, create a remotely managed tunnel. Add a public hostname and point it to `http://app:3000`. Put the tunnel token in `.env.production` as `CLOUDFLARE_TUNNEL_TOKEN`.
+4. Optionally set `POSTGRES_USER` and `POSTGRES_DB`; defaults are `church_website`.
+5. Start the stack:
+
+   ```sh
+   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+   ```
+
+   The app applies committed Payload migrations before starting. Check startup with `docker compose --env-file .env.production -f docker-compose.prod.yml logs -f app`.
+6. Create the first administrator at `/admin`, then configure the Contact Page recipients in Payload Admin.
+
+### Updating
+
+From the repository directory on the server, pull the desired GitHub commit and rebuild:
+
+```sh
+git pull --ff-only
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+```
+
+The app container runs migrations on startup. Back up PostgreSQL and the `media_data` volume regularly and before upgrades. Keep `.env.production` outside Git and restrict access to it; it contains database, encryption, mail, and tunnel credentials. Cloudflare Tunnel is the only public ingress in this Compose setup; the app and database ports are not published on the host.
 
 For normal local development, `pnpm dev` continues to use PostgreSQL and stores uploads in `public/media` when no Blob token is set.
 

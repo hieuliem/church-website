@@ -7,9 +7,13 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN corepack enable && corepack prepare pnpm@11.21.0 --activate
-RUN pnpm install --frozen-lockfile
 
+# 1. Fetch pnpm v12 straight from the official container 
+COPY --from=ghcr.io/pnpm/pnpm:12-alpine /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" /usr/local/bin/$bin; done
+
+# 2. Run the install natively
+RUN pnpm install --frozen-lockfile
 
 # Rebuild the source code only when needed
 FROM base AS builder
@@ -22,7 +26,7 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN corepack enable && corepack prepare pnpm@11.21.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.16.1 --activate
 RUN pnpm build
 
 # Production image, copy all the files and run next
@@ -38,6 +42,7 @@ RUN adduser --system --uid 1001 nextjs
 
 # Remove this line if you do not have this folder
 COPY --from=builder /app/public ./public
+RUN mkdir -p ./public/media && chown -R nextjs:nodejs ./public/media
 
 # Set the correct permission for prerender cache
 RUN mkdir .next
