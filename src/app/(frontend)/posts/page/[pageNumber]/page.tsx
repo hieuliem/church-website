@@ -11,6 +11,7 @@ import { getPostsPageContent } from '@/features/articles/server/getPostsPageCont
 import React from 'react'
 import PageClient from './page.client'
 import { notFound } from 'next/navigation'
+import { shouldSkipPayloadStaticParams } from '@/utilities/shouldSkipPayloadStaticParams'
 
 export const revalidate = 600
 
@@ -72,6 +73,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 export async function generateStaticParams() {
+  if (shouldSkipPayloadStaticParams()) return []
+
   const payload = await getPayload({ config: configPromise })
   const { totalDocs } = await payload.count({
     collection: 'posts',

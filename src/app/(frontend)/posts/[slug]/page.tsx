@@ -16,8 +16,11 @@ import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { shouldSkipPayloadStaticParams } from '@/utilities/shouldSkipPayloadStaticParams'
 
 export async function generateStaticParams() {
+  if (shouldSkipPayloadStaticParams()) return []
+
   const payload = await getPayload({ config: configPromise })
   const posts = await payload.find({
     collection: 'posts',

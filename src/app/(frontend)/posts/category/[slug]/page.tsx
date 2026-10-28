@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import PageClient from '../../page.client'
+import { shouldSkipPayloadStaticParams } from '@/utilities/shouldSkipPayloadStaticParams'
 
 export const revalidate = 600
 
@@ -100,6 +101,8 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 export async function generateStaticParams() {
+  if (shouldSkipPayloadStaticParams()) return []
+
   const categories = await findPublicContent({
     collection: 'categories',
     limit: 100,

@@ -28,7 +28,12 @@ COPY . .
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN pnpm build
+ARG NEXT_PUBLIC_SERVER_URL
+RUN SKIP_PAYLOAD_STATIC_PARAMS=1 \
+    NEXT_PUBLIC_SERVER_URL="$NEXT_PUBLIC_SERVER_URL" \
+    PAYLOAD_SECRET=build-only-not-a-real-secret \
+    DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
+    pnpm build
 
 # Production image, copy all the files and run next
 FROM base AS runner
