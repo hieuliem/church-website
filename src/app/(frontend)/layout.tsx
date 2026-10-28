@@ -14,7 +14,6 @@ import { Providers } from '@/providers'
 import { initThemeScript } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
-import { connection } from 'next/server'
 
 import { EventSplashGate } from '@/features/event-splash'
 
@@ -39,10 +38,6 @@ const playfairDisplay = Playfair_Display({
 })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  if (process.env.SKIP_PAYLOAD_BUILD_PRERENDER === '1') {
-    await connection()
-  }
-
   const { isEnabled } = await draftMode()
 
   return (
@@ -84,6 +79,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     </html>
   )
 }
+
+export const revalidate = 0
 
 export const metadata: Metadata = {
   title: SITE_TITLE,
