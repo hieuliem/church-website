@@ -29,6 +29,7 @@ import * as migration_20260904_170000_ministry_section_labels from './20260904_1
 import * as migration_20260904_180000_group_manager from './20260904_180000_group_manager'
 import * as migration_20260904_190000_kpv_reading_sync from './20260904_190000_kpv_reading_sync'
 import * as migration_20260905_120000_ministry_subdomain_name from './20260905_120000_ministry_subdomain_name'
+import * as migration_20261029_120000_song_score_upload from './20261029_120000_song_score_upload'
 
 export const migrations = [
   {
@@ -185,5 +186,10 @@ export const migrations = [
     up: migration_20260905_120000_ministry_subdomain_name.up,
     down: migration_20260905_120000_ministry_subdomain_name.down,
     name: '20260905_120000_ministry_subdomain_name',
+  },
+  {
+    up: migration_20261029_120000_song_score_upload.up,
+    down: migration_20261029_120000_song_score_upload.down,
+    name: '20261029_120000_song_score_upload',
   },
 ]

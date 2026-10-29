@@ -1041,6 +1041,10 @@ export interface LiturgicalDay {
     | {
         moment: 'entrance' | 'responsorial-psalm' | 'offertory' | 'communion' | 'recessional';
         title: string;
+        /**
+         * Optional PDF score for this song. It will be linked publicly beside the song title.
+         */
+        score?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -2145,6 +2149,7 @@ export interface LiturgicalDaysSelect<T extends boolean = true> {
     | {
         moment?: T;
         title?: T;
+        score?: T;
         id?: T;
       };
   preparationNotes?: T;

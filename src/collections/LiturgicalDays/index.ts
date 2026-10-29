@@ -217,6 +217,18 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
             placeholder: 'Enter the title used by the parish',
           },
         },
+        {
+          name: 'score',
+          type: 'upload',
+          relationTo: 'media',
+          label: 'Song PDF',
+          filterOptions: {
+            mimeType: { equals: 'application/pdf' },
+          },
+          admin: {
+            description: 'Optional PDF score for this song. It will be linked publicly beside the song title.',
+          },
+        },
       ],
     },
     {

@@ -366,6 +366,7 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
             parishSongSet: source.parishSongSet?.map((song) => ({
               moment: song.moment,
               title: song.title,
+              score: typeof song.score === 'object' ? song.score?.id : song.score,
             })),
             preparationNotes: null,
             _status: 'draft',
