@@ -32,12 +32,17 @@ function expirePublicContent() {
   }
 }
 
-const invalidateChange: CollectionAfterChangeHook = ({ doc, req }) => {
-  if (!req.context.disableRevalidate) expirePublicContent()
+const invalidateChange: CollectionAfterChangeHook = ({ doc, previousDoc, req }) => {
+  // Draft autosaves do not change public content. In particular, Payload may
+  // perform an autosave while the Admin route is rendering, where Next.js
+  // forbids cache revalidation. Invalidate when content becomes/remains public
+  // or when a previously published document is unpublished.
+  const draftOnlyChange = doc?._status === 'draft' && previousDoc?._status !== 'published'
+  if (!req.context.disableRevalidate && !draftOnlyChange) expirePublicContent()
   return doc
 }
 const invalidateDelete: CollectionAfterDeleteHook = ({ doc, req }) => {
-  if (!req.context.disableRevalidate) expirePublicContent()
+  if (!req.context.disableRevalidate && doc?._status !== 'draft') expirePublicContent()
   return doc
 }
 
