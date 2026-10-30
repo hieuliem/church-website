@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { Be_Vietnam_Pro, Playfair_Display } from 'next/font/google'
+import { draftMode, headers } from 'next/headers'
+import Script from 'next/script'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -13,13 +15,10 @@ import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
 import { initThemeScript } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { draftMode } from 'next/headers'
-
 import { EventSplashGate } from '@/features/event-splash'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
-import Script from 'next/script'
 import { EditorialAtmosphere } from '@/features/editorial-atmosphere'
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/utilities/siteMetadata'
 
@@ -38,7 +37,22 @@ const playfairDisplay = Playfair_Display({
 })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { isEnabled } = await draftMode()
+  const [{ isEnabled }, requestHeaders] = await Promise.all([draftMode(), headers()])
+  const forwardedHost = requestHeaders.get('x-forwarded-host')
+  const host = (forwardedHost ?? requestHeaders.get('host') ?? 'localhost:3000')
+    .split(',')[0]
+    .trim()
+  const hostname = host.replace(/:\d+$/, '').toLowerCase()
+  const isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1'
+  const isParishHost = hostname === 'chungnhan.org' || hostname.endsWith('.chungnhan.org')
+  const forwardedProtocol = requestHeaders.get('x-forwarded-proto')?.split(',')[0].trim()
+  const siteURL = isLocalHost
+    ? `${forwardedProtocol === 'https' ? 'https' : 'http'}://${host}`
+    : isParishHost
+      ? 'https://chungnhan.org'
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : getServerSideURL()
 
   return (
     <html
@@ -61,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <Providers>
+        <Providers siteURL={siteURL}>
           <EditorialAtmosphere />
 
           <AdminBar
@@ -71,9 +85,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           />
           <EventSplashGate />
 
-          <Header />
+          <Header siteURL={siteURL} />
           {children}
-          <RouteAwareFooter compact={<CompactFooter />} full={<Footer />} />
+          <RouteAwareFooter compact={<CompactFooter />} full={<Footer siteURL={siteURL} />} />
         </Providers>
       </body>
     </html>

@@ -1,4 +1,18 @@
 services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    restart: "no"
+    env_file:
+      - .env.production
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-church_website}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-church_website}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   app:
     build:
       context: .
@@ -18,7 +32,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "node node_modules/payload/bin.js migrate && node server.js"
+      migrate:
+        condition: service_completed_successfully
+    command: node server.js
 
   postgres:
     image: postgres:17-alpine

@@ -35,6 +35,18 @@ RUN SKIP_PAYLOAD_BUILD_PRERENDER=1 \
     DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
     pnpm build
 
+# Keep the Payload CLI and the source config/migrations available in a short-lived
+# container. The standalone runtime image intentionally excludes these tools.
+FROM base AS migrator
+WORKDIR /app
+
+COPY --from=deps /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" /usr/local/bin/$bin; done
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+CMD ["pnpm", "payload", "migrate"]
+
 # Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app

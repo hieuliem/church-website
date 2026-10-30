@@ -1,7 +1,11 @@
+'use client'
+
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/utilities/ui'
 import Link from 'next/link'
 import React from 'react'
+import { currentHostHref } from '@/utilities/currentHostHref'
+import { useSiteOrigin } from '@/providers/SiteOrigin'
 
 import type { Page, Post } from '@/payload-types'
 
@@ -21,6 +25,7 @@ type CMSLinkType = {
 }
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
+  const siteURL = useSiteOrigin()
   const {
     type,
     appearance = 'inline',
@@ -42,13 +47,15 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   if (!href) return null
 
+  const destination = currentHostHref(href, siteURL)
+
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
 
   /* Ensure we don't break any styles set by richText */
   if (appearance === 'inline') {
     return (
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
+      <Link className={cn(className)} href={destination} {...newTabProps}>
         {label && label}
         {children && children}
       </Link>
@@ -57,7 +64,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   return (
     <Button asChild className={className} size={size} variant={appearance}>
-      <Link className={cn(className)} href={href || url || ''} {...newTabProps}>
+      <Link className={cn(className)} href={destination} {...newTabProps}>
         {label && label}
         {children && children}
       </Link>

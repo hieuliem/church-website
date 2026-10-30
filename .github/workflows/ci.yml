@@ -58,3 +58,22 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  deploy-production:
+    name: Deploy production to GMKtec
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: [self-hosted, linux, x64, production]
+    environment: production
+    concurrency:
+      group: gmktec-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout deployment script
+        uses: actions/checkout@v4
+
+      - name: Deploy tested main commit
+        env:
+          CHURCH_WEBSITE_DEPLOY_DIR: ${{ vars.CHURCH_WEBSITE_DEPLOY_DIR }}
+        run: bash .github/scripts/deploy-production.sh
