@@ -9,7 +9,7 @@ import { redirects } from './redirects'
 import { rewrites } from './rewrites'
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ['ellbee.chungnhan.org', 'seraphim.chungnhan.org', 'www.chungnhan.org'],
+  allowedDevOrigins: ['chungnhan.org', 'ellbee.chungnhan.org', 'seraphim.chungnhan.org'],
   output: 'standalone',
   outputFileTracingIncludes: {
     '/*': ['./src/assets/fonts/be-vietnam-pro/*.ttf'],
