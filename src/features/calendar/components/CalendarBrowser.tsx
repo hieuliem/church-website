@@ -74,7 +74,15 @@ function getKPVReadingsURL(key: string) {
   return `https://kpv.vn/liturgy/mass-readings?date=${encodeURIComponent(key)}&mass=primary`
 }
 
-function CalendarCard({ group, selectedKey }: { group?: CalendarDateGroup; selectedKey: string }) {
+function CalendarCard({
+  group,
+  selectedKey,
+  showSongSelections,
+}: {
+  group?: CalendarDateGroup
+  selectedKey: string
+  showSongSelections: boolean
+}) {
   const liturgy = group?.liturgy ?? null
   const events = group?.events ?? []
   const readingReference = group?.readingReference ?? null
@@ -133,10 +141,10 @@ function CalendarCard({ group, selectedKey }: { group?: CalendarDateGroup; selec
                 <a href={getUSCCBReadingsURL(selectedKey)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">
                   <BookOpen aria-hidden="true" className="h-4 w-4" /> English Readings <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
-                {liturgy.parishSongSetPDFURL ? <a href={liturgy.parishSongSetPDFURL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
+                {showSongSelections && liturgy.parishSongSetPDFURL ? <a href={liturgy.parishSongSetPDFURL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
               </div>
               {liturgy.suggestedSongsURL ? <div className="mt-7 rounded-2xl border border-border p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca gợi ý</p><a href={liturgy.suggestedSongsURL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">Xem danh sách gợi ý <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a></div> : null}
-              {liturgy.parishSongSet?.length ? <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
+              {showSongSelections && liturgy.parishSongSet?.length ? <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn</p>
                 <ol className="mt-3 divide-y divide-primary/10">{liturgy.parishSongSet.map((song) => <li className="grid gap-1 py-3 sm:grid-cols-[7rem_minmax(0,1fr)]" key={song.id ?? `${song.moment}-${song.title}`}><span className="text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{songMomentLabels[song.moment]}</span><span className="font-serif font-semibold text-foreground">{song.title}{typeof song.score === 'object' && song.score?.url ? <a className="ml-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={song.score.url} target="_blank" rel="noreferrer"><FileText aria-hidden="true" className="h-4 w-4" /> PDF</a> : null}</span></li>)}</ol>
               </div> : null}
@@ -155,7 +163,13 @@ function CalendarCard({ group, selectedKey }: { group?: CalendarDateGroup; selec
   )
 }
 
-export function CalendarBrowser({ groups }: { groups: CalendarDateGroup[] }) {
+export function CalendarBrowser({
+  groups,
+  showSongSelections,
+}: {
+  groups: CalendarDateGroup[]
+  showSongSelections: boolean
+}) {
   const initial = groups.find((group) => group.liturgy?.rank === 'sunday') ?? groups[0]
   const initialDate = new Date(`${initial.key}T12:00:00Z`)
   const [selectedKey, setSelectedKey] = useState(initial.key)
@@ -188,7 +202,11 @@ export function CalendarBrowser({ groups }: { groups: CalendarDateGroup[] }) {
       </div>
       <p className="mt-4 border-t border-border pt-4 text-center text-xs leading-5 text-muted-foreground">Dates with a dot have published liturgy or parish activities.</p>
     </aside>
-    <CalendarCard group={groupsByDate.get(selectedKey)} selectedKey={selectedKey} />
+    <CalendarCard
+      group={groupsByDate.get(selectedKey)}
+      selectedKey={selectedKey}
+      showSongSelections={showSongSelections}
+    />
   </div>
 }
 

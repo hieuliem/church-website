@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { getUpcomingCalendar } from '@/features/calendar'
@@ -15,6 +16,13 @@ export const metadata: Metadata = {
 export const revalidate = 300
 
 export default async function CalendarPage() {
+  const requestHeaders = await headers()
+  const hostname = (requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host') ?? '')
+    .split(',')[0]
+    .trim()
+    .split(':')[0]
+    .toLowerCase()
+  const showSongSelections = hostname === 'seraphim.chungnhan.org'
   const groups = await getUpcomingCalendar()
 
   return (
@@ -54,7 +62,11 @@ export default async function CalendarPage() {
             </p>
           </div>
 
-          {groups.length > 0 ? <CalendarBrowser groups={groups} /> : <EmptyCalendar />}
+          {groups.length > 0 ? (
+            <CalendarBrowser groups={groups} showSongSelections={showSongSelections} />
+          ) : (
+            <EmptyCalendar />
+          )}
         </SiteContainer>
       </section>
     </main>
