@@ -45,7 +45,7 @@ export async function Footer() {
           <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-16">
             <div className="max-w-xl">
               <Link
-                href={siteIdentity.homeURL}
+                href="/"
                 aria-label={`${siteIdentity.nameUppercase} — Home`}
                 className="inline-flex items-center gap-5"
               >

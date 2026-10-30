@@ -5,7 +5,6 @@ import { useMemo, useState } from 'react'
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, FileText, MapPin, Music2 } from 'lucide-react'
 
 import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
-import { siteIdentity } from '@/features/brand'
 import type { LiturgicalDay, ParishEvent, ReadingReference } from '@/payload-types'
 
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -164,7 +163,7 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
           })}
         </div>
         <p className="mt-4 border-t border-border pt-4 text-center text-xs leading-5 text-muted-foreground">Dates with a dot have a liturgy or group activity.</p>
-        <Link className="mt-2 block text-center text-xs font-semibold text-primary hover:underline" href={`${siteIdentity.homeURL}/calendar`}>Open full parish calendar</Link>
+        <Link className="mt-2 block text-center text-xs font-semibold text-primary hover:underline" href="/calendar">Open full parish calendar</Link>
       </aside>
 
       <article aria-live="polite" className={`min-w-0 overflow-hidden rounded-3xl border bg-card shadow-sm ${theme?.border ?? 'border-border'}`}>

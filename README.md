@@ -103,7 +103,21 @@ The app can run on a Linux server with Docker Compose instead of Vercel. Compose
    The app applies committed Payload migrations before starting. Check startup with `docker compose --env-file .env.production -f docker-compose.prod.yml logs -f app`.
 6. Create the first administrator at `/admin`, then configure the Contact Page recipients in Payload Admin.
 
-### Updating
+### Automatic production deployment
+
+The GitHub Actions workflow runs quality checks for pull requests and pushes to `main`. After the checks pass on `main`, it can deploy the exact tested commit to the GMKtec using a self-hosted GitHub Actions runner. Pull requests never run on the production runner.
+
+To enable the deployment job:
+
+1. Prepare the GMKtec as described above, using a private, stable checkout path such as `/opt/church-website`. Keep `.env.production` in that checkout and verify a manual deployment works before enabling automation.
+2. Create a dedicated Linux user for the GitHub Actions runner. Install and configure a repository-level self-hosted runner from **GitHub → Settings → Actions → Runners → New self-hosted runner**. Choose Linux x64 and add the label `production` to the labels in GitHub's setup command. Install the runner as a service for the dedicated user.
+3. Give the runner user read access to the production checkout and GitHub repository, and Docker access. The checkout's `origin` must be fetchable by the runner user; use a read-only SSH deploy key for a private repository. The runner needs to be able to run Docker Compose against `.env.production`.
+4. In **GitHub → Settings → Secrets and variables → Actions → Variables**, add `CHURCH_WEBSITE_DEPLOY_DIR` with the checkout path (for example, `/opt/church-website`).
+5. Protect `main` with pull requests and required CI checks. Only merge reviewed changes: the production runner has access to Docker and can modify the live stack.
+
+The workflow deploys only after the `quality` job passes on a push to `main`. It refuses to deploy if the server checkout has local changes or if its commit does not match the tested GitHub commit. Deployments are serialized. The first deployment can also be started manually with the command below.
+
+### Manual update and rollback
 
 From the repository directory on the server, pull the desired GitHub commit and rebuild:
 
@@ -114,7 +128,13 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d --bui
 
 The app container runs migrations on startup. Back up PostgreSQL and the `media_data` volume regularly and before upgrades. Keep `.env.production` outside Git and restrict access to it; it contains database, encryption, mail, and tunnel credentials. Cloudflare Tunnel is the only public ingress in this Compose setup; the app and database ports are not published on the host.
 
+To roll back application code, revert the problematic commit on a branch and merge that revert to `main`; the normal quality and deployment workflow will then deploy it. Database migrations may require a forward fix, so restore a database backup only as a deliberate recovery action.
+
 For normal local development, `pnpm dev` continues to use PostgreSQL and stores uploads in `public/media` when no Blob token is set.
+
+### Vercel pull request previews
+
+Connect this GitHub repository to a Vercel project and enable its Git integration. Vercel can create Preview deployments for pull requests; keep `main` as its production branch, but do not assign `chungnhan.org` to Vercel when the GMKtec is serving the live domain. Configure Preview environment variables to use an isolated database and preview-only secrets. Vercel account and domain settings must be configured in its dashboard; they are not controlled by this repository.
 
 ## Documentation
 
