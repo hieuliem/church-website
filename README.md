@@ -100,7 +100,7 @@ The app can run on a Linux server with Docker Compose instead of Vercel. Compose
    docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
    ```
 
-   The app applies committed Payload migrations before starting. Check startup with `docker compose --env-file .env.production -f docker-compose.prod.yml logs -f app`.
+   Compose runs committed Payload migrations in a short-lived container before starting the app. Check startup with `docker compose --env-file .env.production -f docker-compose.prod.yml logs -f migrate app`.
 6. Create the first administrator at `/admin`, then configure the Contact Page recipients in Payload Admin.
 
 ### Automatic production deployment
@@ -126,7 +126,7 @@ git pull --ff-only
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 ```
 
-The app container runs migrations on startup. Back up PostgreSQL and the `media_data` volume regularly and before upgrades. Keep `.env.production` outside Git and restrict access to it; it contains database, encryption, mail, and tunnel credentials. Cloudflare Tunnel is the only public ingress in this Compose setup; the app and database ports are not published on the host.
+The migration container runs before the app starts. Back up PostgreSQL and the `media_data` volume regularly and before upgrades. Keep `.env.production` outside Git and restrict access to it; it contains database, encryption, mail, and tunnel credentials. Cloudflare Tunnel is the only public ingress in this Compose setup; the app and database ports are not published on the host.
 
 To roll back application code, revert the problematic commit on a branch and merge that revert to `main`; the normal quality and deployment workflow will then deploy it. Database migrations may require a forward fix, so restore a database backup only as a deliberate recovery action.
 
