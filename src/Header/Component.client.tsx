@@ -30,7 +30,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
     >
       <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          href="/"
+          href={siteIdentity.homeURL}
           aria-label={`${siteIdentity.nameUppercase} — Trang chủ`}
           className="inline-flex shrink-0 items-center"
         >

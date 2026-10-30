@@ -17,6 +17,7 @@ type MinistryGroupPageProps = {
     slug: string
   }>
   searchParams: Promise<{ month?: string }>
+  isSubdomain?: boolean
 }
 
 async function getMinistryGroup(slug: string) {
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: MinistryGroupPageProps): Prom
   }
 }
 
-export default async function MinistryGroupPage({ params, searchParams }: MinistryGroupPageProps) {
+export default async function MinistryGroupPage({ params, searchParams, isSubdomain = false }: MinistryGroupPageProps) {
   const { slug: requestedSlug } = await params
   const slug = await getCachedMinistrySlug(requestedSlug)
   const { month } = await searchParams
@@ -61,7 +62,7 @@ export default async function MinistryGroupPage({ params, searchParams }: Minist
     return <VincentLiemSchoolPage group={group} />
   }
   const data = await getMinistryPage(slug, month)
-  if (data) return <SharedMinistryPage data={data} />
+  if (data) return <SharedMinistryPage data={data} isSubdomain={isSubdomain} />
 
   const group = await getMinistryGroup(slug)
   if (!group) notFound()

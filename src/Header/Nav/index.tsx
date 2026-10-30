@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
+import { siteIdentity } from '@/features/brand'
 import type { Header as HeaderType } from '@/payload-types'
 
 type HeaderNavItem = NonNullable<HeaderType['navItems']>[number]
@@ -91,10 +92,13 @@ function PrimaryLink({ item, mobile = false, onNavigate, pathname }: PrimaryLink
   }
 
   const active = isCurrentPath(pathname, href)
+  const destination = href.startsWith('/')
+    ? new URL(href, siteIdentity.homeURL).toString()
+    : href
 
   return (
     <Link
-      href={href}
+      href={destination}
       aria-current={active ? 'page' : undefined}
       className={
         mobile
@@ -161,7 +165,7 @@ export const HeaderNav: React.FC<{
       </div>
 
       <Link
-        href="/search"
+        href={`${siteIdentity.homeURL}/search`}
         aria-label="Search"
         className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/75 transition-colors duration-300 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       >

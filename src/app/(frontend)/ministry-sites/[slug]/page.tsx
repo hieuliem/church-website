@@ -20,5 +20,5 @@ export async function generateMetadata(props: Props) {
 }
 
 export default async function MinistrySubdomainPage(props: Props) {
-  return MinistryGroupPage(await resolveProps(props))
+  return MinistryGroupPage({ ...(await resolveProps(props)), isSubdomain: true })
 }

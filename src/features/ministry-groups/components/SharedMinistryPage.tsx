@@ -23,7 +23,7 @@ function SectionHeading({ eyebrow, title, id }: { eyebrow: string; title: string
   )
 }
 
-export function SharedMinistryPage({ data }: { data: MinistryPageData }) {
+export function SharedMinistryPage({ data, isSubdomain = false }: { data: MinistryPageData; isSubdomain?: boolean }) {
   const { ministry, events, fallbackHeroURL, liturgicalDays, month, posts, readingReferences } = data
   const heroImage = typeof ministry.heroImage === 'object' ? ministry.heroImage : null
   const galleries = ministry.galleryImages ?? []
@@ -125,6 +125,7 @@ export function SharedMinistryPage({ data }: { data: MinistryPageData }) {
               readingReferences={readingReferences}
               ministrySlug={ministry.slug}
               month={month}
+              isSubdomain={isSubdomain}
             />
           </SiteContainer>
         </section>

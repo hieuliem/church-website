@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, FileText, MapPin, Music2 } from 'lucide-react'
 
 import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
+import { siteIdentity } from '@/features/brand'
 import type { LiturgicalDay, ParishEvent, ReadingReference } from '@/payload-types'
 
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
@@ -61,9 +62,10 @@ type Props = {
   ministrySlug: string
   month: string
   readingReferences: ReadingReference[]
+  isSubdomain?: boolean
 }
 
-export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, readingReferences }: Props) {
+export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, readingReferences, isSubdomain = false }: Props) {
   const [year, monthNumber] = month.split('-').map(Number)
   const monthIndex = monthNumber - 1
   const firstWeekday = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay()
@@ -108,18 +110,34 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
   const monthLabel = new Intl.DateTimeFormat('en-US', {
     month: 'long', timeZone: 'UTC', year: 'numeric',
   }).format(new Date(Date.UTC(year, monthIndex, 1)))
+  const ministryCalendarPath = isSubdomain ? '/' : `/ministries/${ministrySlug}`
+  const previousMonthHref = `${ministryCalendarPath}?month=${adjacentMonth(year, monthIndex, -1)}#ministry-calendar`
+  const nextMonthHref = `${ministryCalendarPath}?month=${adjacentMonth(year, monthIndex, 1)}#ministry-calendar`
+  const monthArrowClass = 'flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-muted'
 
   return (
     <div className="mt-10 grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
       <aside className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24" aria-label="Choose a calendar date">
         <div className="flex items-center justify-between gap-3 px-1">
-          <Link aria-label="Previous month" className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-muted" href={`/ministries/${ministrySlug}?month=${adjacentMonth(year, monthIndex, -1)}#ministry-calendar`}>
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
+          {isSubdomain ? (
+            <a aria-label="Previous month" className={monthArrowClass} href={previousMonthHref}>
+              <ChevronLeft className="h-4 w-4" />
+            </a>
+          ) : (
+            <Link aria-label="Previous month" className={monthArrowClass} href={previousMonthHref}>
+              <ChevronLeft className="h-4 w-4" />
+            </Link>
+          )}
           <h3 className="font-serif text-lg font-semibold">{monthLabel}</h3>
-          <Link aria-label="Next month" className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-muted" href={`/ministries/${ministrySlug}?month=${adjacentMonth(year, monthIndex, 1)}#ministry-calendar`}>
-            <ChevronRight className="h-4 w-4" />
-          </Link>
+          {isSubdomain ? (
+            <a aria-label="Next month" className={monthArrowClass} href={nextMonthHref}>
+              <ChevronRight className="h-4 w-4" />
+            </a>
+          ) : (
+            <Link aria-label="Next month" className={monthArrowClass} href={nextMonthHref}>
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          )}
         </div>
 
         <div className="mt-5 grid grid-cols-7 text-center">
@@ -146,7 +164,7 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
           })}
         </div>
         <p className="mt-4 border-t border-border pt-4 text-center text-xs leading-5 text-muted-foreground">Dates with a dot have a liturgy or group activity.</p>
-        <Link className="mt-2 block text-center text-xs font-semibold text-primary hover:underline" href="/calendar">Open full parish calendar</Link>
+        <Link className="mt-2 block text-center text-xs font-semibold text-primary hover:underline" href={`${siteIdentity.homeURL}/calendar`}>Open full parish calendar</Link>
       </aside>
 
       <article aria-live="polite" className={`min-w-0 overflow-hidden rounded-3xl border bg-card shadow-sm ${theme?.border ?? 'border-border'}`}>

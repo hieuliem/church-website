@@ -1,4 +1,5 @@
 export const siteIdentity = {
+  homeURL: 'https://chungnhan.org',
   name: 'Chứng Nhân',
   nameUppercase: 'CHỨNG NHÂN',
   englishName: 'Church of the Vietnamese Martyrs',
