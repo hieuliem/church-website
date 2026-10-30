@@ -1,8 +1,11 @@
+'use client'
+
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/utilities/ui'
-import { currentHostHref } from '@/utilities/currentHostHref'
 import Link from 'next/link'
 import React from 'react'
+import { currentHostHref } from '@/utilities/currentHostHref'
+import { useSiteOrigin } from '@/providers/SiteOrigin'
 
 import type { Page, Post } from '@/payload-types'
 
@@ -22,6 +25,7 @@ type CMSLinkType = {
 }
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
+  const siteURL = useSiteOrigin()
   const {
     type,
     appearance = 'inline',
@@ -43,7 +47,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   if (!href) return null
 
-  const destination = currentHostHref(href)
+  const destination = currentHostHref(href, siteURL)
 
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}

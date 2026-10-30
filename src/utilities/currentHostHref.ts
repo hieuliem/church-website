@@ -1,11 +1,14 @@
-const canonicalHostnames = new Set(['chungnhan.org', 'www.chungnhan.org'])
+const parishDomain = 'chungnhan.org'
 
-/** Keep links to the canonical site on the host currently serving the app. */
-export function currentHostHref(href: string): string {
+/** Resolve internal links against the host selected by the incoming request. */
+export function currentHostHref(href: string, siteURL: string): string {
   try {
-    const url = new URL(href)
-    if (canonicalHostnames.has(url.hostname.toLowerCase())) {
-      return `${url.pathname}${url.search}${url.hash}` || '/'
+    const url = new URL(href, siteURL)
+    const hostname = url.hostname.toLowerCase()
+    const isParishDomain = hostname === parishDomain || hostname.endsWith(`.${parishDomain}`)
+
+    if (url.origin === new URL(siteURL).origin || isParishDomain) {
+      return new URL(`${url.pathname}${url.search}${url.hash}`, siteURL).toString()
     }
   } catch {
     // Relative and non-URL values should pass through untouched.
