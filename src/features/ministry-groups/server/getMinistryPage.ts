@@ -101,7 +101,7 @@ async function loadMinistryPage(slug: string, month: string): Promise<MinistryPa
     }),
     payload.find({
       collection: 'liturgical-days',
-      depth: 0,
+      depth: 1,
       limit: 40,
       overrideAccess: true,
       pagination: false,
