@@ -39,6 +39,7 @@ import * as migration_20261103_050000_hymn_suggested_seasons_relationship from '
 import * as migration_20261103_051200_hymn_author_fields from './20261103_051200_hymn_author_fields'
 import * as migration_20261103_141712_hymns_manager_group_song_sets from './20261103_141712_hymns_manager_group_song_sets'
 import * as migration_20261103_150000_liturgical_day_cycle_title from './20261103_150000_liturgical_day_cycle_title'
+import * as migration_20261103_164800_calendar_hymn_set_draft_fields from './20261103_164800_calendar_hymn_set_draft_fields'
 
 export const migrations = [
   {
@@ -245,5 +246,10 @@ export const migrations = [
     up: migration_20261103_150000_liturgical_day_cycle_title.up,
     down: migration_20261103_150000_liturgical_day_cycle_title.down,
     name: '20261103_150000_liturgical_day_cycle_title',
+  },
+  {
+    up: migration_20261103_164800_calendar_hymn_set_draft_fields.up,
+    down: migration_20261103_164800_calendar_hymn_set_draft_fields.down,
+    name: '20261103_164800_calendar_hymn_set_draft_fields',
   },
 ]
