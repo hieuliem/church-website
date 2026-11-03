@@ -119,6 +119,9 @@ export const CalendarHymnSets: CollectionConfig<'calendar-hymn-sets'> = {
           relationTo: 'hymns',
           label: 'Thánh Ca (Hymn)',
           required: true,
+          admin: {
+            allowCreate: true,
+          },
           filterOptions: ({ siblingData }) => {
             const moment =
               siblingData && typeof siblingData === 'object' && 'moment' in siblingData
