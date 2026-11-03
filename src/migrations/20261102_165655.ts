@@ -2,12 +2,12 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "liturgical_days_parish_song_set" DROP CONSTRAINT "liturgical_days_parish_song_set_score_id_media_id_fk";
+   ALTER TABLE "liturgical_days_parish_song_set" DROP CONSTRAINT IF EXISTS "liturgical_days_parish_song_set_score_id_media_id_fk";
 
-  ALTER TABLE "_liturgical_days_v_version_parish_song_set" DROP CONSTRAINT "_liturgical_days_v_version_parish_song_set_score_id_media_id_fk";
+  ALTER TABLE "_liturgical_days_v_version_parish_song_set" DROP CONSTRAINT IF EXISTS "_liturgical_days_v_version_parish_song_set_score_id_media_id_fk";
 
-  DROP INDEX "liturgical_days_parish_song_set_score_idx";
-  DROP INDEX "_liturgical_days_v_version_parish_song_set_score_idx";
+  DROP INDEX IF EXISTS "liturgical_days_parish_song_set_score_idx";
+  DROP INDEX IF EXISTS "_liturgical_days_v_version_parish_song_set_score_idx";
   ALTER TABLE "liturgical_days_parish_song_set" ADD COLUMN IF NOT EXISTS "hymn_id" integer;
   ALTER TABLE "_liturgical_days_v_version_parish_song_set" ADD COLUMN IF NOT EXISTS "hymn_id" integer;
   INSERT INTO "hymns" ("title", "first_brief_verse", "moment", "pdf_id", "mp3url", "updated_at", "created_at", "_status")
