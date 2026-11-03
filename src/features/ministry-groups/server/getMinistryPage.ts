@@ -4,7 +4,14 @@ import 'server-only'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import type { LiturgicalDay, Ministry, ParishEvent, Post, ReadingReference } from '@/payload-types'
+import type {
+  CalendarHymnSet,
+  LiturgicalDay,
+  Ministry,
+  ParishEvent,
+  Post,
+  ReadingReference,
+} from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 
 import { slugifyMinistryGroup } from '../lib/slugifyMinistryGroup'
@@ -13,6 +20,7 @@ export type MinistryPageData = {
   ministry: Ministry
   events: ParishEvent[]
   liturgicalDays: LiturgicalDay[]
+  calendarHymnSets: CalendarHymnSet[]
   readingReferences: ReadingReference[]
   month: string
   posts: Post[]
@@ -132,10 +140,28 @@ async function loadMinistryPage(slug: string, month: string): Promise<MinistryPa
     }),
   ])
 
+  const calendarHymnSets = liturgicalDays.docs.length
+    ? await payload.find({
+        collection: 'calendar-hymn-sets',
+        depth: 3,
+        limit: 100,
+        overrideAccess: true,
+        pagination: false,
+        where: {
+          and: [
+            { _status: { equals: 'published' } },
+            { calendarGroup: { equals: ministry.calendarGroup } },
+            { liturgicalDay: { in: liturgicalDays.docs.map((day) => day.id) } },
+          ],
+        },
+      })
+    : null
+
   return {
     ministry,
     events: events.docs,
     liturgicalDays: liturgicalDays.docs,
+    calendarHymnSets: calendarHymnSets?.docs ?? [],
     readingReferences: readingReferences.docs,
     month,
     posts: posts.docs,

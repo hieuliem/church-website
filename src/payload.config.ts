@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
 import { Bulletins } from './collections/Bulletins'
+import { CalendarHymnSets } from './collections/CalendarHymnSets'
 import { Livestreams } from './collections/Livestreams'
 import { EventSplashes } from './collections/EventSplashes'
 import { Hymns } from './collections/Hymns'
@@ -209,6 +210,7 @@ export default buildConfig({
     Livestreams,
     EventSplashes,
     Hymns,
+    CalendarHymnSets,
     MassMoments,
     LiturgicalSeasons,
     LiturgicalDays,

@@ -23,8 +23,23 @@ function SectionHeading({ eyebrow, title, id }: { eyebrow: string; title: string
   )
 }
 
-export function SharedMinistryPage({ data, isSubdomain = false }: { data: MinistryPageData; isSubdomain?: boolean }) {
-  const { ministry, events, fallbackHeroURL, liturgicalDays, month, posts, readingReferences } = data
+export function SharedMinistryPage({
+  data,
+  isSubdomain = false,
+}: {
+  data: MinistryPageData
+  isSubdomain?: boolean
+}) {
+  const {
+    ministry,
+    events,
+    fallbackHeroURL,
+    liturgicalDays,
+    calendarHymnSets,
+    month,
+    posts,
+    readingReferences,
+  } = data
   const heroImage = typeof ministry.heroImage === 'object' ? ministry.heroImage : null
   const galleries = ministry.galleryImages ?? []
   const display = ministry.display ?? {}
@@ -100,7 +115,9 @@ export function SharedMinistryPage({ data, isSubdomain = false }: { data: Minist
             </p>
             {ministry.rehearsalDetails && (
               <div className="mt-8 max-w-3xl rounded-2xl border border-primary/15 bg-primary/5 p-6">
-                <h3 className="font-serif text-xl font-semibold">{labels.scheduleHeading || 'Schedule & rehearsal'}</h3>
+                <h3 className="font-serif text-xl font-semibold">
+                  {labels.scheduleHeading || 'Schedule & rehearsal'}
+                </h3>
                 <p className="mt-3 whitespace-pre-line leading-7 text-muted-foreground">
                   {ministry.rehearsalDetails}
                 </p>
@@ -120,6 +137,7 @@ export function SharedMinistryPage({ data, isSubdomain = false }: { data: Minist
             />
             <MinistryCalendar
               events={events}
+              calendarHymnSets={calendarHymnSets}
               key={month}
               liturgicalDays={liturgicalDays}
               readingReferences={readingReferences}
@@ -145,7 +163,11 @@ export function SharedMinistryPage({ data, isSubdomain = false }: { data: Minist
       {display.showGalleries !== false && (
         <section aria-labelledby="ministry-gallery" className="bg-muted/35 py-20 sm:py-24">
           <SiteContainer>
-            <SectionHeading eyebrow={labels.galleryEyebrow || 'Celebrations'} id="ministry-gallery" title={labels.galleryHeading || 'Event galleries'} />
+            <SectionHeading
+              eyebrow={labels.galleryEyebrow || 'Celebrations'}
+              id="ministry-gallery"
+              title={labels.galleryHeading || 'Event galleries'}
+            />
             <MinistryGalleries images={galleries} />
           </SiteContainer>
         </section>
@@ -193,7 +215,9 @@ export function SharedMinistryPage({ data, isSubdomain = false }: { data: Minist
               </div>
             </div>
             <div className="rounded-3xl bg-primary p-8 text-primary-foreground sm:p-10">
-              <EditorialEyebrow tone="inverse">{labels.participationEyebrow || 'Participate'}</EditorialEyebrow>
+              <EditorialEyebrow tone="inverse">
+                {labels.participationEyebrow || 'Participate'}
+              </EditorialEyebrow>
               <h2 className="mt-4 font-serif text-3xl font-semibold">
                 {ministry.joinHeading || 'Join or participate'}
               </h2>

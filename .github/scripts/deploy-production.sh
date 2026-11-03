@@ -14,6 +14,8 @@ if [[ -n "$(git -C "$CHURCH_WEBSITE_DEPLOY_DIR" status --porcelain)" ]]; then
   exit 1
 fi
 
+echo "Deployment started at $(TZ=America/New_York date '+%Y-%m-%d %H:%M:%S %Z') (Eastern time)."
+
 git -C "$CHURCH_WEBSITE_DEPLOY_DIR" fetch --prune origin main
 git -C "$CHURCH_WEBSITE_DEPLOY_DIR" switch main
 git -C "$CHURCH_WEBSITE_DEPLOY_DIR" merge --ff-only FETCH_HEAD
@@ -28,3 +30,4 @@ cd "$CHURCH_WEBSITE_DEPLOY_DIR"
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build --remove-orphans
 
 echo "Deployed $deployed_sha to the GMKtec production stack."
+echo "Deployment completed at $(TZ=America/New_York date '+%Y-%m-%d %H:%M:%S %Z') (Eastern time)."

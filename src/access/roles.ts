@@ -7,6 +7,7 @@ export const userRoles = [
   'calendar-contributor',
   'contributor',
   'group-manager',
+  'hymns-manager',
   'school-manager',
   'school-teacher',
 ] as const
@@ -81,8 +82,31 @@ export const canManageSchool = roleAccess(['administrator', 'school-manager'])
 export const canManageSchoolPage = roleAccess(['administrator', 'editor', 'school-manager'])
 
 export function getManagedCalendarGroup(user: RoleUser): string | null {
-  return getUserRole(user) === 'group-manager' ? user?.managedCalendarGroup ?? null : null
+  return getUserRole(user) === 'group-manager' ? (user?.managedCalendarGroup ?? null) : null
 }
+
+export function getManagedHymnCalendarGroup(user: RoleUser): string | null {
+  return getUserRole(user) === 'hymns-manager' ? (user?.managedCalendarGroup ?? null) : null
+}
+
+export const canReadCalendarHymnSets: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'calendar-manager'])) return true
+  const group = getManagedHymnCalendarGroup(req.user)
+  if (hasRole(req.user, ['hymns-manager'])) {
+    return group ? ({ calendarGroup: { equals: group } } as Where) : false
+  }
+  return { _status: { equals: 'published' } } as Where
+}
+
+export const canManageCalendarHymnSets: Access = ({ req }) => {
+  if (hasRole(req.user, ['administrator', 'calendar-manager'])) return true
+  const group = getManagedHymnCalendarGroup(req.user)
+  return group ? ({ calendarGroup: { equals: group } } as Where) : false
+}
+
+export const canCreateCalendarHymnSets: Access = ({ req }) =>
+  hasRole(req.user, ['administrator', 'calendar-manager']) ||
+  Boolean(getManagedHymnCalendarGroup(req.user))
 
 export const canReadManagedMinistries: Access = ({ req }) => {
   if (hasRole(req.user, ['administrator', 'editor'])) return true
@@ -117,7 +141,10 @@ export const canDeleteManagedPosts: Access = ({ req }) => {
 }
 
 export const canCreateManagedPosts = roleAccess([
-  'administrator', 'editor', 'contributor', 'group-manager',
+  'administrator',
+  'editor',
+  'contributor',
+  'group-manager',
 ])
 
 export const canReadManagedEvents: Access = ({ req }) => {
@@ -134,7 +161,10 @@ export const canManageGroupEvents: Access = ({ req }) => {
 }
 
 export const canCreateManagedEvents = roleAccess([
-  'administrator', 'calendar-manager', 'calendar-contributor', 'group-manager',
+  'administrator',
+  'calendar-manager',
+  'calendar-contributor',
+  'group-manager',
 ])
 
 export const canReadUsers: Access = ({ req }) => {

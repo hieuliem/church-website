@@ -8,7 +8,7 @@ import { getSongMomentId, getSongMomentLabel } from '@/features/calendar/lib/son
 import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
 import { useSiteOrigin } from '@/providers/SiteOrigin'
 import { currentHostHref } from '@/utilities/currentHostHref'
-import type { LiturgicalDay, ParishEvent, ReadingReference } from '@/payload-types'
+import type { CalendarHymnSet, LiturgicalDay, ParishEvent, ReadingReference } from '@/payload-types'
 
 const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const colorClasses: Record<LiturgicalDay['color'], { dot: string; border: string; wash: string }> = {
@@ -55,6 +55,7 @@ function usccbReadingsURL(key: string) {
 
 type Props = {
   events: ParishEvent[]
+  calendarHymnSets: CalendarHymnSet[]
   liturgicalDays: LiturgicalDay[]
   ministrySlug: string
   month: string
@@ -62,7 +63,7 @@ type Props = {
   isSubdomain?: boolean
 }
 
-export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, readingReferences, isSubdomain = false }: Props) {
+export function MinistryCalendar({ events, calendarHymnSets, liturgicalDays, ministrySlug, month, readingReferences, isSubdomain = false }: Props) {
   const siteURL = useSiteOrigin()
   const [year, monthNumber] = month.split('-').map(Number)
   const monthIndex = monthNumber - 1
@@ -83,6 +84,17 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
     () => new Map(liturgicalDays.map((day) => [day.date.slice(0, 10), day])),
     [liturgicalDays],
   )
+  const hymnSetByDay = useMemo(
+    () =>
+      new Map(
+        calendarHymnSets.flatMap((hymnSet) =>
+          typeof hymnSet.liturgicalDay === 'object'
+            ? [[hymnSet.liturgicalDay.date.slice(0, 10), hymnSet] as const]
+            : [],
+        ),
+      ),
+    [calendarHymnSets],
+  )
   const todayKey = eventDateKey(new Date().toISOString())
   const firstPublishedKey = [...new Set([...eventsByDay.keys(), ...liturgyByDay.keys()])]
     .filter((key) => key.startsWith(month))
@@ -93,8 +105,9 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
   const [selectedKey, setSelectedKey] = useState(defaultKey)
   const selectedEvents = eventsByDay.get(selectedKey) ?? []
   const selectedLiturgy = liturgyByDay.get(selectedKey)
+  const selectedHymnSet = hymnSetByDay.get(selectedKey)
   const selectedSongs =
-    selectedLiturgy?.parishSongSet?.filter(
+    selectedHymnSet?.songSet?.filter(
       (song) => song.hymn && typeof song.hymn === 'object',
     ) ?? []
   const selectedReadingReference = selectedLiturgy
@@ -195,7 +208,7 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
                 <div className="mt-6 flex flex-wrap gap-2">
                   <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10" href={kpvReadingsURL(selectedKey)} rel="noreferrer" target="_blank"><BookOpen aria-hidden="true" className="h-4 w-4" /> Bài đọc tiếng Việt <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a>
                   <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10" href={usccbReadingsURL(selectedKey)} rel="noreferrer" target="_blank"><BookOpen aria-hidden="true" className="h-4 w-4" /> English Readings <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a>
-                  {selectedLiturgy.parishSongSetPDFURL ? <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary" href={selectedLiturgy.parishSongSetPDFURL} rel="noreferrer" target="_blank"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
+                  {selectedHymnSet?.songbookPDFURL ? <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary" href={selectedHymnSet.songbookPDFURL} rel="noreferrer" target="_blank"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
                 </div>
                 {selectedLiturgy.suggestedSongsURL ? <div className="mt-7 rounded-2xl border border-border p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca gợi ý</p><a href={selectedLiturgy.suggestedSongsURL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">Xem danh sách gợi ý <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a></div> : null}
                 {selectedSongs.length ? (
