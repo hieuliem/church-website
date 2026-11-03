@@ -16,6 +16,7 @@ import {
 
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
+import { getSongMomentId, getSongMomentLabel } from '@/features/calendar/lib/songMoment'
 import type { CalendarDateGroup } from '@/features/calendar/types'
 
 const colorThemes: Record<LiturgicalDay['color'], { dot: string; border: string; wash: string }> = {
@@ -36,11 +37,6 @@ const categoryLabels: Record<ParishEvent['category'], string> = {
   worship: 'Worship & Prayer', formation: 'Faith Formation', ministry: 'Ministry Gathering',
   community: 'Community Life', service: 'Service & Outreach',
 }
-
-const songMomentLabels = {
-  entrance: 'Nhập lễ', 'responsorial-psalm': 'Đáp ca', offertory: 'Dâng lễ',
-  communion: 'Hiệp lễ', recessional: 'Kết lễ',
-} as const
 
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -84,6 +80,8 @@ function CalendarCard({
   showSongSelections: boolean
 }) {
   const liturgy = group?.liturgy ?? null
+  const selectedSongs =
+    liturgy?.parishSongSet?.filter((song) => song.hymn && typeof song.hymn === 'object') ?? []
   const events = group?.events ?? []
   const readingReference = group?.readingReference ?? null
   const theme = liturgy ? colorThemes[liturgy.color] : null
@@ -144,10 +142,43 @@ function CalendarCard({
                 {showSongSelections && liturgy.parishSongSetPDFURL ? <a href={liturgy.parishSongSetPDFURL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
               </div>
               {liturgy.suggestedSongsURL ? <div className="mt-7 rounded-2xl border border-border p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca gợi ý</p><a href={liturgy.suggestedSongsURL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">Xem danh sách gợi ý <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a></div> : null}
-              {showSongSelections && liturgy.parishSongSet?.length ? <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
-                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn</p>
-                <ol className="mt-3 divide-y divide-primary/10">{liturgy.parishSongSet.map((song) => <li className="grid gap-1 py-3 sm:grid-cols-[7rem_minmax(0,1fr)]" key={song.id ?? `${song.moment}-${song.title}`}><span className="text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{songMomentLabels[song.moment]}</span><span className="font-serif font-semibold text-foreground">{song.title}{typeof song.score === 'object' && song.score?.url ? <a className="ml-3 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={song.score.url} target="_blank" rel="noreferrer"><FileText aria-hidden="true" className="h-4 w-4" /> PDF</a> : null}</span></li>)}</ol>
-              </div> : null}
+              {showSongSelections && selectedSongs.length ? (
+                <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
+                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                    <Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn
+                  </p>
+                  <ol className="mt-3 divide-y divide-primary/10">
+                    {selectedSongs.map((song) => {
+                      const hymn = song.hymn && typeof song.hymn === 'object' ? song.hymn : null
+                      const hymnTitle = hymn?.title ?? 'Thánh Ca'
+                      const hymnMP3URL = hymn?.mp3URL ?? null
+                      const hymnPDFURL = hymn?.pdf && typeof hymn.pdf === 'object' ? hymn.pdf.url : null
+                      return (
+                        <li className="grid gap-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-4" key={song.id ?? `${getSongMomentId(song.moment) ?? 'moment'}-${hymnTitle}`}>
+                          <span className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{getSongMomentLabel(song.moment) ?? 'Thánh ca'}</span>
+                          <span className="flex min-w-0 items-center gap-3 font-serif font-semibold text-foreground">
+                            <span className="min-w-0">{hymnTitle}</span>
+                            {hymnMP3URL || hymnPDFURL ? (
+                              <span className="ml-auto inline-flex shrink-0 items-center gap-3">
+                                {hymnMP3URL ? (
+                                  <a aria-label={`Open MP3 for ${hymnTitle}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={hymnMP3URL} target="_blank" rel="noreferrer">
+                                    <Music2 aria-hidden="true" className="h-4 w-4" /> MP3
+                                  </a>
+                                ) : null}
+                                {hymnPDFURL ? (
+                                  <a aria-label={`Open PDF for ${hymnTitle}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={hymnPDFURL} target="_blank" rel="noreferrer">
+                                    <FileText aria-hidden="true" className="h-4 w-4" /> PDF
+                                  </a>
+                                ) : null}
+                              </span>
+                            ) : null}
+                          </span>
+                        </li>
+                      )
+                    })}
+                  </ol>
+                </div>
+              ) : null}
             </> : <div className="flex min-h-32 items-center"><div><EditorialEyebrow>Parish Life</EditorialEyebrow><p className="mt-4 font-serif text-xl font-semibold">A day to gather, learn, and serve together.</p></div></div>}
           </div>
           <div className="border-t border-border bg-muted/20 p-6 sm:p-8 xl:border-l xl:border-t-0">

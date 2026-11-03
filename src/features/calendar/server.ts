@@ -31,7 +31,7 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
         const [liturgicalDays, parishEvents, readingReferences] = await Promise.all([
           payload.find({
             collection: 'liturgical-days',
-            depth: 1,
+            depth: 3,
             draft: false,
             limit,
             overrideAccess: false,

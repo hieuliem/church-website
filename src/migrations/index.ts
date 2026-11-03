@@ -30,6 +30,11 @@ import * as migration_20260904_180000_group_manager from './20260904_180000_grou
 import * as migration_20260904_190000_kpv_reading_sync from './20260904_190000_kpv_reading_sync'
 import * as migration_20260905_120000_ministry_subdomain_name from './20260905_120000_ministry_subdomain_name'
 import * as migration_20261029_120000_song_score_upload from './20261029_120000_song_score_upload'
+import * as migration_20261101_120000_song_mp3_url from './20261101_120000_song_mp3_url'
+import * as migration_20261102_161341 from './20261102_161341'
+import * as migration_20261102_165655 from './20261102_165655'
+import * as migration_20261102_181846_hymn_option_lists from './20261102_181846_hymn_option_lists'
+import * as migration_20261102_190000_liturgical_day_mass_moment_relationship from './20261102_190000_liturgical_day_mass_moment_relationship'
 
 export const migrations = [
   {
@@ -191,5 +196,30 @@ export const migrations = [
     up: migration_20261029_120000_song_score_upload.up,
     down: migration_20261029_120000_song_score_upload.down,
     name: '20261029_120000_song_score_upload',
+  },
+  {
+    up: migration_20261101_120000_song_mp3_url.up,
+    down: migration_20261101_120000_song_mp3_url.down,
+    name: '20261101_120000_song_mp3_url',
+  },
+  {
+    up: migration_20261102_161341.up,
+    down: migration_20261102_161341.down,
+    name: '20261102_161341',
+  },
+  {
+    up: migration_20261102_165655.up,
+    down: migration_20261102_165655.down,
+    name: '20261102_165655',
+  },
+  {
+    up: migration_20261102_181846_hymn_option_lists.up,
+    down: migration_20261102_181846_hymn_option_lists.down,
+    name: '20261102_181846_hymn_option_lists',
+  },
+  {
+    up: migration_20261102_190000_liturgical_day_mass_moment_relationship.up,
+    down: migration_20261102_190000_liturgical_day_mass_moment_relationship.down,
+    name: '20261102_190000_liturgical_day_mass_moment_relationship',
   },
 ]

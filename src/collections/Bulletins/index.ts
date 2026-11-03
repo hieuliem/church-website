@@ -88,7 +88,7 @@ export const Bulletins: CollectionConfig<'bulletins'> = {
   versions: {
     drafts: {
       autosave: {
-        interval: 100,
+        interval: 2000,
       },
       schedulePublish: true,
     },

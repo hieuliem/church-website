@@ -1,8 +1,9 @@
 import type { Payload } from 'payload'
 
 import { getEventDateKey, getLiturgicalDateKey } from '@/features/calendar/lib/groupCalendarEntries'
+import { getSongMomentValue } from '@/features/calendar/lib/songMoment'
 
-import type { CalendarReport, CalendarReportOptions } from './types'
+import { SONG_MOMENTS, type CalendarReport, type CalendarReportOptions } from './types'
 
 function addUTCDateDays(dateKey: string, days: number): string {
   const date = new Date(`${dateKey}T00:00:00.000Z`)
@@ -18,7 +19,7 @@ export async function loadCalendarReport(
   const [liturgicalResult, eventsResult] = await Promise.all([
     payload.find({
       collection: 'liturgical-days',
-      depth: 0,
+      depth: 3,
       draft: options.includeDrafts,
       limit: 1200,
       overrideAccess: true,
@@ -74,9 +75,12 @@ export async function loadCalendarReport(
     left.dateKey.localeCompare(right.dateKey),
   )
   const liturgicalGroups = reportGroups.filter((group) => group.liturgy)
-  const completeSongSetCount = liturgicalGroups.filter(
-    (group) => group.liturgy?.parishSongSet?.length === 5,
-  ).length
+  const completeSongSetCount = liturgicalGroups.filter((group) => {
+    const values = new Set(
+      (group.liturgy?.parishSongSet ?? []).map((song) => getSongMomentValue(song.moment)),
+    )
+    return SONG_MOMENTS.every((moment) => values.has(moment))
+  }).length
 
   return {
     from: options.from,

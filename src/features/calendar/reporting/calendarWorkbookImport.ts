@@ -4,6 +4,7 @@ import type { Payload } from 'payload'
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
 import { parseCalendarGroups, type CalendarGroup } from '@/features/calendar/calendarGroups'
 import { getEventDateKey, getLiturgicalDateKey } from '@/features/calendar/lib/groupCalendarEntries'
+import { getSongMomentId, getSongMomentValue } from '@/features/calendar/lib/songMoment'
 
 import { SONG_MOMENTS, type SongMoment } from './types'
 import {
@@ -248,6 +249,29 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
       doc,
     ]),
   )
+  const [hymnsResult, massMomentsResult] = await Promise.all([
+    payload.find({
+      collection: 'hymns',
+      depth: 0,
+      draft: true,
+      limit: 100,
+      overrideAccess: true,
+      pagination: false,
+    }),
+    payload.find({
+      collection: 'mass-moments',
+      depth: 0,
+      limit: 100,
+      overrideAccess: true,
+      pagination: false,
+    }),
+  ])
+  const hymnByTitle = new Map(hymnsResult.docs.map((hymn) => [hymn.title, hymn]))
+  const massMomentByValue = new Map(
+    massMomentsResult.docs.flatMap((moment) =>
+      moment.value ? [[moment.value, moment] as const] : [],
+    ),
+  )
   const liturgicalChanges = new Map<string, LiturgicalChanges>()
   const eventOperations: EventOperation[] = []
   const items: CalendarImportItem[] = []
@@ -313,9 +337,27 @@ async function prepareCalendarImport(payload: Payload, input: Buffer): Promise<P
       communion: 'Hiệp lễ / Communion',
       recessional: 'Kết lễ / Recessional',
     }
+    const existingByMoment = new Map(
+      (doc.parishSongSet ?? []).flatMap((song) => {
+        const value = getSongMomentValue(song.moment)
+        const momentID = getSongMomentId(song.moment)
+        const hymnID = typeof song.hymn === 'number' ? song.hymn : song.hymn?.id
+        return value && momentID && hymnID
+          ? [[value, { hymn: hymnID, moment: momentID }] as const]
+          : []
+      }),
+    )
     const parishSongSet = SONG_MOMENTS.flatMap((moment) => {
       const title = text(cell(row, songHeaders, songHeadersByMoment[moment]))
-      return title ? [{ moment, title }] : []
+      const momentID = massMomentByValue.get(moment)?.id
+      if (!title || !momentID) return []
+
+      const hymn = hymnByTitle.get(title)
+      if (hymn) return [{ hymn: hymn.id, moment: momentID }]
+
+      // Keep an existing selection when the workbook title no longer matches a hymn.
+      const existing = existingByMoment.get(moment)
+      return existing ? [existing] : []
     })
     mergeLiturgy(
       doc,

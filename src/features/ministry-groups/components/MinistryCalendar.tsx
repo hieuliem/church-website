@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, FileText, MapPin, Music2 } from 'lucide-react'
 
+import { getSongMomentId, getSongMomentLabel } from '@/features/calendar/lib/songMoment'
 import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
 import { useSiteOrigin } from '@/providers/SiteOrigin'
 import { currentHostHref } from '@/utilities/currentHostHref'
@@ -18,11 +19,6 @@ const colorClasses: Record<LiturgicalDay['color'], { dot: string; border: string
   rose: { dot: 'bg-rose-500', border: 'border-rose-500/30', wash: 'bg-rose-50' },
   gold: { dot: 'bg-amber-500', border: 'border-amber-500/35', wash: 'bg-amber-50' },
 }
-
-const songMomentLabels = {
-  entrance: 'Nhập lễ', 'responsorial-psalm': 'Đáp ca', offertory: 'Dâng lễ',
-  communion: 'Hiệp lễ', recessional: 'Kết lễ',
-} as const
 
 function eventDateKey(value: string) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -97,6 +93,10 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
   const [selectedKey, setSelectedKey] = useState(defaultKey)
   const selectedEvents = eventsByDay.get(selectedKey) ?? []
   const selectedLiturgy = liturgyByDay.get(selectedKey)
+  const selectedSongs =
+    selectedLiturgy?.parishSongSet?.filter(
+      (song) => song.hymn && typeof song.hymn === 'object',
+    ) ?? []
   const selectedReadingReference = selectedLiturgy
     ? readingReferences.find((reference) => reference.identityKey === `${getReadingCelebrationKey(selectedLiturgy)}:${getReadingCycle(selectedLiturgy)}`)
     : null
@@ -198,36 +198,57 @@ export function MinistryCalendar({ events, liturgicalDays, ministrySlug, month, 
                   {selectedLiturgy.parishSongSetPDFURL ? <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary" href={selectedLiturgy.parishSongSetPDFURL} rel="noreferrer" target="_blank"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
                 </div>
                 {selectedLiturgy.suggestedSongsURL ? <div className="mt-7 rounded-2xl border border-border p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca gợi ý</p><a href={selectedLiturgy.suggestedSongsURL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">Xem danh sách gợi ý <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a></div> : null}
-                {selectedLiturgy.parishSongSet?.length ? (
+                {selectedSongs.length ? (
                   <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
                     <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
                       <Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn
                     </p>
                     <ol className="mt-3 divide-y divide-primary/10">
-                      {selectedLiturgy.parishSongSet.map((song) => (
-                        <li
-                          className="grid gap-1 py-3 sm:grid-cols-[7rem_minmax(0,1fr)]"
-                          key={song.id ?? `${song.moment}-${song.title}`}
-                        >
-                          <span className="text-xs font-bold uppercase tracking-[0.1em] text-primary/70">
-                            {songMomentLabels[song.moment]}
-                          </span>
-                          <span className="flex min-w-0 items-center gap-3 font-serif font-semibold text-foreground">
-                            <span className="min-w-0">{song.title}</span>
-                            {typeof song.score === 'object' && song.score?.url ? (
-                              <a
-                                aria-label={`Open PDF for ${song.title}`}
-                                className="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline"
-                                href={song.score.url}
-                                target="_blank"
-                                rel="noreferrer"
-                              >
-                                <FileText aria-hidden="true" className="h-4 w-4" /> PDF
-                              </a>
-                            ) : null}
-                          </span>
-                        </li>
-                      ))}
+                      {selectedSongs.map((song) => {
+                        const hymn = song.hymn && typeof song.hymn === 'object' ? song.hymn : null
+                        const hymnTitle = hymn?.title ?? 'Thánh Ca'
+                        const hymnMP3URL = hymn?.mp3URL ?? null
+                        const hymnPDFURL = hymn?.pdf && typeof hymn.pdf === 'object' ? hymn.pdf.url : null
+                        return (
+                          <li
+                            className="grid gap-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-4"
+                            key={song.id ?? `${getSongMomentId(song.moment) ?? 'moment'}-${hymnTitle}`}
+                          >
+                            <span className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-primary/70">
+                              {getSongMomentLabel(song.moment) ?? 'Thánh ca'}
+                            </span>
+                            <span className="flex min-w-0 items-center gap-3 font-serif font-semibold text-foreground">
+                              <span className="min-w-0">{hymnTitle}</span>
+                              {hymnMP3URL || hymnPDFURL ? (
+                                <span className="ml-auto inline-flex shrink-0 items-center gap-3">
+                                  {hymnMP3URL ? (
+                                    <a
+                                      aria-label={`Open MP3 for ${hymnTitle}`}
+                                      className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                                      href={hymnMP3URL}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <Music2 aria-hidden="true" className="h-4 w-4" /> MP3
+                                    </a>
+                                  ) : null}
+                                  {hymnPDFURL ? (
+                                    <a
+                                      aria-label={`Open PDF for ${hymnTitle}`}
+                                      className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                                      href={hymnPDFURL}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <FileText aria-hidden="true" className="h-4 w-4" /> PDF
+                                    </a>
+                                  ) : null}
+                                </span>
+                              ) : null}
+                            </span>
+                          </li>
+                        )
+                      })}
                     </ol>
                   </div>
                 ) : null}

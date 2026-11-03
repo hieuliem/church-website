@@ -10,6 +10,26 @@ import {
 } from '@/features/calendar/reporting/calendarWorkbookImport'
 import { createCalendarWorkbook } from '@/features/calendar/reporting/createCalendarWorkbook'
 import type { CalendarReport } from '@/features/calendar/reporting/types'
+import type { Hymn, MassMoment } from '@/payload-types'
+
+function massMoment(id: number, value: string): MassMoment {
+  return {
+    id,
+    label: value,
+    value,
+    sortOrder: id,
+    createdAt: '2026-08-20T14:00:00.000Z',
+    updatedAt: '2026-08-20T14:00:00.000Z',
+  }
+}
+
+const massMoments = [
+  massMoment(1, 'entrance'),
+  massMoment(2, 'responsorial-psalm'),
+  massMoment(3, 'offertory'),
+  massMoment(4, 'communion'),
+  massMoment(5, 'recessional'),
+]
 
 const liturgy: CalendarReport['groups'][number]['liturgy'] = {
   id: 21,
@@ -25,11 +45,71 @@ const liturgy: CalendarReport['groups'][number]['liturgy'] = {
   suggestedSongsURL: 'https://tgpsaigon.net/diem-tin/bai-hat-phung-vu-30',
   parishSongSetPDFURL: 'https://drive.google.com/file/d/example/view',
   parishSongSet: [
-    { id: '1', moment: 'entrance', title: 'Tiến Vào Nhà Chúa' },
-    { id: '2', moment: 'responsorial-psalm', title: 'Đáp Ca Chúa Nhật XXI' },
-    { id: '3', moment: 'offertory', title: 'Lễ Dâng Cuộc Đời' },
-    { id: '4', moment: 'communion', title: 'Tình Chúa Cao Vời' },
-    { id: '5', moment: 'recessional', title: 'Ra Đi Loan Báo Tin Mừng' },
+    {
+      id: '1',
+      moment: massMoment(1, 'entrance'),
+      hymn: {
+        id: 1,
+        title: 'Tiến Vào Nhà Chúa',
+        firstBriefVerse: 'Chúa nhóm chúng tôi xưa thuộc về Ngài',
+        moment: 1,
+        suggestedSeason: [3],
+        createdAt: '2026-08-20T14:00:00.000Z',
+        updatedAt: '2026-08-20T14:00:00.000Z',
+      },
+    },
+    {
+      id: '2',
+      moment: massMoment(2, 'responsorial-psalm'),
+      hymn: {
+        id: 2,
+        title: 'Đáp Ca Chúa Nhật XXI',
+        firstBriefVerse: 'Nhân danh Chúa chúng ta hãy ca ngợi',
+        moment: 2,
+        suggestedSeason: [3],
+        createdAt: '2026-08-20T14:00:00.000Z',
+        updatedAt: '2026-08-20T14:00:00.000Z',
+      },
+    },
+    {
+      id: '3',
+      moment: massMoment(3, 'offertory'),
+      hymn: {
+        id: 3,
+        title: 'Lễ Dâng Cuộc Đời',
+        firstBriefVerse: 'Dâng sinh trên bàn thánh',
+        moment: 3,
+        suggestedSeason: [3],
+        createdAt: '2026-08-20T14:00:00.000Z',
+        updatedAt: '2026-08-20T14:00:00.000Z',
+      },
+    },
+    {
+      id: '4',
+      moment: massMoment(4, 'communion'),
+      hymn: {
+        id: 4,
+        title: 'Tình Chúa Cao Vời',
+        firstBriefVerse: 'Linh Bầu Nhiệm trong lòng Chúa',
+        moment: 4,
+        suggestedSeason: [3],
+        createdAt: '2026-08-20T14:00:00.000Z',
+        updatedAt: '2026-08-20T14:00:00.000Z',
+      },
+    },
+    {
+      id: '5',
+      moment: massMoment(5, 'recessional'),
+      hymn: {
+        id: 5,
+        title: 'Ra Đi Loan Báo Tin Mừng',
+        firstBriefVerse: 'Bước ngoặt mùa lễ đã bắt đầu',
+        moment: 5,
+        suggestedSeason: [3],
+        createdAt: '2026-08-20T14:00:00.000Z',
+        updatedAt: '2026-08-20T14:00:00.000Z',
+      },
+    },
   ],
   preparationNotes: 'Original note.',
   updatedAt: '2026-08-20T14:00:00.000Z',
@@ -96,10 +176,24 @@ async function editedWorkbook() {
   return Buffer.from(await workbook.xlsx.writeBuffer())
 }
 
+const hymn: Hymn = {
+  id: 7,
+  title: 'Tiến Vào Thánh Điện',
+  firstBriefVerse: 'Chúa nhóm chúng tôi xưa thuộc về Ngài',
+  moment: 1,
+  suggestedSeason: [3],
+  createdAt: '2026-08-20T14:00:00.000Z',
+  updatedAt: '2026-08-20T14:00:00.000Z',
+}
+
 function mockPayload() {
   return {
     create: vi.fn(async ({ data }) => ({ id: 99, ...data })),
-    find: vi.fn(async () => ({ docs: [liturgy] })),
+    find: vi.fn(async ({ collection }: { collection?: string }) => {
+      if (collection === 'hymns') return { docs: [hymn] }
+      if (collection === 'mass-moments') return { docs: massMoments }
+      return { docs: [liturgy] }
+    }),
     findByID: vi.fn(async () => event),
     update: vi.fn(async ({ data, id }) => ({ id, ...data })),
   } as unknown as Payload
@@ -131,7 +225,7 @@ describe('calendar workbook round-trip import', () => {
           _status: 'draft',
           preparationNotes: 'Ca đoàn có mặt trước Thánh Lễ 30 phút.',
           parishSongSet: expect.arrayContaining([
-            expect.objectContaining({ moment: 'entrance', title: 'Tiến Vào Thánh Điện' }),
+            expect.objectContaining({ moment: 1, hymn: hymn.id }),
           ]),
         }),
       }),

@@ -24,6 +24,7 @@ import {
   type LiturgicalFoundationPlan,
   type CustomMassInput,
 } from '@/features/calendar/lib/liturgicalCycleGenerator'
+import { getSongMomentId } from '@/features/calendar/lib/songMoment'
 
 type GenerateCycleBody = {
   action?: unknown
@@ -363,11 +364,12 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
             readingsURL: source.readingsURL,
             suggestedSongsURL: source.suggestedSongsURL,
             parishSongSetPDFURL: source.parishSongSetPDFURL,
-            parishSongSet: source.parishSongSet?.map((song) => ({
-              moment: song.moment,
-              title: song.title,
-              score: typeof song.score === 'object' ? song.score?.id : song.score,
-            })),
+            parishSongSet: source.parishSongSet?.flatMap((song) => {
+              const moment = getSongMomentId(song.moment)
+              const hymn = typeof song.hymn === 'number' ? song.hymn : song.hymn?.id
+
+              return moment ? [{ hymn: hymn ?? undefined, moment }] : []
+            }),
             preparationNotes: null,
             _status: 'draft',
           } satisfies Omit<LiturgicalDay, 'createdAt' | 'id' | 'updatedAt'>,

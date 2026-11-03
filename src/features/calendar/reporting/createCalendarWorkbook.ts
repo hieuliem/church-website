@@ -2,6 +2,7 @@ import ExcelJS, { type Cell, type Row, type Worksheet } from 'exceljs'
 
 import type { LiturgicalDay } from '@/payload-types'
 import { formatCalendarGroups } from '@/features/calendar/calendarGroups'
+import { getSongMomentValue } from '@/features/calendar/lib/songMoment'
 
 import { formatEnumLabel, getUSCCBReadingsURL } from './format'
 import { SONG_MOMENTS, SONG_MOMENT_LABELS, type CalendarReport, type SongMoment } from './types'
@@ -262,9 +263,14 @@ function addSongSets(workbook: ExcelJS.Workbook, report: CalendarReport) {
     const liturgy = group.liturgy
     if (!liturgy) continue
 
-    const songs = new Map<SongMoment, string>(
-      liturgy.parishSongSet?.map((song) => [song.moment, song.title]) ?? [],
-    )
+    const songs = new Map<SongMoment, string>()
+    for (const song of liturgy.parishSongSet ?? []) {
+      const moment = getSongMomentValue(song.moment)
+      if (!moment || !SONG_MOMENTS.includes(moment as SongMoment)) continue
+
+      const hymn = song.hymn && typeof song.hymn === 'object' ? song.hymn : null
+      songs.set(moment as SongMoment, hymn?.title ?? '')
+    }
     const row = worksheet.addRow({
       celebration: liturgy.titleVietnamese,
       date: getExcelDate(group.dateKey),

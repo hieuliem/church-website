@@ -5,6 +5,7 @@ import PDFDocument from 'pdfkit'
 
 import type { LiturgicalDay } from '@/payload-types'
 import { formatCalendarGroups } from '@/features/calendar/calendarGroups'
+import { getSongMomentLabel } from '@/features/calendar/lib/songMoment'
 
 import {
   formatEnumLabel,
@@ -14,7 +15,7 @@ import {
   formatReportDateShort,
   getUSCCBReadingsURL,
 } from './format'
-import { SONG_MOMENTS, SONG_MOMENT_LABELS, type CalendarReport, type SongMoment } from './types'
+import type { CalendarReport } from './types'
 
 const COLORS = {
   cream: '#F8F0E3',
@@ -240,25 +241,35 @@ function drawLiturgyDetails(
 }
 
 function drawSongSet(document: PDFKit.PDFDocument, report: CalendarReport, liturgy: LiturgicalDay) {
+  const songs = (liturgy.parishSongSet ?? []).flatMap((song) => {
+    const hymn = song.hymn && typeof song.hymn === 'object' ? song.hymn : null
+    if (!hymn) return []
+
+    return [
+      {
+        label: getSongMomentLabel(song.moment) ?? 'Thánh ca',
+        title: hymn.title,
+      },
+    ]
+  })
+  if (songs.length === 0) return
+
   ensureSpace(document, report, 36)
   drawSectionLabel(document, 'Our Parish Song Set')
-  const songs = new Map<SongMoment, string>(
-    liturgy.parishSongSet?.map((song) => [song.moment, song.title]) ?? [],
-  )
 
-  for (const moment of SONG_MOMENTS) {
+  for (const song of songs) {
     ensureSpace(document, report, 17)
     const y = document.y
     document
       .font('BeVietnam-Semibold')
       .fontSize(8)
       .fillColor(COLORS.text)
-      .text(SONG_MOMENT_LABELS[moment], PAGE_MARGIN + 20, y, { width: 150 })
+      .text(song.label, PAGE_MARGIN + 20, y, { width: 150 })
     document
       .font('BeVietnam')
       .fontSize(8.5)
-      .fillColor(songs.has(moment) ? COLORS.text : COLORS.muted)
-      .text(songs.get(moment) ?? 'Not entered', PAGE_MARGIN + 175, y, {
+      .fillColor(COLORS.text)
+      .text(song.title, PAGE_MARGIN + 175, y, {
         width: document.page.width - PAGE_MARGIN * 2 - 195,
       })
     document.y = Math.max(document.y, y + 15)
