@@ -11,7 +11,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "liturgical_days_parish_song_set" ADD COLUMN IF NOT EXISTS "hymn_id" integer;
   ALTER TABLE "_liturgical_days_v_version_parish_song_set" ADD COLUMN IF NOT EXISTS "hymn_id" integer;
   INSERT INTO "hymns" ("title", "first_brief_verse", "moment", "pdf_id", "mp3url", "updated_at", "created_at", "_status")
-  SELECT DISTINCT song."title", '', song."moment"::"enum_hymns_moment", song."score_id", song."mp3url", now(), now(), 'published'
+  SELECT DISTINCT song."title", '', song."moment"::"enum_hymns_moment", song."score_id", song."mp3url", now(), now(), 'published'::"enum_hymns_status"
   FROM (
     SELECT "title", "moment"::text AS "moment", "score_id", "mp3url"
     FROM "liturgical_days_parish_song_set"
