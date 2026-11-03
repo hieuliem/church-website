@@ -61,7 +61,7 @@ describe('API', () => {
           status: 'pending-review',
         },
         overrideAccess: true,
-      } as any)
+      } as never)
       familyID = family.id
       const student = await payload.create({
         collection: 'school-students',
