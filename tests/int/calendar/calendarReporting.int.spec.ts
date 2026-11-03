@@ -6,6 +6,18 @@ import { describe, expect, it } from 'vitest'
 import { createCalendarPDF } from '@/features/calendar/reporting/createCalendarPDF'
 import { createCalendarWorkbook } from '@/features/calendar/reporting/createCalendarWorkbook'
 import type { CalendarReport } from '@/features/calendar/reporting/types'
+import type { MassMoment } from '@/payload-types'
+
+function massMoment(id: number, value: string): MassMoment {
+  return {
+    id,
+    label: value,
+    value,
+    sortOrder: id,
+    createdAt: '2026-08-20T14:00:00.000Z',
+    updatedAt: '2026-08-20T14:00:00.000Z',
+  }
+}
 
 const report: CalendarReport = {
   from: '2026-08-23',
@@ -44,11 +56,71 @@ const report: CalendarReport = {
         suggestedSongsURL: 'https://tgpsaigon.net/diem-tin/bai-hat-phung-vu-30',
         parishSongSetPDFURL: 'https://drive.google.com/file/d/example/view',
         parishSongSet: [
-          { id: '1', moment: 'entrance', title: 'Tiến Vào Nhà Chúa' },
-          { id: '2', moment: 'responsorial-psalm', title: 'Đáp Ca Chúa Nhật XXI' },
-          { id: '3', moment: 'offertory', title: 'Lễ Dâng Cuộc Đời' },
-          { id: '4', moment: 'communion', title: 'Tình Chúa Cao Vời' },
-          { id: '5', moment: 'recessional', title: 'Ra Đi Loan Báo Tin Mừng' },
+          {
+            id: '1',
+            moment: massMoment(1, 'entrance'),
+            hymn: {
+              id: 1,
+              title: 'Tiến Vào Nhà Chúa',
+              firstBriefVerse: 'Chúa nhóm chúng tôi xưa thuộc về Ngài',
+              moment: 1,
+              suggestedSeason: [3],
+              createdAt: '2026-08-20T14:00:00.000Z',
+              updatedAt: '2026-08-20T14:00:00.000Z',
+            },
+          },
+          {
+            id: '2',
+            moment: massMoment(2, 'responsorial-psalm'),
+            hymn: {
+              id: 2,
+              title: 'Đáp Ca Chúa Nhật XXI',
+              firstBriefVerse: 'Nhân danh Chúa chúng ta hãy ca ngợi',
+              moment: 2,
+              suggestedSeason: [3],
+              createdAt: '2026-08-20T14:00:00.000Z',
+              updatedAt: '2026-08-20T14:00:00.000Z',
+            },
+          },
+          {
+            id: '3',
+            moment: massMoment(3, 'offertory'),
+            hymn: {
+              id: 3,
+              title: 'Lễ Dâng Cuộc Đời',
+              firstBriefVerse: 'Dâng sinh trên bàn thánh',
+              moment: 3,
+              suggestedSeason: [3],
+              createdAt: '2026-08-20T14:00:00.000Z',
+              updatedAt: '2026-08-20T14:00:00.000Z',
+            },
+          },
+          {
+            id: '4',
+            moment: massMoment(4, 'communion'),
+            hymn: {
+              id: 4,
+              title: 'Tình Chúa Cao Vời',
+              firstBriefVerse: 'Linh Bầu Nhiệm trong lòng Chúa',
+              moment: 4,
+              suggestedSeason: [3],
+              createdAt: '2026-08-20T14:00:00.000Z',
+              updatedAt: '2026-08-20T14:00:00.000Z',
+            },
+          },
+          {
+            id: '5',
+            moment: massMoment(5, 'recessional'),
+            hymn: {
+              id: 5,
+              title: 'Ra Đi Loan Báo Tin Mừng',
+              firstBriefVerse: 'Bước ngoặt mùa lễ đã bắt đầu',
+              moment: 5,
+              suggestedSeason: [3],
+              createdAt: '2026-08-20T14:00:00.000Z',
+              updatedAt: '2026-08-20T14:00:00.000Z',
+            },
+          },
         ],
         preparationNotes: 'Ca đoàn và các thừa tác viên có mặt trước Thánh Lễ 30 phút.',
         updatedAt: '2026-08-20T14:00:00.000Z',

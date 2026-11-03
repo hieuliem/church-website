@@ -1,22 +1,7 @@
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
 
-export const SONG_MOMENTS = [
-  'entrance',
-  'responsorial-psalm',
-  'offertory',
-  'communion',
-  'recessional',
-] as const
-
-export type SongMoment = (typeof SONG_MOMENTS)[number]
-
-export const SONG_MOMENT_LABELS: Record<SongMoment, string> = {
-  entrance: 'Nhập lễ / Entrance',
-  'responsorial-psalm': 'Đáp ca / Responsorial Psalm',
-  offertory: 'Dâng lễ / Offertory',
-  communion: 'Hiệp lễ / Communion',
-  recessional: 'Kết lễ / Recessional',
-}
+export { SONG_MOMENTS, SONG_MOMENT_LABELS } from '@/features/calendar/lib/songMoment'
+export type { SongMoment } from '@/features/calendar/lib/songMoment'
 
 export type CalendarReportGroup = {
   dateKey: string

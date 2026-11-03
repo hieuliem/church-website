@@ -139,5 +139,5 @@ export const Ministries: CollectionConfig<'ministries'> = {
     },
   ],
   hooks: { afterChange: [revalidateMinistry], afterDelete: [revalidateDelete] },
-  versions: { drafts: { autosave: { interval: 100 }, schedulePublish: true }, maxPerDoc: 20 },
+  versions: { drafts: { autosave: { interval: 2000 }, schedulePublish: true }, maxPerDoc: 20 },
 }

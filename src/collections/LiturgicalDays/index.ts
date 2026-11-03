@@ -187,46 +187,49 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     {
       name: 'parishSongSet',
       type: 'array',
-      label: 'Our Parish Song Set (5 Songs)',
-      maxRows: 5,
+      label: 'Our Parish Song Set',
       admin: {
         description:
-          'Enter the five songs the parish will use, in liturgical order. This is distinct from the external suggested-song resource.',
+          'Add the songs for this celebration in the order they will be used. Each hymn is filtered by its selected liturgical moment. This is distinct from the external suggested-song resource.',
         initCollapsed: false,
       },
       fields: [
         {
           name: 'moment',
-          type: 'select',
+          type: 'relationship',
+          relationTo: 'mass-moments',
           label: 'Liturgical Moment',
           required: true,
-          options: [
-            { label: 'Nhập lễ · Entrance', value: 'entrance' },
-            { label: 'Đáp ca · Responsorial Psalm', value: 'responsorial-psalm' },
-            { label: 'Dâng lễ · Offertory', value: 'offertory' },
-            { label: 'Hiệp lễ · Communion', value: 'communion' },
-            { label: 'Kết lễ · Recessional', value: 'recessional' },
-          ],
+          admin: {
+            allowCreate: true,
+            description:
+              'Choose an existing Mass Moment, or use “Add new” to create another choice. Edit the full list under Liturgy & Calendar → Mass Moments.',
+            sortOptions: 'sortOrder',
+          },
         },
         {
-          name: 'title',
-          type: 'text',
-          label: 'Song Title',
+          name: 'hymn',
+          type: 'relationship',
+          relationTo: 'hymns',
+          label: 'Thánh Ca (Hymn)',
           required: true,
-          admin: {
-            placeholder: 'Enter the title used by the parish',
+          filterOptions: ({ siblingData }) => {
+            const moment =
+              siblingData && typeof siblingData === 'object' && 'moment' in siblingData
+                ? siblingData.moment
+                : null
+            const momentID =
+              typeof moment === 'object' && moment !== null && 'id' in moment
+                ? moment.id
+                : moment
+
+            return typeof momentID === 'number' || typeof momentID === 'string'
+              ? { moment: { equals: momentID } }
+              : false
           },
-        },
-        {
-          name: 'score',
-          type: 'upload',
-          relationTo: 'media',
-          label: 'Song PDF',
-          filterOptions: {
-            mimeType: { equals: 'application/pdf' },
-          },
           admin: {
-            description: 'Optional PDF score for this song. It will be linked publicly beside the song title.',
+            description:
+              'Choose a hymn assigned to the selected liturgical moment. The PDF score and MP3 link are managed on the hymn record.',
           },
         },
       ],
@@ -252,7 +255,7 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   versions: {
     drafts: {
       autosave: {
-        interval: 100,
+        interval: 2000,
       },
       schedulePublish: true,
     },

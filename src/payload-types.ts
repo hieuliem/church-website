@@ -76,6 +76,9 @@ export interface Config {
     users: User;
     livestreams: Livestream;
     'event-splashes': EventSplash;
+    hymns: Hymn;
+    'mass-moments': MassMoment;
+    'liturgical-seasons': LiturgicalSeason;
     'liturgical-days': LiturgicalDay;
     'reading-references': ReadingReference;
     'parish-events': ParishEvent;
@@ -115,6 +118,9 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
+    hymns: HymnsSelect<false> | HymnsSelect<true>;
+    'mass-moments': MassMomentsSelect<false> | MassMomentsSelect<true>;
+    'liturgical-seasons': LiturgicalSeasonsSelect<false> | LiturgicalSeasonsSelect<true>;
     'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
     'reading-references': ReadingReferencesSelect<false> | ReadingReferencesSelect<true>;
     'parish-events': ParishEventsSelect<false> | ParishEventsSelect<true>;
@@ -1003,6 +1009,89 @@ export interface EventSplash {
   createdAt: string;
 }
 /**
+ * Thánh Ca songs (hymns) used in the Mass. Each record houses the song PDF score and, when available, an MP3 recording link.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hymns".
+ */
+export interface Hymn {
+  id: number;
+  title: string;
+  /**
+   * The first line of the first verse, kept as a brief short sentence. Often a refrain or introductory line.
+   */
+  firstBriefVerse: string;
+  /**
+   * Choose an existing Mass Moment, or use “Add new” to create another choice. Edit the full list under Liturgy & Calendar → Mass Moments.
+   */
+  moment: number | MassMoment;
+  /**
+   * Composer or author of the hymn.
+   */
+  author?: string | null;
+  /**
+   * Choose one or more seasons. Edit the full list under Liturgy & Calendar → Liturgical Seasons.
+   */
+  suggestedSeason: (number | LiturgicalSeason)[];
+  /**
+   * Optional PDF score for this Thánh Ca. It will be linked publicly beside the song title.
+   */
+  pdf?: (number | null) | Media;
+  /**
+   * Optional link to an MP3 recording. It will appear beside the song title, before the PDF link.
+   */
+  mp3URL?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Editable choices for the Mass Moment field on Hymns. Add or rename a moment here, or create one directly from a Hymn.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mass-moments".
+ */
+export interface MassMoment {
+  id: number;
+  /**
+   * The wording shown in the Hymn form and public listings.
+   */
+  label: string;
+  /**
+   * Optional machine-readable key used by imports and reports. Leave blank to generate it from the label.
+   */
+  value?: string | null;
+  /**
+   * Lower numbers appear first in the Hymn form.
+   */
+  sortOrder: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Editable choices for the Suggested Liturgical Season field on Hymns. Add or rename a season here, or create one directly from a Hymn.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liturgical-seasons".
+ */
+export interface LiturgicalSeason {
+  id: number;
+  /**
+   * The wording shown in the Hymn form and public listings.
+   */
+  label: string;
+  /**
+   * Optional machine-readable key used by imports and reports. Leave blank to generate it from the label.
+   */
+  value?: string | null;
+  /**
+   * Lower numbers appear first in the Hymn form.
+   */
+  sortOrder: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1035,16 +1124,18 @@ export interface LiturgicalDay {
    */
   parishSongSetPDFURL?: string | null;
   /**
-   * Enter the five songs the parish will use, in liturgical order. This is distinct from the external suggested-song resource.
+   * Add the songs for this celebration in the order they will be used. Each hymn is filtered by its selected liturgical moment. This is distinct from the external suggested-song resource.
    */
   parishSongSet?:
     | {
-        moment: 'entrance' | 'responsorial-psalm' | 'offertory' | 'communion' | 'recessional';
-        title: string;
         /**
-         * Optional PDF score for this song. It will be linked publicly beside the song title.
+         * Choose an existing Mass Moment, or use “Add new” to create another choice. Edit the full list under Liturgy & Calendar → Mass Moments.
          */
-        score?: (number | null) | Media;
+        moment: number | MassMoment;
+        /**
+         * Choose a hymn assigned to the selected liturgical moment. The PDF score and MP3 link are managed on the hymn record.
+         */
+        hymn: number | Hymn;
         id?: string | null;
       }[]
     | null;
@@ -1595,6 +1686,18 @@ export interface PayloadLockedDocument {
         value: number | EventSplash;
       } | null)
     | ({
+        relationTo: 'hymns';
+        value: number | Hymn;
+      } | null)
+    | ({
+        relationTo: 'mass-moments';
+        value: number | MassMoment;
+      } | null)
+    | ({
+        relationTo: 'liturgical-seasons';
+        value: number | LiturgicalSeason;
+      } | null)
+    | ({
         relationTo: 'liturgical-days';
         value: number | LiturgicalDay;
       } | null)
@@ -2129,6 +2232,44 @@ export interface EventSplashesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hymns_select".
+ */
+export interface HymnsSelect<T extends boolean = true> {
+  title?: T;
+  firstBriefVerse?: T;
+  moment?: T;
+  author?: T;
+  suggestedSeason?: T;
+  pdf?: T;
+  mp3URL?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mass-moments_select".
+ */
+export interface MassMomentsSelect<T extends boolean = true> {
+  label?: T;
+  value?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "liturgical-seasons_select".
+ */
+export interface LiturgicalSeasonsSelect<T extends boolean = true> {
+  label?: T;
+  value?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "liturgical-days_select".
  */
 export interface LiturgicalDaysSelect<T extends boolean = true> {
@@ -2148,8 +2289,7 @@ export interface LiturgicalDaysSelect<T extends boolean = true> {
     | T
     | {
         moment?: T;
-        title?: T;
-        score?: T;
+        hymn?: T;
         id?: T;
       };
   preparationNotes?: T;
@@ -3489,6 +3629,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'bulletins';
           value: number | Bulletin;
+        } | null)
+      | ({
+          relationTo: 'hymns';
+          value: number | Hymn;
         } | null)
       | ({
           relationTo: 'liturgical-days';

@@ -9,7 +9,10 @@ import { Categories } from './collections/Categories'
 import { Bulletins } from './collections/Bulletins'
 import { Livestreams } from './collections/Livestreams'
 import { EventSplashes } from './collections/EventSplashes'
+import { Hymns } from './collections/Hymns'
 import { LiturgicalDays } from './collections/LiturgicalDays'
+import { LiturgicalSeasons } from './collections/LiturgicalSeasons'
+import { MassMoments } from './collections/MassMoments'
 import { Media } from './collections/Media'
 import { Ministries } from './collections/Ministries'
 import { Pages } from './collections/Pages'
@@ -82,9 +85,20 @@ const emailAdapter = smtpHost
     })
   : undefined
 
-const trustedOrigins = [...new Set([getServerSideURL(), getVSLPublicURL().origin])]
+const trustedOrigins = [
+  ...new Set([
+    getServerSideURL(),
+    getVSLPublicURL().origin,
+    ...(process.env.NODE_ENV === 'development'
+      ? ['http://localhost:3001', 'http://127.0.0.1:3001']
+      : []),
+  ]),
+]
 
 export default buildConfig({
+  // Development and production share the browser's `localhost` cookie scope,
+  // so keep the local Payload admin session separate from production.
+  cookiePrefix: process.env.NODE_ENV === 'development' ? 'payload-dev' : 'payload',
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
@@ -194,6 +208,9 @@ export default buildConfig({
     Users,
     Livestreams,
     EventSplashes,
+    Hymns,
+    MassMoments,
+    LiturgicalSeasons,
     LiturgicalDays,
     ReadingReferences,
     ParishEvents,
