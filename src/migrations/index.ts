@@ -35,6 +35,7 @@ import * as migration_20261102_161341 from './20261102_161341'
 import * as migration_20261102_165655 from './20261102_165655'
 import * as migration_20261102_181846_hymn_option_lists from './20261102_181846_hymn_option_lists'
 import * as migration_20261102_190000_liturgical_day_mass_moment_relationship from './20261102_190000_liturgical_day_mass_moment_relationship'
+import * as migration_20261103_050000_hymn_suggested_seasons_relationship from './20261103_050000_hymn_suggested_seasons_relationship'
 
 export const migrations = [
   {
@@ -221,5 +222,10 @@ export const migrations = [
     up: migration_20261102_190000_liturgical_day_mass_moment_relationship.up,
     down: migration_20261102_190000_liturgical_day_mass_moment_relationship.down,
     name: '20261102_190000_liturgical_day_mass_moment_relationship',
+  },
+  {
+    up: migration_20261103_050000_hymn_suggested_seasons_relationship.up,
+    down: migration_20261103_050000_hymn_suggested_seasons_relationship.down,
+    name: '20261103_050000_hymn_suggested_seasons_relationship',
   },
 ]
