@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import {
   canEditCalendar,
   canManageGroupEvents,
+  canManageCalendarHymnSets,
   canReadManagedMinistries,
+  canReadCalendarHymnSets,
   canUpdateManagedPosts,
+  canCreateCalendarHymnSets,
   canManageSchool,
   canManageSchoolPage,
   canReadUsers,
@@ -15,6 +18,7 @@ import {
   canUseSchoolRosters,
   getUserRole,
   getManagedCalendarGroup,
+  getManagedHymnCalendarGroup,
   hasRole,
 } from '@/access/roles'
 import { forceContributorDraft } from '@/hooks/forceContributorDraft'
@@ -133,6 +137,28 @@ describe('Admin roles', () => {
 
     expect(await canUpdateManagedPosts({ req: { user: manager } } as never)).toBe(false)
     expect(await canManageGroupEvents({ req: { user: manager } } as never)).toBe(false)
+  })
+
+  it('limits Hymns Managers to song sets for their assigned calendar', async () => {
+    const manager = { role: 'hymns-manager' as const, managedCalendarGroup: 'seraphim' }
+
+    expect(getManagedHymnCalendarGroup(manager)).toBe('seraphim')
+    expect(getManagedCalendarGroup(manager)).toBeNull()
+    expect(await canReadCalendarHymnSets({ req: { user: manager } } as never)).toEqual({
+      calendarGroup: { equals: 'seraphim' },
+    })
+    expect(await canManageCalendarHymnSets({ req: { user: manager } } as never)).toEqual({
+      calendarGroup: { equals: 'seraphim' },
+    })
+    expect(await canCreateCalendarHymnSets({ req: { user: manager } } as never)).toBe(true)
+  })
+
+  it('denies Hymns Managers access when no calendar group is assigned', async () => {
+    const manager = { role: 'hymns-manager' as const }
+
+    expect(await canReadCalendarHymnSets({ req: { user: manager } } as never)).toBe(false)
+    expect(await canManageCalendarHymnSets({ req: { user: manager } } as never)).toBe(false)
+    expect(await canCreateCalendarHymnSets({ req: { user: manager } } as never)).toBe(false)
   })
 
   it('forces Contributor changes to remain drafts', async () => {

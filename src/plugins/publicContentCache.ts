@@ -14,6 +14,7 @@ const publicCollections = new Set([
   'livestreams',
   'event-splashes',
   'hymns',
+  'calendar-hymn-sets',
   'mass-moments',
   'liturgical-seasons',
   'liturgical-days',

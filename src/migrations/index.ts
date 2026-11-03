@@ -37,6 +37,8 @@ import * as migration_20261102_181846_hymn_option_lists from './20261102_181846_
 import * as migration_20261102_190000_liturgical_day_mass_moment_relationship from './20261102_190000_liturgical_day_mass_moment_relationship'
 import * as migration_20261103_050000_hymn_suggested_seasons_relationship from './20261103_050000_hymn_suggested_seasons_relationship'
 import * as migration_20261103_051200_hymn_author_fields from './20261103_051200_hymn_author_fields'
+import * as migration_20261103_141712_hymns_manager_group_song_sets from './20261103_141712_hymns_manager_group_song_sets'
+import * as migration_20261103_150000_liturgical_day_cycle_title from './20261103_150000_liturgical_day_cycle_title'
 
 export const migrations = [
   {
@@ -233,5 +235,15 @@ export const migrations = [
     up: migration_20261103_051200_hymn_author_fields.up,
     down: migration_20261103_051200_hymn_author_fields.down,
     name: '20261103_051200_hymn_author_fields',
+  },
+  {
+    up: migration_20261103_141712_hymns_manager_group_song_sets.up,
+    down: migration_20261103_141712_hymns_manager_group_song_sets.down,
+    name: '20261103_141712_hymns_manager_group_song_sets',
+  },
+  {
+    up: migration_20261103_150000_liturgical_day_cycle_title.up,
+    down: migration_20261103_150000_liturgical_day_cycle_title.down,
+    name: '20261103_150000_liturgical_day_cycle_title',
   },
 ]

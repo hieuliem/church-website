@@ -14,6 +14,24 @@ import {
 import { generateLiturgicalCycleEndpoint } from './endpoints/generateCycle'
 import { syncKPVReadingsEndpoint } from './endpoints/syncKPVReadings'
 
+export function formatLiturgicalDayTitleWithCycle({
+  sundayCycle,
+  titleVietnamese,
+  weekdayCycle,
+}: {
+  sundayCycle?: string | null
+  titleVietnamese?: string | null
+  weekdayCycle?: string | null
+}) {
+  const cycle = sundayCycle
+    ? `Year ${sundayCycle.toUpperCase()}`
+    : weekdayCycle
+      ? `Year ${weekdayCycle.toUpperCase()}`
+      : null
+
+  return [titleVietnamese, cycle].filter(Boolean).join(' - ')
+}
+
 export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   slug: 'liturgical-days',
 
@@ -26,7 +44,7 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     hidden: ({ user }) =>
       hideUnless(user, ['administrator', 'calendar-manager', 'calendar-contributor']),
     group: 'Liturgy & Calendar',
-    useAsTitle: 'titleVietnamese',
+    useAsTitle: 'titleWithCycle',
     defaultColumns: ['titleVietnamese', 'date', 'season', 'rank', 'color', '_status'],
     description:
       'Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.',
@@ -84,6 +102,14 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
       name: 'titleEnglish',
       type: 'text',
       label: 'English Celebration Title',
+    },
+    {
+      name: 'titleWithCycle',
+      type: 'text',
+      admin: {
+        hidden: true,
+        readOnly: true,
+      },
     },
     {
       type: 'row',
@@ -219,9 +245,7 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
                 ? siblingData.moment
                 : null
             const momentID =
-              typeof moment === 'object' && moment !== null && 'id' in moment
-                ? moment.id
-                : moment
+              typeof moment === 'object' && moment !== null && 'id' in moment ? moment.id : moment
 
             return typeof momentID === 'number' || typeof momentID === 'string'
               ? { moment: { equals: momentID } }
@@ -248,6 +272,24 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
   endpoints: [generateLiturgicalCycleEndpoint, syncKPVReadingsEndpoint],
 
   hooks: {
+    beforeValidate: [
+      ({ data, originalDoc }) => {
+        if (!data) return data
+
+        const titleVietnamese = data.titleVietnamese ?? originalDoc?.titleVietnamese
+        const sundayCycle = data.sundayCycle ?? originalDoc?.sundayCycle
+        const weekdayCycle = data.weekdayCycle ?? originalDoc?.weekdayCycle
+
+        return {
+          ...data,
+          titleWithCycle: formatLiturgicalDayTitleWithCycle({
+            sundayCycle,
+            titleVietnamese,
+            weekdayCycle,
+          }),
+        }
+      },
+    ],
     afterChange: [revalidateLiturgicalDay],
     afterDelete: [revalidateLiturgicalDayDelete],
   },

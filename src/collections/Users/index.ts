@@ -73,20 +73,23 @@ export const Users: CollectionConfig = {
         { label: 'Calendar Contributor', value: userRoles[3] },
         { label: 'Contributor', value: userRoles[4] },
         { label: 'Group Manager', value: userRoles[5] },
-        { label: 'School Manager', value: userRoles[6] },
-        { label: 'School Teacher', value: userRoles[7] },
+        { label: 'Hymns Manager', value: userRoles[6] },
+        { label: 'School Manager', value: userRoles[7] },
+        { label: 'School Teacher', value: userRoles[8] },
       ],
     },
     {
       name: 'managedCalendarGroup',
       type: 'select',
-      label: 'Managed Ministry Group',
+      label: 'Managed Calendar Group',
       options: [...CALENDAR_GROUP_OPTIONS],
       saveToJWT: true,
       access: { create: isAdministratorField, update: isAdministratorField },
       admin: {
-        condition: (_, siblingData) => siblingData.role === 'group-manager',
-        description: 'The only ministry page, posts, and events this Group Manager may administer.',
+        condition: (_, siblingData) =>
+          siblingData.role === 'group-manager' || siblingData.role === 'hymns-manager',
+        description:
+          'The calendar group this Group Manager or Hymns Manager is allowed to administer.',
         position: 'sidebar',
       },
     },

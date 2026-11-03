@@ -77,6 +77,7 @@ export interface Config {
     livestreams: Livestream;
     'event-splashes': EventSplash;
     hymns: Hymn;
+    'calendar-hymn-sets': CalendarHymnSet;
     'mass-moments': MassMoment;
     'liturgical-seasons': LiturgicalSeason;
     'liturgical-days': LiturgicalDay;
@@ -119,6 +120,7 @@ export interface Config {
     livestreams: LivestreamsSelect<false> | LivestreamsSelect<true>;
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     hymns: HymnsSelect<false> | HymnsSelect<true>;
+    'calendar-hymn-sets': CalendarHymnSetsSelect<false> | CalendarHymnSetsSelect<true>;
     'mass-moments': MassMomentsSelect<false> | MassMomentsSelect<true>;
     'liturgical-seasons': LiturgicalSeasonsSelect<false> | LiturgicalSeasonsSelect<true>;
     'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
@@ -571,10 +573,11 @@ export interface User {
     | 'calendar-contributor'
     | 'contributor'
     | 'group-manager'
+    | 'hymns-manager'
     | 'school-manager'
     | 'school-teacher';
   /**
-   * The only ministry page, posts, and events this Group Manager may administer.
+   * The calendar group this Group Manager or Hymns Manager is allowed to administer.
    */
   managedCalendarGroup?: ('parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia') | null;
   updatedAt: string;
@@ -1092,6 +1095,41 @@ export interface LiturgicalSeason {
   createdAt: string;
 }
 /**
+ * Manage choir- and group-specific hymn selections for shared liturgical celebrations.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar-hymn-sets".
+ */
+export interface CalendarHymnSet {
+  id: number;
+  /**
+   * The shared liturgical celebration this group song set belongs to.
+   */
+  liturgicalDay: number | LiturgicalDay;
+  /**
+   * This song set appears only on the selected group calendar. Hymns Managers can edit only their assigned group.
+   */
+  calendarGroup: 'parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia';
+  calendarDayKey?: string | null;
+  /**
+   * Optional link to this group’s songbook for the celebration.
+   */
+  songbookPDFURL?: string | null;
+  /**
+   * Choose songs for this group in the order they will be used.
+   */
+  songSet?:
+    | {
+        moment: number | MassMoment;
+        hymn: number | Hymn;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Prepare Sundays, solemnities, and significant celebrations using authoritative Vietnamese source links.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1106,6 +1144,7 @@ export interface LiturgicalDay {
   liturgicalCalendarKey?: string | null;
   titleVietnamese: string;
   titleEnglish?: string | null;
+  titleWithCycle?: string | null;
   season: 'advent' | 'christmas' | 'ordinary-time' | 'lent' | 'holy-week' | 'easter';
   rank: 'sunday' | 'solemnity' | 'feast' | 'memorial' | 'optional-memorial' | 'weekday';
   color: 'green' | 'white' | 'red' | 'violet' | 'rose' | 'gold';
@@ -1690,6 +1729,10 @@ export interface PayloadLockedDocument {
         value: number | Hymn;
       } | null)
     | ({
+        relationTo: 'calendar-hymn-sets';
+        value: number | CalendarHymnSet;
+      } | null)
+    | ({
         relationTo: 'mass-moments';
         value: number | MassMoment;
       } | null)
@@ -2248,6 +2291,26 @@ export interface HymnsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar-hymn-sets_select".
+ */
+export interface CalendarHymnSetsSelect<T extends boolean = true> {
+  liturgicalDay?: T;
+  calendarGroup?: T;
+  calendarDayKey?: T;
+  songbookPDFURL?: T;
+  songSet?:
+    | T
+    | {
+        moment?: T;
+        hymn?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "mass-moments_select".
  */
 export interface MassMomentsSelect<T extends boolean = true> {
@@ -2277,6 +2340,7 @@ export interface LiturgicalDaysSelect<T extends boolean = true> {
   liturgicalCalendarKey?: T;
   titleVietnamese?: T;
   titleEnglish?: T;
+  titleWithCycle?: T;
   season?: T;
   rank?: T;
   color?: T;
@@ -3633,6 +3697,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'hymns';
           value: number | Hymn;
+        } | null)
+      | ({
+          relationTo: 'calendar-hymn-sets';
+          value: number | CalendarHymnSet;
         } | null)
       | ({
           relationTo: 'liturgical-days';
