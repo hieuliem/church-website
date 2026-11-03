@@ -24,7 +24,7 @@ export function FindYourPlaceCTA({
   return (
     <aside
       className={cn(
-        'relative isolate overflow-hidden rounded-[2rem] border border-accent/20 bg-primary px-7 py-16 text-center text-primary-foreground shadow-sm sm:px-12 sm:py-20 lg:px-20',
+        'relative isolate overflow-hidden rounded-[2rem] border border-accent/20 bg-primary px-7 py-16 text-center text-primary-foreground shadow-sm dark:bg-[#173f57] sm:px-12 sm:py-20 lg:px-20',
         className,
       )}
       data-find-your-place
@@ -40,7 +40,7 @@ export function FindYourPlaceCTA({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-primary/70"
+        className="pointer-events-none absolute inset-0 -z-10 bg-primary/70 dark:bg-[#173f57]/80"
       />
 
       <div
@@ -68,7 +68,7 @@ export function FindYourPlaceCTA({
       </p>
 
       <Link
-        className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none"
+        className="mt-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transition-none dark:text-[#173f57]"
         href={href}
       >
         {ctaLabel}
