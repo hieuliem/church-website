@@ -61,11 +61,15 @@ export const Hymns: CollectionConfig<'hymns'> = {
     },
     {
       name: 'author',
-      type: 'text',
+      type: 'relationship',
+      relationTo: 'hymn-authors',
+      hasMany: true,
       label: 'Author',
       admin: {
-        description: 'Composer or author of the hymn.',
-        placeholder: 'Enter the author / composer',
+        allowCreate: true,
+        description:
+          'Choose an existing author, or use “Add new” to create another choice. Edit the full list under Liturgy & Calendar → Hymn Authors.',
+        sortOptions: 'sortOrder',
       },
     },
     {

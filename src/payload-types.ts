@@ -78,6 +78,7 @@ export interface Config {
     'event-splashes': EventSplash;
     hymns: Hymn;
     'calendar-hymn-sets': CalendarHymnSet;
+    'hymn-authors': HymnAuthor;
     'mass-moments': MassMoment;
     'liturgical-seasons': LiturgicalSeason;
     'liturgical-days': LiturgicalDay;
@@ -121,6 +122,7 @@ export interface Config {
     'event-splashes': EventSplashesSelect<false> | EventSplashesSelect<true>;
     hymns: HymnsSelect<false> | HymnsSelect<true>;
     'calendar-hymn-sets': CalendarHymnSetsSelect<false> | CalendarHymnSetsSelect<true>;
+    'hymn-authors': HymnAuthorsSelect<false> | HymnAuthorsSelect<true>;
     'mass-moments': MassMomentsSelect<false> | MassMomentsSelect<true>;
     'liturgical-seasons': LiturgicalSeasonsSelect<false> | LiturgicalSeasonsSelect<true>;
     'liturgical-days': LiturgicalDaysSelect<false> | LiturgicalDaysSelect<true>;
@@ -1029,9 +1031,9 @@ export interface Hymn {
    */
   moment: number | MassMoment;
   /**
-   * Composer or author of the hymn.
+   * Choose an existing author, or use “Add new” to create another choice. Edit the full list under Liturgy & Calendar → Hymn Authors.
    */
-  author?: string | null;
+  author?: (number | HymnAuthor)[] | null;
   /**
    * Choose one or more seasons. Edit the full list under Liturgy & Calendar → Liturgical Seasons.
    */
@@ -1055,6 +1057,29 @@ export interface Hymn {
  * via the `definition` "mass-moments".
  */
 export interface MassMoment {
+  id: number;
+  /**
+   * The wording shown in the Hymn form and public listings.
+   */
+  label: string;
+  /**
+   * Optional machine-readable key used by imports and reports. Leave blank to generate it from the label.
+   */
+  value?: string | null;
+  /**
+   * Lower numbers appear first in the Hymn form.
+   */
+  sortOrder: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Editable choices for the Author field on Hymns. Add or rename an author here, or create one directly from a Hymn.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hymn-authors".
+ */
+export interface HymnAuthor {
   id: number;
   /**
    * The wording shown in the Hymn form and public listings.
@@ -1733,6 +1758,10 @@ export interface PayloadLockedDocument {
         value: number | CalendarHymnSet;
       } | null)
     | ({
+        relationTo: 'hymn-authors';
+        value: number | HymnAuthor;
+      } | null)
+    | ({
         relationTo: 'mass-moments';
         value: number | MassMoment;
       } | null)
@@ -2308,6 +2337,17 @@ export interface CalendarHymnSetsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hymn-authors_select".
+ */
+export interface HymnAuthorsSelect<T extends boolean = true> {
+  label?: T;
+  value?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
