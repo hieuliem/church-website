@@ -6,6 +6,7 @@ import { slugifyOptionValue } from '@/utilities/slugifyOptionValue'
 
 type HymnOptionCollectionOptions = {
   description: string
+  labelPlaceholder?: string
   plural: string
   singular: string
   slug: string
@@ -17,6 +18,7 @@ type HymnOptionCollectionOptions = {
  */
 export function createHymnOptionCollection({
   description,
+  labelPlaceholder = 'Nhập lễ · Entrance',
   plural,
   singular,
   slug,
@@ -47,7 +49,7 @@ export function createHymnOptionCollection({
         label: 'Display Label',
         required: true,
         admin: {
-          placeholder: 'Nhập lễ · Entrance',
+          placeholder: labelPlaceholder,
           description: 'The wording shown in the Hymn form and public listings.',
         },
       },

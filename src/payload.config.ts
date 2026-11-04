@@ -10,6 +10,7 @@ import { Bulletins } from './collections/Bulletins'
 import { CalendarHymnSets } from './collections/CalendarHymnSets'
 import { Livestreams } from './collections/Livestreams'
 import { EventSplashes } from './collections/EventSplashes'
+import { HymnAuthors } from './collections/HymnAuthors'
 import { Hymns } from './collections/Hymns'
 import { LiturgicalDays } from './collections/LiturgicalDays'
 import { LiturgicalSeasons } from './collections/LiturgicalSeasons'
@@ -211,6 +212,7 @@ export default buildConfig({
     EventSplashes,
     Hymns,
     CalendarHymnSets,
+    HymnAuthors,
     MassMoments,
     LiturgicalSeasons,
     LiturgicalDays,

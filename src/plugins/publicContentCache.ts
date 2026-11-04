@@ -15,6 +15,7 @@ const publicCollections = new Set([
   'event-splashes',
   'hymns',
   'calendar-hymn-sets',
+  'hymn-authors',
   'mass-moments',
   'liturgical-seasons',
   'liturgical-days',
