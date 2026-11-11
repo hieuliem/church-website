@@ -80,13 +80,10 @@ export function SharedMinistryPage({
             >
               <ArrowLeft className="h-4 w-4" /> Ministries
             </Link>
-            <EditorialEyebrow className="mt-5" tone="inverse">
-              Ministry
-            </EditorialEyebrow>
             <EditorialHeading
               as="h1"
               balance={false}
-              className="mt-3 w-full max-w-full text-pretty text-[clamp(1.9rem,9vw,4rem)] leading-[1.05] [overflow-wrap:anywhere]"
+              className="mt-5 w-full max-w-full text-pretty text-[clamp(1.9rem,9vw,4rem)] leading-[1.05] [overflow-wrap:anywhere]"
               size="display"
               tone="inverse"
             >
@@ -95,7 +92,13 @@ export function SharedMinistryPage({
             {ministry.patronName && (
               <p className="mt-4 font-serif text-xl text-accent">{ministry.patronName}</p>
             )}
-            <p className="mt-3 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">
+            <p
+              className={
+                ministry.calendarGroup === 'seraphim'
+                  ? 'mt-4 max-w-3xl border-l-2 border-amber-300/80 pl-4 font-serif text-xl font-medium italic leading-8 text-amber-200 sm:text-2xl'
+                  : 'mt-3 max-w-2xl text-base leading-7 text-white/80 sm:text-lg'
+              }
+            >
               {ministry.introduction}
             </p>
           </div>
@@ -104,13 +107,13 @@ export function SharedMinistryPage({
 
       {ministry.mission && (
         <section aria-labelledby="ministry-about" className="py-20 sm:py-24">
-          <SiteContainer>
+          <SiteContainer className="max-w-none">
             <SectionHeading
               eyebrow={labels.aboutEyebrow || 'About & Mission'}
               id="ministry-about"
               title={labels.aboutHeading || 'Our life together'}
             />
-            <p className="mt-8 max-w-3xl whitespace-pre-line text-lg leading-8 text-muted-foreground">
+            <p className="mt-8 w-full max-w-none whitespace-pre-line text-lg leading-8 text-muted-foreground">
               {ministry.mission}
             </p>
             {ministry.rehearsalDetails && (

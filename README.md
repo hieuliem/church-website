@@ -130,7 +130,7 @@ The migration container runs before the app starts. Back up PostgreSQL and the `
 
 To roll back application code, revert the problematic commit on a branch and merge that revert to `main`; the normal quality and deployment workflow will then deploy it. Database migrations may require a forward fix, so restore a database backup only as a deliberate recovery action.
 
-For normal local development, `pnpm dev` continues to use PostgreSQL and stores uploads in `public/media` when no Blob token is set.
+For normal local development, `pnpm dev` uses Webpack and PostgreSQL, and stores uploads in `public/media` when no Blob token is set. Payload's automatic schema push is disabled to protect local or production-cloned data; make schema changes through migrations and apply them with `pnpm payload migrate`. To run the local Docker Compose stack on host port 3001, set `APP_PORT=3001`. If host port 5432 is already in use, run it as a separate project with `APP_PORT=3001 POSTGRES_PORT=5433 docker compose -p church-website-local up -d` to publish the app on port 3001 and database on port 5433 while keeping its volumes isolated.
 
 ### Vercel pull request previews
 

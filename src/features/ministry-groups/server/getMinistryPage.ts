@@ -47,7 +47,7 @@ export async function getMinistryPage(
   requestedMonth?: string,
 ): Promise<MinistryPageData | null> {
   const month = resolveMonth(requestedMonth)
-  return readPublicContent(() => loadMinistryPage(slug, month), ['ministry-page', slug, month])
+  return readPublicContent(() => loadMinistryPage(slug, month), ['ministry-page-v5', slug, month])
 }
 
 async function loadMinistryPage(slug: string, month: string): Promise<MinistryPageData | null> {

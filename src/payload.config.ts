@@ -197,6 +197,7 @@ export default buildConfig({
   editor: defaultLexical,
   email: emailAdapter,
   db: postgresAdapter({
+    push: false,
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
