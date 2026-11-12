@@ -99,7 +99,9 @@ export function SharedMinistryPage({
                   : 'mt-3 max-w-2xl text-base leading-7 text-white/80 sm:text-lg'
               }
             >
-              {ministry.introduction}
+              {ministry.calendarGroup === 'seraphim'
+                ? 'Phục Vụ trong Lòng Mến'
+                : ministry.introduction}
             </p>
           </div>
         </SiteContainer>
