@@ -53,6 +53,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Run database migrations
+        run: pnpm payload migrate
+
       - name: Integration tests
         run: pnpm test:int
 
