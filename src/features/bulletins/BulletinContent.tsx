@@ -70,7 +70,7 @@ export function BulletinContent({
     <main>
       <section
         aria-labelledby="bulletins-page-heading"
-        className="relative isolate overflow-hidden bg-primary py-20 text-primary-foreground sm:py-24 lg:py-32"
+        className={`relative isolate overflow-hidden py-20 sm:py-24 lg:py-32 ${bulletinCoverThemes.blue.cover}`}
       >
         <div
           aria-hidden="true"

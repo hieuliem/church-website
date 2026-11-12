@@ -5,8 +5,8 @@ import { getPayload } from 'payload'
 
 import type { LiturgicalDay } from '@/payload-types'
 
-const readingsURL = 'https://ktcgkpv.org/readings/mass-reading'
-const suggestedSongsURL = 'https://tgpsaigon.net/diem-tin/bai-hat-phung-vu-30'
+const readingsURL = 'https://kpv.vn/liturgy/mass-readings'
+const suggestedSongsURL = 'https://thanhnhactgphanoi.org/'
 
 type StarterLiturgicalDay = Pick<
   LiturgicalDay,

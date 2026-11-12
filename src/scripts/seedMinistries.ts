@@ -44,9 +44,14 @@ for (const ministry of ministries) {
       heroImage: matchingMedia.docs[0]?.id,
       introduction:
         ministry.calendarGroup === 'tntt'
-          ? 'Cùng nhau dùng thánh nhạc để phục vụ phụng vụ và đồng hành với đời sống đức tin của giới trẻ.'
-          : 'Cùng nhau dùng thánh nhạc để phục vụ phụng vụ và nâng đỡ đời sống cầu nguyện của cộng đoàn.',
-      mission: `${ministry.title} quy tụ các ca viên để cầu nguyện, tập hát và phục vụ Thánh lễ trong tinh thần hiệp nhất.`,
+          ? 'Cùng nhau dùng thánh nhạc phụng vụ để phục vụ và đồng hành với đời sống đức tin của giới trẻ.'
+          : ministry.calendarGroup === 'seraphim'
+            ? 'Phục Vụ trong Lòng Mến'
+            : 'Cùng nhau dùng thánh nhạc phụng vụ để phục vụ phụng vụ và nâng đỡ đời sống cầu nguyện của cộng đoàn.',
+      mission:
+        ministry.calendarGroup === 'seraphim'
+          ? 'Cùng nhau, qua thánh nhạc trong Phụng Vụ, tôn vinh Chúa và phục vụ đời sống cầu nguyện của cộng đoàn.'
+          : `${ministry.title} quy tụ các ca viên để cầu nguyện, tập hát và phục vụ Thánh lễ trong tinh thần hiệp nhất.`,
       _status: 'published',
     },
   })
