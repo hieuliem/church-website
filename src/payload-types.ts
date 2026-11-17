@@ -1137,7 +1137,12 @@ export interface CalendarHymnSet {
   calendarGroup: 'parish' | 'vsl' | 'tntt' | 'seraphim' | 'ave-maria' | 'teresa' | 'ocia';
   calendarDayKey?: string | null;
   /**
-   * Optional link to this group’s songbook for the celebration.
+   * Optional merged PDF filename. Re-merging replaces the generated Media file.
+   */
+  songbookFilename?: string | null;
+  googleDriveFolder?: string | null;
+  /**
+   * Public link to the current group songbook. This is updated after each successful merge.
    */
   songbookPDFURL?: string | null;
   /**
@@ -2326,6 +2331,8 @@ export interface CalendarHymnSetsSelect<T extends boolean = true> {
   liturgicalDay?: T;
   calendarGroup?: T;
   calendarDayKey?: T;
+  songbookFilename?: T;
+  googleDriveFolder?: T;
   songbookPDFURL?: T;
   songSet?:
     | T

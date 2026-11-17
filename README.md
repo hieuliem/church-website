@@ -103,6 +103,10 @@ The app can run on a Linux server with Docker Compose instead of Vercel. Compose
    Compose runs committed Payload migrations in a short-lived container before starting the app. Check startup with `docker compose --env-file .env.production -f docker-compose.prod.yml logs -f migrate app`.
 6. Create the first administrator at `/admin`, then configure the Contact Page recipients in Payload Admin.
 
+### Merged group songbooks
+
+Calendar Hymn Sets can store an optional songbook filename. Combining the selected hymns creates a PDF in Media storage and updates the Group Songbook PDF link. Re-merging replaces the previously generated Media file for that song set.
+
 ### Automatic production deployment
 
 The GitHub Actions workflow runs quality checks for pull requests and pushes to `main`. After the checks pass on `main`, it can deploy the exact tested commit to the GMKtec using a self-hosted GitHub Actions runner. Pull requests never run on the production runner.
@@ -116,6 +120,14 @@ To enable the deployment job:
 5. Protect `main` with pull requests and required CI checks. Only merge reviewed changes: the production runner has access to Docker and can modify the live stack.
 
 The workflow deploys only after the `quality` job passes on a push to `main`. It refuses to deploy if the server checkout has local changes or if its commit does not match the tested GitHub commit. Deployments are serialized. The first deployment can also be started manually with the command below.
+
+### Operations Dashboard
+
+The administrator-only Operations Dashboard is available at `/admin/operations`. It brings together the live-site check, monitored production containers, recent `main` commits and Actions runs, open pull requests, and Vercel preview links. It is read-only; CI, GitHub, and Vercel remain the sources of truth for changes and deployments.
+
+To enable private-repository details, create a fine-grained GitHub token restricted to this repository with **read-only** permissions for Actions, Checks, Contents, Issues, and Pull requests. Add it as `GITHUB_READ_TOKEN` in `.env.production`; optionally set `OPERATIONS_GITHUB_REPOSITORY` if the repository name changes. Never commit the token. Recreate the production app container after changing its environment.
+
+Container status is collected by an internal monitor. The app receives only sanitized names, states, and health values. The Docker socket proxy and monitor have no published host ports; the app is not connected to the Docker socket network.
 
 ### Manual update and rollback
 

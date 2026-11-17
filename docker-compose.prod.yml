@@ -29,12 +29,28 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-church_website}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-church_website}
     volumes:
       - media_data:/app/public/media
+    labels:
+      com.church-website.monitor: "true"
+      com.church-website.monitor-name: Application
+    networks:
+      - default
+      - operations
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
     command: node server.js
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   postgres:
     image: postgres:17-alpine
@@ -45,6 +61,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    labels:
+      com.church-website.monitor: "true"
+      com.church-website.monitor-name: Database
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -57,9 +76,60 @@ services:
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    labels:
+      com.church-website.monitor: "true"
+      com.church-website.monitor-name: Cloudflare Tunnel
     depends_on:
       - app
+
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker_control
+
+  docker-status:
+    build:
+      context: .
+      dockerfile: ops/docker-status/Dockerfile
+    restart: unless-stopped
+    environment:
+      DOCKER_API_URL: http://docker-socket-proxy:2375
+      PORT: 3031
+    expose:
+      - "3031"
+    networks:
+      - docker_control
+      - operations
+    depends_on:
+      - docker-socket-proxy
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3031/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
 
 volumes:
   postgres_data:
   media_data:
+
+networks:
+  operations:
+    internal: true
+  docker_control:
+    internal: true

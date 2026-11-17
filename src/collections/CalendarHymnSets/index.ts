@@ -9,6 +9,7 @@ import {
   hideUnless,
 } from '@/access/roles'
 import { CALENDAR_GROUP_OPTIONS } from '@/features/calendar/calendarGroups'
+import { mergeSongbookEndpoint } from './mergeSongbook'
 
 export function resolveCalendarHymnSetGroup(
   requestedGroup: string | null | undefined,
@@ -57,6 +58,7 @@ export const CalendarHymnSets: CollectionConfig<'calendar-hymn-sets'> = {
     read: canReadCalendarHymnSets,
     update: canManageCalendarHymnSets,
   },
+  endpoints: [mergeSongbookEndpoint],
   defaultSort: 'calendarDayKey',
   fields: [
     {
@@ -89,12 +91,38 @@ export const CalendarHymnSets: CollectionConfig<'calendar-hymn-sets'> = {
       },
     },
     {
+      name: 'songbookFilename',
+      type: 'text',
+      label: 'Songbook PDF Filename',
+      admin: {
+        description: 'Optional merged PDF filename. Re-merging replaces the generated Media file.',
+        placeholder: 'seraphim-songbook.pdf',
+      },
+    },
+    {
+      name: 'googleDriveFolder',
+      type: 'text',
+      admin: {
+        hidden: true,
+      },
+    },
+    {
       name: 'songbookPDFURL',
       type: 'text',
       label: 'Group Songbook PDF',
       admin: {
-        description: 'Optional link to this group’s songbook for the celebration.',
-        placeholder: 'https://drive.google.com/file/d/.../view',
+        description:
+          'Public link to the current group songbook. This is updated after each successful merge.',
+        placeholder: 'https://example.com/media/songbook.pdf',
+      },
+    },
+    {
+      name: 'songbookPDFActions',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/admin/calendar-hymn-sets/MergeGroupSongbook#MergeGroupSongbook',
+        },
       },
     },
     {

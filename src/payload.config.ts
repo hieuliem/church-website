@@ -110,6 +110,7 @@ export default buildConfig({
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeDashboard: [
+        '/admin/operations/OperationsDashboardCard#OperationsDashboardCard',
         '/admin/dashboard/BroadcastCenterCard#BroadcastCenterCard',
         '/admin/dashboard/CalendarReportsCard#CalendarReportsCard',
         '/admin/dashboard/VSLAssistedRegistrationCard#VSLAssistedRegistrationCard',
@@ -117,6 +118,15 @@ export default buildConfig({
         '/admin/dashboard/SchoolDataExchangeCard#SchoolDataExchangeCard',
       ],
       views: {
+        operations: {
+          Component: '/admin/operations/OperationsDashboard#OperationsDashboard',
+          path: '/operations',
+          exact: true,
+          meta: {
+            title: 'Operations Dashboard',
+            description: 'Read-only production, container, workflow, and preview status.',
+          },
+        },
         broadcastCenter: {
           Component: '/admin/broadcast-center/BroadcastCenter#BroadcastCenter',
           path: '/broadcast-center',
