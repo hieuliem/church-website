@@ -75,6 +75,7 @@ export const canCreateMedia = roleAccess([
   'calendar-contributor',
   'contributor',
   'group-manager',
+  'hymns-manager',
 ])
 export const canUpdateMedia = roleAccess(['administrator', 'editor', 'calendar-manager'])
 export const canDeleteMedia = canManageSiteContent
