@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { syncKPVReadingsEndpoint } from '@/collections/LiturgicalDays/endpoints/syncKPVReadings'
 import { extractKPVReferences, getKPVDayMetadata } from '@/features/calendar/lib/kpvReadings'
 
 describe('KPV reading sync', () => {
@@ -58,4 +59,121 @@ describe('KPV reading sync', () => {
     )
     expect(feast).toMatchObject({ calendarKey: 'nativity-of-mary', cycle: 'proper', rank: 'feast' })
   })
+
+  it('gets a web token and refreshes an existing KPV day', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2027-01-03T17:00:00Z'))
+
+    const sample = {
+      accessWindow: { from: '2027-01-03', to: '2027-01-03' },
+      primary: {
+        celebrationCode: 'epiphany',
+        celebration: {
+          code: 'epiphany',
+          color: 'white',
+          name: 'Lễ Chúa Hiển Linh',
+          rank: 'solemnity',
+        },
+        setCode: 'epiphany',
+        templates: [
+          {
+            isDefault: true,
+            units: [
+              {
+                options: [
+                  {
+                    isDefault: true,
+                    contents: {
+                      'reading/1': { ref: 'Is 60,1-6' },
+                      'responsorial_psalm/1': { ref: 'Tv 71,1-2' },
+                      'gospel/1': { ref: 'Mt 2,1-12' },
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    }
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url === 'https://kpv.vn/api/web-token') {
+        return Response.json({ token: 'test-web-token' })
+      }
+      if (url.includes('mass-readings')) {
+        return Response.json(sample)
+      }
+      if (url.includes('/day?')) {
+        return Response.json({
+          season: 'christmas',
+          seasonWeek: 1,
+          weekday: 0,
+          temporalDay: { code: 'epiphany' },
+        })
+      }
+      throw new Error(`Unexpected URL: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const payload = {
+      create: vi.fn().mockResolvedValue({}),
+      find: vi
+        .fn()
+        .mockResolvedValueOnce({ docs: [{ id: 42 }] })
+        .mockResolvedValueOnce({ docs: [] }),
+      logger: { error: vi.fn() },
+      update: vi.fn().mockResolvedValue({}),
+    }
+    const handler = syncKPVReadingsEndpoint.handler as (
+      req: never,
+    ) => Promise<Response>
+    const response = await handler({
+      payload,
+      user: { collection: 'users', role: 'administrator' },
+    } as never)
+    const body = (await response.json()) as { daysCreated: number; referencesCreated: number }
+
+    expect(response.status).toBe(200)
+    expect(body).toMatchObject({ daysCreated: 0, referencesCreated: 1 })
+    expect(payload.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'liturgical-days',
+        id: 42,
+        data: expect.objectContaining({
+          liturgicalCalendarKey: 'epiphany',
+          titleVietnamese: 'Lễ Chúa Hiển Linh',
+        }),
+      }),
+    )
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      'https://kpv.vn/api/web-token',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Origin: 'https://kpv.vn',
+          Referer: 'https://kpv.vn/liturgy/mass-readings',
+        }),
+      }),
+    )
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      'https://kpv.vn/api/liturgical/mass-readings?date=2027-01-03&profile=VIETNAM_SOUTH',
+      expect.objectContaining({
+        headers: { 'x-kpv-web': 'test-web-token' },
+      }),
+    )
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      3,
+      'https://kpv.vn/api/liturgical/day?date=2027-01-03&profile=VIETNAM_SOUTH',
+      expect.objectContaining({
+        headers: { 'x-kpv-web': 'test-web-token' },
+      }),
+    )
+  })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })

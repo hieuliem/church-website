@@ -10,6 +10,9 @@ import {
 import { getPayloadDateOnlyValue } from '@/features/calendar/lib/liturgicalCycleGenerator'
 
 const KPV_API = 'https://kpv.vn/api/liturgical'
+const KPV_ORIGIN = 'https://kpv.vn'
+const KPV_REFERER = `${KPV_ORIGIN}/liturgy/mass-readings`
+const KPV_WEB_TOKEN_API = `${KPV_ORIGIN}/api/web-token`
 const PROFILE = 'VIETNAM_SOUTH'
 
 function datesBetween(from: string, to: string) {
@@ -23,10 +26,45 @@ function datesBetween(from: string, to: string) {
   return dates
 }
 
-async function getJSON<T>(path: string): Promise<T> {
-  const response = await fetch(`${KPV_API}/${path}`, { signal: AbortSignal.timeout(15_000) })
-  if (!response.ok) throw new Error(`KPV returned ${response.status}.`)
-  return response.json() as Promise<T>
+async function getKPVWebToken(): Promise<string> {
+  const response = await fetch(KPV_WEB_TOKEN_API, {
+    headers: {
+      Origin: KPV_ORIGIN,
+      Referer: KPV_REFERER,
+      'Sec-Fetch-Dest': 'empty',
+      'Sec-Fetch-Mode': 'cors',
+      'Sec-Fetch-Site': 'same-origin',
+    },
+    signal: AbortSignal.timeout(15_000),
+  })
+  if (!response.ok) throw new Error(`KPV web-token returned ${response.status}.`)
+
+  const body = (await response.json()) as { token?: string }
+  if (!body.token) throw new Error('KPV did not return a web token.')
+  return body.token
+}
+
+async function createKPVJSONFetcher() {
+  let webToken = await getKPVWebToken()
+
+  return async function getKPVJSON<T>(path: string): Promise<T> {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await fetch(`${KPV_API}/${path}`, {
+        headers: { 'x-kpv-web': webToken },
+        signal: AbortSignal.timeout(15_000),
+      })
+      if (response.ok) return response.json() as Promise<T>
+
+      if (response.status === 401 && attempt === 0) {
+        webToken = await getKPVWebToken()
+        continue
+      }
+
+      throw new Error(`KPV returned ${response.status}.`)
+    }
+
+    throw new Error('KPV web-token retry failed.')
+  }
 }
 
 export const syncKPVReadingsEndpoint: Endpoint = {
@@ -49,10 +87,11 @@ export const syncKPVReadingsEndpoint: Endpoint = {
     }
 
     try {
+      const getKPVJSON = await createKPVJSONFetcher()
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(
         new Date(),
       )
-      const sample = await getJSON<KPVMassReadings>(
+      const sample = await getKPVJSON<KPVMassReadings>(
         `mass-readings?date=${today}&profile=${PROFILE}`,
       )
       const from = sample.accessWindow?.from
@@ -69,8 +108,10 @@ export const syncKPVReadingsEndpoint: Endpoint = {
           const [mass, day] = await Promise.all([
             date === today
               ? sample
-              : getJSON<KPVMassReadings>(`mass-readings?date=${date}&profile=${PROFILE}`),
-            getJSON<KPVDay>(`day?date=${date}&profile=${PROFILE}`),
+              : getKPVJSON<KPVMassReadings>(
+                  `mass-readings?date=${date}&profile=${PROFILE}`,
+                ),
+            getKPVJSON<KPVDay>(`day?date=${date}&profile=${PROFILE}`),
           ])
           const references = extractKPVReferences(mass)
           if (!references) throw new Error('No primary reading references returned.')
@@ -87,24 +128,32 @@ export const syncKPVReadingsEndpoint: Endpoint = {
               },
             },
           })
-          if (!existingDays.docs[0]) {
+          const liturgicalDayData = {
+            date: getPayloadDateOnlyValue(date),
+            liturgicalCalendarKey: metadata.calendarKey,
+            titleVietnamese: metadata.title,
+            season: metadata.season,
+            rank: metadata.rank,
+            color: metadata.color,
+            sundayCycle: metadata.sundayCycle,
+            weekdayCycle: metadata.weekdayCycle,
+            readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
+            _status: 'published' as const,
+          }
+          if (existingDays.docs[0]) {
+            await req.payload.update({
+              collection: 'liturgical-days',
+              id: existingDays.docs[0].id,
+              overrideAccess: true,
+              data: liturgicalDayData,
+            })
+          } else {
             await req.payload.create({
               collection: 'liturgical-days',
               context: { disableRevalidate: true },
               draft: false,
               overrideAccess: true,
-              data: {
-                date: getPayloadDateOnlyValue(date),
-                liturgicalCalendarKey: metadata.calendarKey,
-                titleVietnamese: metadata.title,
-                season: metadata.season,
-                rank: metadata.rank,
-                color: metadata.color,
-                sundayCycle: metadata.sundayCycle,
-                weekdayCycle: metadata.weekdayCycle,
-                readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
-                _status: 'published',
-              },
+              data: liturgicalDayData,
             })
             daysCreated += 1
           }
