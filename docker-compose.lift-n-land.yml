@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: church_website
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LIFT_DB_PASSWORD:?Set LIFT_DB_PASSWORD in .env.lift-n-land}
+    ports:
+      - "${LIFT_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - lift_n_land_postgres:/var/lib/postgresql/data
+      # SQL files here run once, in filename order, when the data volume is first created.
+      - ./lift-n-land/initial-data:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d church_website"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /workspace
+    command: sh -c "corepack enable && corepack prepare pnpm@12.16.1 --activate && pnpm install --frozen-lockfile && pnpm dev -- --hostname 0.0.0.0"
+    ports:
+      - "${LIFT_APP_PORT:-3000}:3000"
+    volumes:
+      - .:/workspace
+      - lift_n_land_node_modules:/workspace/node_modules
+      - lift_n_land_media:/workspace/public/media
+    env_file:
+      - .env.lift-n-land
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:${LIFT_DB_PASSWORD}@postgres:5432/church_website
+      NEXT_PUBLIC_SERVER_URL: ${LIFT_SERVER_URL:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  lift_n_land_postgres:
+  lift_n_land_node_modules:
+  lift_n_land_media:

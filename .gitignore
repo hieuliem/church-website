@@ -4,6 +4,7 @@ node_modules
 .DS_Store
 .env
 .env.production
+.env.lift-n-land
 .env*.local
 .next
 next-env.d.ts
