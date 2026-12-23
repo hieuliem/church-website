@@ -19,10 +19,10 @@ services:
       retries: 12
 
   app:
-    image: node:22-alpine
+    image: node:22.17.0-alpine
     restart: unless-stopped
     working_dir: /workspace
-    command: sh -c "corepack enable && corepack prepare pnpm@12.16.1 --activate && pnpm install --frozen-lockfile && pnpm dev -- --hostname 0.0.0.0"
+    command: sh -c "npm install --global pnpm@12.16.1 && pnpm install --frozen-lockfile && pnpm payload migrate && pnpm dev --hostname 0.0.0.0"
     ports:
       - "${LIFT_APP_PORT:-3000}:3000"
     volumes:
@@ -38,6 +38,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
 
 volumes:
   lift_n_land_postgres:
