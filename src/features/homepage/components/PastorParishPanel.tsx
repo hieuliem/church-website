@@ -4,17 +4,20 @@ import { ParishInformationTabs } from '@/features/parish-information'
 import { filterActiveAnnouncements } from '@/features/parish-information/lib/filterActiveAnnouncements'
 import { isDeathNoticeActive } from '@/features/parish-information/lib/isDeathNoticeActive'
 import { PastorWelcomeCard } from '@/features/pastor'
+import { VaticanNewsSection } from '@/features/vatican-news'
 import { SiteContainer } from '@/shared/components'
 import { FormationCarousel } from './FormationCarousel'
 import { resolveFormationCarousel } from '../lib/resolveFormationCarousel'
 
 type PastorWelcomeData = Homepage['pastorWelcome']
 type ParishInformationData = Homepage['parishInformation']
+type VaticanNewsData = Homepage['vaticanNews']
 type FormationCarouselData = Homepage['formationCarousel']
 
 type PastorParishPanelProps = {
   pastor?: PastorWelcomeData | null
   parishInformation?: ParishInformationData | null
+  vaticanNews?: VaticanNewsData | null
   formationCarousel?: FormationCarouselData | null
   latestBulletin?: FolderBulletin | null
 }
@@ -22,6 +25,7 @@ type PastorParishPanelProps = {
 export async function PastorParishPanel({
   pastor,
   parishInformation,
+  vaticanNews,
   formationCarousel,
   latestBulletin,
 }: PastorParishPanelProps) {
@@ -91,6 +95,8 @@ export async function PastorParishPanel({
             />
           )}
         </div>
+
+        <VaticanNewsSection data={vaticanNews} />
 
         <FormationCarousel data={resolvedFormationCarousel} />
       </SiteContainer>
