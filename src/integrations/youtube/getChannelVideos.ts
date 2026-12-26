@@ -40,6 +40,9 @@ export function mapYouTubeVideo(video: YouTubeVideoResource): YouTubeChannelVide
     scheduledEndTime: live?.scheduledEndTime ?? null,
     actualStartTime: live?.actualStartTime ?? null,
     actualEndTime: live?.actualEndTime ?? null,
+
+    liveBroadcastContent: video.snippet.liveBroadcastContent ?? null,
+    concurrentViewers: live?.concurrentViewers ?? null,
   }
 }
 

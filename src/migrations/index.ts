@@ -42,6 +42,9 @@ import * as migration_20261103_150000_liturgical_day_cycle_title from './2026110
 import * as migration_20261103_164800_calendar_hymn_set_draft_fields from './20261103_164800_calendar_hymn_set_draft_fields'
 import * as migration_20261103_190500_hymn_authors_relationship from './20261103_190500_hymn_authors_relationship'
 import * as migration_20261117_070000_group_songbook_drive from './20261117_070000_group_songbook_drive'
+import * as migration_20261225_160000_homepage_vatican_news from './20261225_160000_homepage_vatican_news'
+import * as migration_20261225_170000_homepage_vatican_news_collaborations from './20261225_170000_homepage_vatican_news_collaborations'
+import * as migration_20261225_210000_homepage_vatican_news_featured_schedule from './20261225_210000_homepage_vatican_news_featured_schedule'
 
 export const migrations = [
   {
@@ -263,5 +266,20 @@ export const migrations = [
     up: migration_20261117_070000_group_songbook_drive.up,
     down: migration_20261117_070000_group_songbook_drive.down,
     name: '20261117_070000_group_songbook_drive',
+  },
+  {
+    up: migration_20261225_160000_homepage_vatican_news.up,
+    down: migration_20261225_160000_homepage_vatican_news.down,
+    name: '20261225_160000_homepage_vatican_news',
+  },
+  {
+    up: migration_20261225_170000_homepage_vatican_news_collaborations.up,
+    down: migration_20261225_170000_homepage_vatican_news_collaborations.down,
+    name: '20261225_170000_homepage_vatican_news_collaborations',
+  },
+  {
+    up: migration_20261225_210000_homepage_vatican_news_featured_schedule.up,
+    down: migration_20261225_210000_homepage_vatican_news_featured_schedule.down,
+    name: '20261225_210000_homepage_vatican_news_featured_schedule',
   },
 ]

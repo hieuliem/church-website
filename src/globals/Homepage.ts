@@ -4,6 +4,7 @@ import { livestreamField } from './Homepage/fields/livestream'
 import { heroField } from './Homepage/fields/hero'
 import { pastorWelcomeField } from './Homepage/fields/pastorWelcome'
 import { parishInformation } from './Homepage/fields/parishInformation'
+import { vaticanNewsField } from './Homepage/fields/vaticanNews'
 import { formationCarouselField } from './Homepage/fields/formationCarousel'
 import { featuredArticleField } from './Homepage/fields/featuredArticle'
 import { communityField } from './Homepage/fields/community'
@@ -47,6 +48,7 @@ export const Homepage: GlobalConfig = {
     homepageSection('Hero Section', heroField),
     homepageSection('Pastor Welcome', pastorWelcomeField),
     homepageSection('Parish Information', parishInformation),
+    homepageSection('Vatican News', vaticanNewsField),
     homepageSection('Weekly Faith Formation Carousel', formationCarouselField),
     homepageSection('Featured Parish Article', featuredArticleField),
     homepageSection('Community in Action', communityField),

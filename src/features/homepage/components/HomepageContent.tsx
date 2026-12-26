@@ -23,6 +23,7 @@ export async function HomepageContent() {
       <PastorParishPanel
         pastor={homepage.pastorWelcome}
         parishInformation={homepage.parishInformation}
+        vaticanNews={homepage.vaticanNews}
         formationCarousel={homepage.formationCarousel}
         latestBulletin={bulletins[0]}
       />

@@ -3144,6 +3144,40 @@ export interface Homepage {
       pdf?: (number | null) | Media;
     };
   };
+  vaticanNews?: {
+    enabled?: boolean | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+    description?: string | null;
+    /**
+     * Tab label shown when a Featured YouTube URL or video ID is set below.
+     */
+    featuredTabLabel?: string | null;
+    /**
+     * Optional. Paste a YouTube URL or 11-character video ID to show a Featured tab displayed like Live now. Leave blank to hide the Featured tab.
+     */
+    featuredYoutubeUrl?: string | null;
+    /**
+     * Optional. Leave blank to display immediately.
+     */
+    featuredStartsAt?: string | null;
+    /**
+     * Optional. Automatically hides the Featured tab at this date and time while keeping it saved here.
+     */
+    featuredEndsAt?: string | null;
+    /**
+     * Optional override. Leave blank to use the title from YouTube.
+     */
+    featuredTitle?: string | null;
+    /**
+     * Optional override. Leave blank to use the description from YouTube.
+     */
+    featuredDescription?: string | null;
+    /**
+     * Optional. Paste a permanent YouTube playlist URL/ID (PL... or UU...) or individual YouTube video URLs/IDs (one per line or comma-separated) to show a Collaborations row below Recent broadcasts. Temporary "Play all" (TLGG...) links are not supported by YouTube API.
+     */
+    collaborationsYoutubePlaylist?: string | null;
+  };
   formationCarousel?: {
     enabled?: boolean | null;
     eyebrow?: string | null;
@@ -3545,6 +3579,21 @@ export interface HomepageSelect<T extends boolean = true> {
               image?: T;
               pdf?: T;
             };
+      };
+  vaticanNews?:
+    | T
+    | {
+        enabled?: T;
+        eyebrow?: T;
+        heading?: T;
+        description?: T;
+        featuredTabLabel?: T;
+        featuredYoutubeUrl?: T;
+        featuredStartsAt?: T;
+        featuredEndsAt?: T;
+        featuredTitle?: T;
+        featuredDescription?: T;
+        collaborationsYoutubePlaylist?: T;
       };
   formationCarousel?:
     | T

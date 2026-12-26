@@ -19,13 +19,19 @@ export class YouTubeAPIError extends Error {
   }
 }
 
-export function getYouTubeConfiguration() {
+export function getYouTubeAPIKey(): string {
   const apiKey = process.env.YOUTUBE_API_KEY
-  const channelId = process.env.YOUTUBE_CHANNEL_ID
 
   if (!apiKey) {
     throw new YouTubeConfigurationError('YOUTUBE_API_KEY is not configured.')
   }
+
+  return apiKey
+}
+
+export function getYouTubeConfiguration() {
+  const apiKey = getYouTubeAPIKey()
+  const channelId = process.env.YOUTUBE_CHANNEL_ID
 
   if (!channelId) {
     throw new YouTubeConfigurationError('YOUTUBE_CHANNEL_ID is not configured.')
@@ -47,7 +53,7 @@ export async function fetchYouTubeAPI<T>(
   parameters: Record<string, string>,
   options: YouTubeFetchOptions = {},
 ): Promise<T> {
-  const { apiKey } = getYouTubeConfiguration()
+  const apiKey = getYouTubeAPIKey()
 
   const searchParams = new URLSearchParams({
     ...parameters,

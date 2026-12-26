@@ -15,10 +15,28 @@ export type YouTubeThumbnails = {
 export type YouTubeChannelListResponse = {
   items?: Array<{
     id?: string
+    snippet?: {
+      title?: string
+      customUrl?: string
+      description?: string
+    }
     contentDetails?: {
       relatedPlaylists?: {
         uploads?: string
       }
+    }
+  }>
+}
+
+export type YouTubeSearchListResponse = {
+  items?: Array<{
+    id?: {
+      kind?: string
+      videoId?: string
+    }
+    snippet?: {
+      title?: string
+      liveBroadcastContent?: 'live' | 'upcoming' | 'none'
     }
   }>
 }
@@ -47,6 +65,7 @@ export type YouTubeVideoResource = {
     title?: string
     description?: string
     publishedAt?: string
+    liveBroadcastContent?: 'live' | 'upcoming' | 'none'
     thumbnails?: YouTubeThumbnails
   }
 
@@ -64,6 +83,7 @@ export type YouTubeVideoResource = {
     scheduledStartTime?: string
     scheduledEndTime?: string
     activeLiveChatId?: string
+    concurrentViewers?: string
   }
 }
 
@@ -84,4 +104,7 @@ export type YouTubeChannelVideo = {
   scheduledEndTime: string | null
   actualStartTime: string | null
   actualEndTime: string | null
+
+  liveBroadcastContent?: 'live' | 'upcoming' | 'none' | null
+  concurrentViewers?: string | null
 }
