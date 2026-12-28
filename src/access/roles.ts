@@ -59,7 +59,7 @@ export const canEditCalendar = roleAccess([
   'calendar-contributor',
 ])
 export const canManageCalendarOrPublished: Access = ({ req }) =>
-  hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor'])
+  hasRole(req.user, ['administrator', 'calendar-manager', 'calendar-contributor', 'hymns-manager'])
     ? true
     : { _status: { equals: 'published' } }
 export const canContributeContent = roleAccess(['administrator', 'editor', 'contributor'])

@@ -20,6 +20,7 @@ import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { ImportDriveMP3 as ImportDriveMP3_ed5624a5129eba3f1aff2c5fc643352a } from '../../../admin/hymns/ImportDriveMP3'
 import { MergeGroupSongbook as MergeGroupSongbook_27a1eee110942ff26d74eba09443199f } from '../../../admin/calendar-hymn-sets/MergeGroupSongbook'
 import { LiturgicalCycleGenerator as LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d } from '../../../admin/liturgical-cycle/LiturgicalCycleGenerator'
 import { KPVReadingsSync as KPVReadingsSync_e2cbca2317c4108f685ffd0249d19bd3 } from '../../../admin/liturgical-cycle/KPVReadingsSync'
@@ -70,6 +71,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "/admin/hymns/ImportDriveMP3#ImportDriveMP3": ImportDriveMP3_ed5624a5129eba3f1aff2c5fc643352a,
   "/admin/calendar-hymn-sets/MergeGroupSongbook#MergeGroupSongbook": MergeGroupSongbook_27a1eee110942ff26d74eba09443199f,
   "/admin/liturgical-cycle/LiturgicalCycleGenerator#LiturgicalCycleGenerator": LiturgicalCycleGenerator_05899b37fe9175e5af9e55fd267b3d0d,
   "/admin/liturgical-cycle/KPVReadingsSync#KPVReadingsSync": KPVReadingsSync_e2cbca2317c4108f685ffd0249d19bd3,

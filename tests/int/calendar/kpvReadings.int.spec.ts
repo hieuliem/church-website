@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { syncKPVReadingsEndpoint } from '@/collections/LiturgicalDays/endpoints/syncKPVReadings'
-import { extractKPVReferences, getKPVDayMetadata } from '@/features/calendar/lib/kpvReadings'
+import {
+  buildKPVLiturgicalDayData,
+  extractKPVReferences,
+  getKPVDayMetadata,
+  getLiturgicalCyclesForDate,
+} from '@/features/calendar/lib/kpvReadings'
 
 describe('KPV reading sync', () => {
   it('extracts citations in liturgical order', () => {
@@ -170,6 +175,81 @@ describe('KPV reading sync', () => {
         headers: { 'x-kpv-web': 'test-web-token' },
       }),
     )
+  })
+
+  it('derives liturgical cycles from date and preserves existing celebration titles and cycles on KPV sync', () => {
+    expect(getLiturgicalCyclesForDate('2026-01-01')).toEqual({
+      liturgicalYear: 2026,
+      sundayCycle: 'a',
+      weekdayCycle: 'ii',
+    })
+    expect(getLiturgicalCyclesForDate('2026-11-29')).toEqual({
+      liturgicalYear: 2027,
+      sundayCycle: 'b',
+      weekdayCycle: 'i',
+    })
+    expect(getLiturgicalCyclesForDate('2027-01-01')).toEqual({
+      liturgicalYear: 2027,
+      sundayCycle: 'b',
+      weekdayCycle: 'i',
+    })
+    expect(getLiturgicalCyclesForDate('2028-01-01')).toEqual({
+      liturgicalYear: 2028,
+      sundayCycle: 'c',
+      weekdayCycle: 'ii',
+    })
+
+    const metadata = getKPVDayMetadata(
+      { season: 'christmas', seasonWeek: 1, weekday: 5 },
+      {
+        primary: {
+          celebrationCode: 'mary-mother-of-god',
+          celebration: {
+            code: 'mary-mother-of-god',
+            color: 'white',
+            name: 'Thánh Ma‑ri‑a, Đức Mẹ Chúa Trời',
+            rank: 'solemnity',
+          },
+          setCode: 'mary-mother-of-god',
+        },
+      },
+    )
+
+    const updated = buildKPVLiturgicalDayData({
+      date: '2027-01-01',
+      dateValue: '2027-01-01T12:00:00.000Z',
+      existing: {
+        liturgicalCalendarKey: 'mary_mother_of_god',
+        titleVietnamese: 'Lễ Đức Maria, Mẹ Thiên Chúa',
+        season: 'christmas',
+        rank: 'solemnity',
+        color: 'white',
+        sundayCycle: 'b',
+        weekdayCycle: 'i',
+      },
+      metadata,
+    })
+
+    expect(updated).toMatchObject({
+      liturgicalCalendarKey: 'mary_mother_of_god',
+      titleVietnamese: 'Lễ Đức Maria, Mẹ Thiên Chúa',
+      sundayCycle: 'b',
+      weekdayCycle: 'i',
+      readingsURL: 'https://kpv.vn/liturgy/mass-readings?date=2027-01-01&mass=primary',
+      _status: 'published',
+    })
+
+    const created = buildKPVLiturgicalDayData({
+      date: '2027-01-01',
+      dateValue: '2027-01-01T12:00:00.000Z',
+      existing: null,
+      metadata,
+    })
+
+    expect(created).toMatchObject({
+      sundayCycle: 'b',
+      weekdayCycle: 'i',
+    })
   })
 })
 

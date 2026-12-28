@@ -1023,6 +1023,10 @@ export interface Hymn {
   id: number;
   title: string;
   /**
+   * Optional friendly URL for the Practice page (e.g. "me-thien-chua" → /hymns/me-thien-chua). Leave blank to fall back to /hymns/[id].
+   */
+  alias?: string | null;
+  /**
    * The first line of the first verse, kept as a brief short sentence. Often a refrain or introductory line.
    */
   firstBriefVerse: string;
@@ -1043,7 +1047,11 @@ export interface Hymn {
    */
   pdf?: (number | null) | Media;
   /**
-   * Optional link to an MP3 recording. It will appear beside the song title, before the PDF link.
+   * Recommended. Upload the MP3 recording to Media for reliable inline playback in all browsers (including Safari and mobile).
+   */
+  mp3?: (number | null) | Media;
+  /**
+   * Optional fallback external audio URL, YouTube link (plays in an embedded player), or Google Drive link (use Import MP3 from Google Drive below to store it in Media).
    */
   mp3URL?: string | null;
   updatedAt: string;
@@ -2313,11 +2321,13 @@ export interface EventSplashesSelect<T extends boolean = true> {
  */
 export interface HymnsSelect<T extends boolean = true> {
   title?: T;
+  alias?: T;
   firstBriefVerse?: T;
   moment?: T;
   author?: T;
   suggestedSeason?: T;
   pdf?: T;
+  mp3?: T;
   mp3URL?: T;
   updatedAt?: T;
   createdAt?: T;

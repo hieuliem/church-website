@@ -2,6 +2,7 @@ import type { Endpoint } from 'payload'
 
 import { canUseCalendarTools } from '@/access/roles'
 import {
+  buildKPVLiturgicalDayData,
   extractKPVReferences,
   getKPVDayMetadata,
   type KPVDay,
@@ -128,22 +129,17 @@ export const syncKPVReadingsEndpoint: Endpoint = {
               },
             },
           })
-          const liturgicalDayData = {
-            date: getPayloadDateOnlyValue(date),
-            liturgicalCalendarKey: metadata.calendarKey,
-            titleVietnamese: metadata.title,
-            season: metadata.season,
-            rank: metadata.rank,
-            color: metadata.color,
-            sundayCycle: metadata.sundayCycle,
-            weekdayCycle: metadata.weekdayCycle,
-            readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
-            _status: 'published' as const,
-          }
-          if (existingDays.docs[0]) {
+          const existingDay = existingDays.docs[0]
+          const liturgicalDayData = buildKPVLiturgicalDayData({
+            date,
+            dateValue: getPayloadDateOnlyValue(date),
+            existing: existingDay,
+            metadata,
+          })
+          if (existingDay) {
             await req.payload.update({
               collection: 'liturgical-days',
-              id: existingDays.docs[0].id,
+              id: existingDay.id,
               overrideAccess: true,
               data: liturgicalDayData,
             })

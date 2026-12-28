@@ -1,6 +1,10 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 import { canEditCalendar, canManageCalendar, canManageCalendarOrPublished } from '@/access/roles'
+import { normalizeHymnAlias, validateHymnAlias } from '@/features/calendar/lib/hymnAudio'
+import { importDriveMP3Endpoint } from './importDriveMP3'
+
+const validateAliasField = ((value) => validateHymnAlias(value)) as TextFieldSingleValidation
 
 export const Hymns: CollectionConfig<'hymns'> = {
   slug: 'hymns',
@@ -24,6 +28,8 @@ export const Hymns: CollectionConfig<'hymns'> = {
     update: canEditCalendar,
   },
 
+  endpoints: [importDriveMP3Endpoint],
+
   defaultSort: 'title',
 
   fields: [
@@ -34,6 +40,24 @@ export const Hymns: CollectionConfig<'hymns'> = {
       required: true,
       admin: {
         placeholder: 'Enter the title of the Thánh Ca',
+      },
+    },
+    {
+      name: 'alias',
+      type: 'text',
+      label: 'URL Alias (Optional)',
+      unique: true,
+      index: true,
+      validate: validateAliasField,
+      hooks: {
+        beforeValidate: [
+          ({ value }) => (typeof value === 'string' ? (normalizeHymnAlias(value) ?? undefined) : value),
+        ],
+      },
+      admin: {
+        description:
+          'Optional friendly URL for the Practice page (e.g. "me-thien-chua" → /hymns/me-thien-chua). Leave blank to fall back to /hymns/[id].',
+        placeholder: 'me-thien-chua',
       },
     },
     {
@@ -101,13 +125,37 @@ export const Hymns: CollectionConfig<'hymns'> = {
       },
     },
     {
-      name: 'mp3URL',
-      type: 'text',
-      label: 'Song MP3 Link',
+      name: 'mp3',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Song MP3 File',
+      filterOptions: {
+        mimeType: {
+          in: ['audio/mpeg', 'audio/mp3', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'audio/wav'],
+        },
+      },
       admin: {
         description:
-          'Optional link to an MP3 recording. It will appear beside the song title, before the PDF link.',
-        placeholder: 'https://example.com/song.mp3',
+          'Recommended. Upload the MP3 recording to Media for reliable inline playback in all browsers (including Safari and mobile).',
+      },
+    },
+    {
+      name: 'mp3URL',
+      type: 'text',
+      label: 'Song Audio / YouTube Link',
+      admin: {
+        description:
+          'Optional fallback external audio URL, YouTube link (plays in an embedded player), or Google Drive link (use Import MP3 from Google Drive below to store it in Media).',
+        placeholder: 'https://youtu.be/... or https://drive.google.com/file/d/.../view',
+      },
+    },
+    {
+      name: 'importDriveMP3Actions',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/admin/hymns/ImportDriveMP3#ImportDriveMP3',
+        },
       },
     },
   ],
