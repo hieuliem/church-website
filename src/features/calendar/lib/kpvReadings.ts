@@ -152,3 +152,75 @@ export function getKPVDayMetadata(day: KPVDay, mass: KPVMassReadings) {
 
   return { calendarKey, color, cycle, rank, season, sundayCycle, title, weekdayCycle }
 }
+
+function getFirstSundayOfAdvent(civilYear: number): string {
+  const dec24 = new Date(Date.UTC(civilYear, 11, 24))
+  const fourthSundayOffset = dec24.getUTCDay()
+  const firstSunday = new Date(Date.UTC(civilYear, 11, 24 - fourthSundayOffset - 21))
+  return firstSunday.toISOString().slice(0, 10)
+}
+
+export function getLiturgicalCyclesForDate(dateKey: string): {
+  liturgicalYear: number
+  sundayCycle: NonNullable<LiturgicalDay['sundayCycle']>
+  weekdayCycle: NonNullable<LiturgicalDay['weekdayCycle']>
+} | null {
+  const normalized = dateKey.slice(0, 10)
+  const match = normalized.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return null
+
+  const civilYear = Number(match[1])
+  const liturgicalYear = normalized >= getFirstSundayOfAdvent(civilYear) ? civilYear + 1 : civilYear
+  const cycleMod = liturgicalYear % 3
+  const sundayCycle: NonNullable<LiturgicalDay['sundayCycle']> =
+    cycleMod === 1 ? 'a' : cycleMod === 2 ? 'b' : 'c'
+  const weekdayCycle: NonNullable<LiturgicalDay['weekdayCycle']> =
+    liturgicalYear % 2 === 1 ? 'i' : 'ii'
+
+  return { liturgicalYear, sundayCycle, weekdayCycle }
+}
+
+type ExistingLiturgicalDayLike = Partial<
+  Pick<
+    LiturgicalDay,
+    | 'color'
+    | 'liturgicalCalendarKey'
+    | 'rank'
+    | 'season'
+    | 'sundayCycle'
+    | 'titleVietnamese'
+    | 'weekdayCycle'
+  >
+>
+
+export function buildKPVLiturgicalDayData({
+  date,
+  dateValue,
+  existing,
+  metadata,
+}: {
+  date: string
+  dateValue: string
+  existing?: ExistingLiturgicalDayLike | null
+  metadata: ReturnType<typeof getKPVDayMetadata>
+}) {
+  const rank = existing?.rank || metadata.rank
+  const dateCycles = getLiturgicalCyclesForDate(date)
+  const usesSundayCycle = rank === 'sunday' || rank === 'solemnity' || rank === 'feast'
+  const fallbackSundayCycle =
+    metadata.sundayCycle ?? (usesSundayCycle ? (dateCycles?.sundayCycle ?? null) : null)
+  const fallbackWeekdayCycle = metadata.weekdayCycle ?? dateCycles?.weekdayCycle ?? null
+
+  return {
+    date: dateValue,
+    liturgicalCalendarKey: existing?.liturgicalCalendarKey?.trim() || metadata.calendarKey,
+    titleVietnamese: existing?.titleVietnamese?.trim() || metadata.title,
+    season: existing?.season || metadata.season,
+    rank,
+    color: existing?.color || metadata.color,
+    sundayCycle: existing?.sundayCycle ?? fallbackSundayCycle,
+    weekdayCycle: existing?.weekdayCycle ?? fallbackWeekdayCycle,
+    readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
+    _status: 'published' as const,
+  }
+}

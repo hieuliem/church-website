@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   canEditCalendar,
+  canManageCalendarOrPublished,
   canManageGroupEvents,
   canManageCalendarHymnSets,
   canReadManagedMinistries,
@@ -151,6 +152,7 @@ describe('Admin roles', () => {
       calendarGroup: { equals: 'seraphim' },
     })
     expect(await canCreateCalendarHymnSets({ req: { user: manager } } as never)).toBe(true)
+    expect(await canManageCalendarOrPublished({ req: { user: manager } } as never)).toBe(true)
   })
 
   it('denies Hymns Managers access when no calendar group is assigned', async () => {

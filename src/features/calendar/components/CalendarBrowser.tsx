@@ -16,7 +16,7 @@ import {
 
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
-import { getSongMomentId, getSongMomentLabel } from '@/features/calendar/lib/songMoment'
+import { HymnSongList } from '@/features/calendar/components/HymnSongList'
 import type { CalendarDateGroup } from '@/features/calendar/types'
 
 const colorThemes: Record<LiturgicalDay['color'], { dot: string; border: string; wash: string }> = {
@@ -142,43 +142,7 @@ function CalendarCard({
                 {showSongSelections && liturgy.parishSongSetPDFURL ? <a href={liturgy.parishSongSetPDFURL} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
               </div>
               {liturgy.suggestedSongsURL ? <div className="mt-7 rounded-2xl border border-border p-5"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca gợi ý</p><a href={liturgy.suggestedSongsURL} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">Xem danh sách gợi ý <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a></div> : null}
-              {showSongSelections && selectedSongs.length ? (
-                <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
-                  <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
-                    <Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn
-                  </p>
-                  <ol className="mt-3 divide-y divide-primary/10">
-                    {selectedSongs.map((song) => {
-                      const hymn = song.hymn && typeof song.hymn === 'object' ? song.hymn : null
-                      const hymnTitle = hymn?.title ?? 'Thánh Ca'
-                      const hymnMP3URL = hymn?.mp3URL ?? null
-                      const hymnPDFURL = hymn?.pdf && typeof hymn.pdf === 'object' ? hymn.pdf.url : null
-                      return (
-                        <li className="grid gap-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-4" key={song.id ?? `${getSongMomentId(song.moment) ?? 'moment'}-${hymnTitle}`}>
-                          <span className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{getSongMomentLabel(song.moment) ?? 'Thánh ca'}</span>
-                          <span className="flex min-w-0 items-center gap-3 font-serif font-semibold text-foreground">
-                            <span className="min-w-0">{hymnTitle}</span>
-                            {hymnMP3URL || hymnPDFURL ? (
-                              <span className="ml-auto inline-flex shrink-0 items-center gap-3">
-                                {hymnMP3URL ? (
-                                  <a aria-label={`Open MP3 for ${hymnTitle}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={hymnMP3URL} target="_blank" rel="noreferrer">
-                                    <Music2 aria-hidden="true" className="h-4 w-4" /> MP3
-                                  </a>
-                                ) : null}
-                                {hymnPDFURL ? (
-                                  <a aria-label={`Open PDF for ${hymnTitle}`} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline" href={hymnPDFURL} target="_blank" rel="noreferrer">
-                                    <FileText aria-hidden="true" className="h-4 w-4" /> PDF
-                                  </a>
-                                ) : null}
-                              </span>
-                            ) : null}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ol>
-                </div>
-              ) : null}
+              {showSongSelections && selectedSongs.length ? <HymnSongList songs={selectedSongs} /> : null}
             </> : <div className="flex min-h-32 items-center"><div><EditorialEyebrow>Parish Life</EditorialEyebrow><p className="mt-4 font-serif text-xl font-semibold">A day to gather, learn, and serve together.</p></div></div>}
           </div>
           <div className="border-t border-border bg-muted/20 p-6 sm:p-8 xl:border-l xl:border-t-0">

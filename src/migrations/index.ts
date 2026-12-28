@@ -45,6 +45,9 @@ import * as migration_20261117_070000_group_songbook_drive from './20261117_0700
 import * as migration_20261225_160000_homepage_vatican_news from './20261225_160000_homepage_vatican_news'
 import * as migration_20261225_170000_homepage_vatican_news_collaborations from './20261225_170000_homepage_vatican_news_collaborations'
 import * as migration_20261225_210000_homepage_vatican_news_featured_schedule from './20261225_210000_homepage_vatican_news_featured_schedule'
+import * as migration_20261228_170000_restore_kpv_overwritten_liturgical_days from './20261228_170000_restore_kpv_overwritten_liturgical_days'
+import * as migration_20261228_180000_hymn_mp3_upload from './20261228_180000_hymn_mp3_upload'
+import * as migration_20261228_183000_hymn_alias from './20261228_183000_hymn_alias'
 
 export const migrations = [
   {
@@ -281,5 +284,20 @@ export const migrations = [
     up: migration_20261225_210000_homepage_vatican_news_featured_schedule.up,
     down: migration_20261225_210000_homepage_vatican_news_featured_schedule.down,
     name: '20261225_210000_homepage_vatican_news_featured_schedule',
+  },
+  {
+    up: migration_20261228_170000_restore_kpv_overwritten_liturgical_days.up,
+    down: migration_20261228_170000_restore_kpv_overwritten_liturgical_days.down,
+    name: '20261228_170000_restore_kpv_overwritten_liturgical_days',
+  },
+  {
+    up: migration_20261228_180000_hymn_mp3_upload.up,
+    down: migration_20261228_180000_hymn_mp3_upload.down,
+    name: '20261228_180000_hymn_mp3_upload',
+  },
+  {
+    up: migration_20261228_183000_hymn_alias.up,
+    down: migration_20261228_183000_hymn_alias.down,
+    name: '20261228_183000_hymn_alias',
   },
 ]
