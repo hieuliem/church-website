@@ -16,6 +16,10 @@ import { Providers } from '@/providers'
 import { initThemeScript } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { EventSplashGate } from '@/features/event-splash'
+import {
+  CloudflareWebAnalytics,
+  resolveCloudflareAnalyticsToken,
+} from '@/features/analytics/CloudflareWebAnalytics'
 
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -53,6 +57,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       : process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
         : getServerSideURL()
+  const cloudflareAnalyticsToken = resolveCloudflareAnalyticsToken({
+    rawToken: process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN,
+    isDraftMode: isEnabled,
+    isLocalHost,
+  })
 
   return (
     <html
@@ -89,6 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <RouteAwareFooter compact={<CompactFooter />} full={<Footer siteURL={siteURL} />} />
         </Providers>
+        <CloudflareWebAnalytics token={cloudflareAnalyticsToken} />
       </body>
     </html>
   )
