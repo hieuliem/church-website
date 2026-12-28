@@ -3,6 +3,32 @@ import type { Hymn, Media } from '@/payload-types'
 
 const GOOGLE_DRIVE_FILE_ID_PATTERN = /^[a-zA-Z0-9_-]{10,}$/
 const HYMN_ALIAS_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const MINISTRY_SUBDOMAIN_PATTERN = /^(?!www\.)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.chungnhan\.org$/i
+
+export function isSafeInternalPath(value?: string | null): value is string {
+  if (!value) return false
+  return value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
+}
+
+export function resolveHymnBackHref({
+  from,
+  hostname,
+}: {
+  from?: string | null
+  hostname?: string | null
+}): string {
+  const candidate = from?.trim()
+  if (isSafeInternalPath(candidate)) {
+    return candidate
+  }
+
+  const normalizedHost = (hostname ?? '').split(',')[0].trim().replace(/:\d+$/, '').toLowerCase()
+  if (MINISTRY_SUBDOMAIN_PATTERN.test(normalizedHost)) {
+    return '/'
+  }
+
+  return '/calendar'
+}
 
 export function normalizeHymnAlias(value?: string | null): string | null {
   if (!value) return null

@@ -1,5 +1,6 @@
 import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 
@@ -8,6 +9,7 @@ import {
   getHymnPDFInfo,
   normalizeHymnAlias,
   resolveHymnAudioSource,
+  resolveHymnBackHref,
 } from '@/features/calendar/lib/hymnAudio'
 import { getSongMomentLabel } from '@/features/calendar/lib/songMoment'
 import type { Hymn } from '@/payload-types'
@@ -94,15 +96,27 @@ export async function generateMetadata({
 
 export default async function HymnPracticePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ from?: string | string[] }>
 }) {
-  const { id } = await params
+  const [{ id }, resolvedSearchParams, requestHeaders] = await Promise.all([
+    params,
+    searchParams,
+    headers(),
+  ])
   const hymn = await getPublishedHymn(id)
 
   if (!hymn) {
     notFound()
   }
+
+  const fromParam = Array.isArray(resolvedSearchParams.from)
+    ? resolvedSearchParams.from[0]
+    : resolvedSearchParams.from
+  const hostname = requestHeaders.get('x-forwarded-host') ?? requestHeaders.get('host')
+  const backHref = resolveHymnBackHref({ from: fromParam, hostname })
 
   const authors = (hymn.author ?? [])
     .map((author) => (author && typeof author === 'object' ? author.label : null))
@@ -112,6 +126,7 @@ export default async function HymnPracticePage({
     <HymnPracticeView
       audio={resolveHymnAudioSource(hymn)}
       authors={authors}
+      backHref={backHref}
       firstBriefVerse={hymn.firstBriefVerse}
       momentLabel={getSongMomentLabel(hymn.moment)}
       pdf={getHymnPDFInfo(hymn)}

@@ -6,6 +6,7 @@ import {
   getHymnPracticeHref,
   normalizeHymnAlias,
   resolveHymnAudioSource,
+  resolveHymnBackHref,
   validateHymnAlias,
 } from '@/features/calendar/lib/hymnAudio'
 
@@ -113,5 +114,21 @@ describe('hymn audio & PDF helpers', () => {
     expect(validateHymnAlias('me-thien-chua-2027')).toBe(true)
     expect(validateHymnAlias('12345')).toContain('numbers only')
     expect(validateHymnAlias('invalid alias!')).toContain('lowercase letters')
+  })
+
+  it('resolves Back to Calendar link for ministry subdomains and safe from paths', () => {
+    expect(resolveHymnBackHref({ hostname: 'seraphim.chungnhan.org' })).toBe('/')
+    expect(resolveHymnBackHref({ hostname: 'chungnhan.org' })).toBe('/calendar')
+    expect(resolveHymnBackHref({ hostname: 'www.chungnhan.org' })).toBe('/calendar')
+    expect(resolveHymnBackHref({ hostname: 'localhost:3000' })).toBe('/calendar')
+    expect(
+      resolveHymnBackHref({ from: '/ministries/seraphim', hostname: 'chungnhan.org' }),
+    ).toBe('/ministries/seraphim')
+    expect(
+      resolveHymnBackHref({ from: '//evil.example.com', hostname: 'seraphim.chungnhan.org' }),
+    ).toBe('/')
+    expect(
+      resolveHymnBackHref({ from: 'https://evil.example.com', hostname: 'chungnhan.org' }),
+    ).toBe('/calendar')
   })
 })
