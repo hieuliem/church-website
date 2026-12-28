@@ -105,8 +105,8 @@ export default async function HymnPracticePage({
   }
 
   const authors = (hymn.author ?? [])
-    .map((author) => (author && typeof author === 'object' ? author.name : null))
-    .filter((name): name is string => Boolean(name))
+    .map((author) => (author && typeof author === 'object' ? author.label : null))
+    .filter((label): label is string => Boolean(label))
 
   return (
     <HymnPracticeView
