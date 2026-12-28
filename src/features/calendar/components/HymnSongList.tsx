@@ -2,6 +2,7 @@
 
 import { FileText, Headphones, Music2 } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import type { Hymn, MassMoment } from '@/payload-types'
 
@@ -19,9 +20,14 @@ type HymnSongListProps = {
 }
 
 export function HymnSongList({ songs }: HymnSongListProps) {
+  const pathname = usePathname()
+
   if (!songs.length) {
     return null
   }
+
+  const returnPath =
+    pathname && (pathname === '/' || pathname.startsWith('/ministries/')) ? pathname : null
 
   return (
     <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
@@ -36,7 +42,11 @@ export function HymnSongList({ songs }: HymnSongListProps) {
           const songKey = song.id ?? `${getSongMomentId(song.moment) ?? 'moment'}-${hymnTitle}`
           const audio = resolveHymnAudioSource(hymn)
           const pdf = getHymnPDFInfo(hymn)
-          const practiceHref = audio ? getHymnPracticeHref(hymn) : null
+          const basePracticeHref = audio ? getHymnPracticeHref(hymn) : null
+          const practiceHref =
+            basePracticeHref && returnPath
+              ? `${basePracticeHref}?from=${encodeURIComponent(returnPath)}`
+              : basePracticeHref
           const hasPractice = Boolean(practiceHref)
 
           return (

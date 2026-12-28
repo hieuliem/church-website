@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Download, FileText, Music2 } from 'lucide-reac
 import Link from 'next/link'
 
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
+import { PdfPageViewer } from '@/features/calendar/components/PdfPageViewer'
 import type { ResolvedHymnAudio } from '@/features/calendar/lib/hymnAudio'
 import { SiteContainer } from '@/shared/components'
 
@@ -17,6 +18,7 @@ type HymnPracticeViewProps = {
     url: string
     filename: string | null
   } | null
+  backHref?: string
 }
 
 export function HymnPracticeView({
@@ -26,14 +28,15 @@ export function HymnPracticeView({
   authors,
   audio,
   pdf,
+  backHref = '/calendar',
 }: HymnPracticeViewProps) {
   return (
     <main className="min-h-screen bg-muted/20 pb-16">
-      <header className="border-b border-border/70 bg-background py-8 sm:py-10">
+      <header className="border-b border-border/70 bg-background pb-8 pt-16 sm:pb-10 sm:pt-20">
         <SiteContainer>
           <Link
             className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.15em] text-primary transition hover:opacity-80"
-            href="/calendar"
+            href={backHref}
           >
             <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
             Back to Calendar
@@ -85,9 +88,9 @@ export function HymnPracticeView({
         </SiteContainer>
       </header>
 
-      {/* Sticky Audio Player Bar on Top */}
+      {/* Sticky Audio Player Bar below global header */}
       {audio ? (
-        <div className="sticky top-0 z-20 border-b border-border/80 bg-background/95 shadow-xs backdrop-blur-md">
+        <div className="sticky top-10 z-20 border-b border-border/80 bg-background/95 shadow-xs backdrop-blur-md">
           <SiteContainer className="py-3.5">
             {audio.kind === 'audio' ? (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -160,30 +163,10 @@ export function HymnPracticeView({
         </div>
       ) : null}
 
-      {/* Full-Height PDF Score Below */}
+      {/* Responsive Multi-Page PDF Score Below */}
       <SiteContainer className="mt-6">
         {pdf ? (
-          <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <iframe
-              className="h-[calc(100vh-14rem)] min-h-[640px] w-full border-0 bg-white"
-              src={`${pdf.url}#view=FitH`}
-              title={`${title} PDF score`}
-            />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-muted/30 px-4 py-3 text-xs text-muted-foreground">
-              <span>
-                On some mobile browsers (like iOS Safari), inline PDF previews may show only page 1.
-              </span>
-              <a
-                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                href={pdf.url}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Open full PDF
-                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </div>
+          <PdfPageViewer title={title} url={pdf.url} />
         ) : (
           <div className="rounded-2xl border border-border bg-card p-10 text-center">
             <p className="text-base text-muted-foreground">
