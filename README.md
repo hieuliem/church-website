@@ -125,6 +125,14 @@ The workflow deploys only after the `quality` job passes on a push to `main`. It
 
 The administrator-only Operations Dashboard is available at `/admin/operations`. It brings together the live-site check, monitored production containers, recent `main` commits and Actions runs, open pull requests, and Vercel preview links. It is read-only; CI, GitHub, and Vercel remain the sources of truth for changes and deployments.
 
+### Site Analytics (Cloudflare Web Analytics)
+
+Cookieless public traffic and Core Web Vitals tracking is supported via Cloudflare Web Analytics:
+
+1. In the Cloudflare dashboard, open **Analytics & Logs → Web Analytics → Add a site** for `chungnhan.org` (choose **Manual setup** / disable automatic edge injection so `/admin` pages are not tracked and visits are not double-counted).
+2. Copy the `token` value from Cloudflare's JS snippet and add `CLOUDFLARE_WEB_ANALYTICS_TOKEN=<token>` to `.env.production`.
+3. Recreate the production `app` container (`docker compose --env-file .env.production -f docker-compose.prod.yml up -d app`). The token is read at runtime on public frontend routes only, and is automatically skipped on `localhost` and in draft preview mode.
+
 To enable private-repository details, create a fine-grained GitHub token restricted to this repository with **read-only** permissions for Actions, Checks, Contents, Issues, and Pull requests. Add it as `GITHUB_READ_TOKEN` in `.env.production`; optionally set `OPERATIONS_GITHUB_REPOSITORY` if the repository name changes. Never commit the token. Recreate the production app container after changing its environment.
 
 Container status is collected by an internal monitor. The app receives only sanitized names, states, and health values. The Docker socket proxy and monitor have no published host ports; the app is not connected to the Docker socket network.
