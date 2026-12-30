@@ -251,6 +251,156 @@ describe('KPV reading sync', () => {
       weekdayCycle: 'i',
     })
   })
+
+  it('keys reading references to match pre-generated liturgical days and weekday cycles', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2027-01-03T17:00:00Z'))
+
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input)
+      if (url === 'https://kpv.vn/api/web-token') {
+        return Response.json({ token: 'test-web-token' })
+      }
+      if (url.includes('mass-readings?date=2027-01-03')) {
+        return Response.json({
+          accessWindow: { from: '2027-01-03', to: '2027-01-04' },
+          primary: {
+            celebrationCode: 'epiphany',
+            celebration: {
+              code: 'epiphany',
+              color: 'white',
+              name: 'Hiển Linh (KPV)',
+              rank: 'solemnity',
+            },
+            setCode: 'epiphany',
+            templates: [
+              {
+                isDefault: true,
+                units: [
+                  {
+                    options: [
+                      {
+                        isDefault: true,
+                        contents: {
+                          'reading/1': { ref: 'Is 60,1-6' },
+                          'responsorial_psalm/1': { ref: 'Tv 71,1-2' },
+                          'gospel/1': { ref: 'Mt 2,1-12' },
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        })
+      }
+      if (url.includes('/day?date=2027-01-03')) {
+        return Response.json({
+          season: 'christmas',
+          seasonWeek: 1,
+          weekday: 0,
+          temporalDay: { code: 'epiphany' },
+        })
+      }
+      if (url.includes('mass-readings?date=2027-01-04')) {
+        return Response.json({
+          accessWindow: { from: '2027-01-03', to: '2027-01-04' },
+          primary: {
+            matchedKey: 'after-epiphany-monday',
+            setCode: 'after-epiphany-monday',
+            templates: [
+              {
+                isDefault: true,
+                units: [
+                  {
+                    options: [
+                      {
+                        isDefault: true,
+                        contents: {
+                          'reading/1': { ref: '1 Ga 3,22–4,6' },
+                          'responsorial_psalm/1': { ref: 'Tv 2,7-8' },
+                          'gospel/1': { ref: 'Mt 4,12-17' },
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        })
+      }
+      if (url.includes('/day?date=2027-01-04')) {
+        return Response.json({
+          season: 'christmas',
+          seasonWeek: 2,
+          weekday: 1,
+          temporalDay: { code: 'after-epiphany-monday' },
+        })
+      }
+      throw new Error(`Unexpected URL: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const payload = {
+      create: vi.fn().mockResolvedValue({}),
+      find: vi
+        .fn()
+        // 2027-01-03 pre-generated liturgical day
+        .mockResolvedValueOnce({
+          docs: [
+            {
+              id: 88,
+              liturgicalCalendarKey: 'epiphany_of_the_lord',
+              titleVietnamese: 'Lễ Chúa Hiển Linh',
+              season: 'christmas',
+              rank: 'solemnity',
+              color: 'white',
+              sundayCycle: 'b',
+              weekdayCycle: 'i',
+            },
+          ],
+        })
+        // 2027-01-03 existing reading reference lookup
+        .mockResolvedValueOnce({ docs: [] })
+        // 2027-01-04 liturgical day (not yet created)
+        .mockResolvedValueOnce({ docs: [] })
+        // 2027-01-04 existing reading reference lookup
+        .mockResolvedValueOnce({ docs: [] }),
+      logger: { error: vi.fn() },
+      update: vi.fn().mockResolvedValue({}),
+    }
+
+    const handler = syncKPVReadingsEndpoint.handler as (req: never) => Promise<Response>
+    const response = await handler({
+      payload,
+      user: { collection: 'users', role: 'administrator' },
+    } as never)
+
+    expect(response.status).toBe(200)
+    expect(payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'reading-references',
+        data: expect.objectContaining({
+          identityKey: 'epiphany_of_the_lord:proper',
+          celebrationKey: 'epiphany_of_the_lord',
+          cycle: 'proper',
+          titleVietnamese: 'Lễ Chúa Hiển Linh',
+        }),
+      }),
+    )
+    expect(payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'reading-references',
+        data: expect.objectContaining({
+          identityKey: 'after-epiphany-monday:year-I',
+          celebrationKey: 'after-epiphany-monday',
+          cycle: 'year-I',
+        }),
+      }),
+    )
+  })
 })
 
 afterEach(() => {

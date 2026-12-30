@@ -9,6 +9,7 @@ import {
   type KPVMassReadings,
 } from '@/features/calendar/lib/kpvReadings'
 import { getPayloadDateOnlyValue } from '@/features/calendar/lib/liturgicalCycleGenerator'
+import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
 
 const KPV_API = 'https://kpv.vn/api/liturgical'
 const KPV_ORIGIN = 'https://kpv.vn'
@@ -154,7 +155,9 @@ export const syncKPVReadingsEndpoint: Endpoint = {
             daysCreated += 1
           }
 
-          const identityKey = `${metadata.calendarKey}:${metadata.cycle}`
+          const celebrationKey = getReadingCelebrationKey(liturgicalDayData)
+          const cycle = getReadingCycle(liturgicalDayData)
+          const identityKey = `${celebrationKey}:${cycle}`
           const existingReferences = await req.payload.find({
             collection: 'reading-references',
             limit: 1,
@@ -163,9 +166,9 @@ export const syncKPVReadingsEndpoint: Endpoint = {
           })
           const data = {
             identityKey,
-            celebrationKey: metadata.calendarKey,
-            cycle: metadata.cycle,
-            titleVietnamese: metadata.title,
+            celebrationKey,
+            cycle,
+            titleVietnamese: liturgicalDayData.titleVietnamese,
             reading1: references.reading1.map((citation) => ({ citation })),
             psalm: references.psalm.map((citation) => ({ citation })),
             reading2: references.reading2.map((citation) => ({ citation })),

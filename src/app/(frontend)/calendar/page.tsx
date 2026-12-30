@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { EditorialEyebrow, EditorialHeading, SectionDivider } from '@/design-system'
 import { getUpcomingCalendar } from '@/features/calendar'
 import { CalendarBrowser, EmptyCalendar } from '@/features/calendar/components/CalendarBrowser'
+import { getEventDateKey } from '@/features/calendar/lib/groupCalendarEntries'
 import { SiteContainer } from '@/shared/components'
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default async function CalendarPage() {
     .toLowerCase()
   const showSongSelections = hostname === 'seraphim.chungnhan.org'
   const groups = await getUpcomingCalendar()
+  const todayKey = getEventDateKey(new Date()) ?? undefined
 
   return (
     <main>
@@ -63,7 +65,11 @@ export default async function CalendarPage() {
           </div>
 
           {groups.length > 0 ? (
-            <CalendarBrowser groups={groups} showSongSelections={showSongSelections} />
+            <CalendarBrowser
+              groups={groups}
+              showSongSelections={showSongSelections}
+              todayKey={todayKey}
+            />
           ) : (
             <EmptyCalendar />
           )}

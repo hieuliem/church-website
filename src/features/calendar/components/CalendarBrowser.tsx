@@ -158,14 +158,30 @@ function CalendarCard({
   )
 }
 
+function getCurrentEasternDateKey() {
+  return new Intl.DateTimeFormat('en-CA', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'America/New_York',
+    year: 'numeric',
+  }).format(new Date())
+}
+
 export function CalendarBrowser({
   groups,
   showSongSelections,
+  todayKey,
 }: {
   groups: CalendarDateGroup[]
   showSongSelections: boolean
+  todayKey?: string
 }) {
-  const initial = groups.find((group) => group.liturgy?.rank === 'sunday') ?? groups[0]
+  const resolvedTodayKey = todayKey || getCurrentEasternDateKey()
+  const initial =
+    groups.find((group) => group.key === resolvedTodayKey) ??
+    groups.find((group) => group.key >= resolvedTodayKey && group.liturgy?.rank === 'sunday') ??
+    groups.find((group) => group.key >= resolvedTodayKey) ??
+    groups[0]
   const initialDate = new Date(`${initial.key}T12:00:00Z`)
   const [selectedKey, setSelectedKey] = useState(initial.key)
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(Date.UTC(initialDate.getUTCFullYear(), initialDate.getUTCMonth(), 1)))
