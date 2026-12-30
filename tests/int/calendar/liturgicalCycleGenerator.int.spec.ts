@@ -1,12 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { generateLiturgicalCycleEndpoint } from '@/collections/LiturgicalDays/endpoints/generateCycle'
 import {
+  buildFullYearDailyPlan,
   buildLiturgicalFoundationPlan,
   buildLiturgicalCyclePlan,
   FOUNDATION_LITURGICAL_YEARS,
   generateRomanCalendar,
   getLiturgicalYearRange,
   getPayloadDateOnlyValue,
+  getPrimaryCalendarDay,
+  getVietnameseLiturgicalTitle,
 } from '@/features/calendar/lib/liturgicalCycleGenerator'
 
 describe('liturgical cycle generator', () => {
@@ -194,5 +198,126 @@ describe('liturgical cycle generator', () => {
       startDate: '2028-12-03',
       endDate: '2029-12-01',
     })
+  })
+
+  it('builds a full-year daily plan with Vietnamese titles for weekdays, feasts, and memorials', async () => {
+    const calendar = await generateRomanCalendar(2027)
+    const plan = buildFullYearDailyPlan({
+      calendar,
+      existingDraftCount: 2,
+      existingTargetDates: new Set(['2026-11-29', '2026-12-25']),
+      targetYear: 2027,
+    })
+
+    expect(plan.targetStartDate).toBe('2026-11-29')
+    expect(plan.targetEndDate).toBe('2027-11-27')
+    expect(plan.items.length).toBe(364)
+    expect(plan.counts.unmatched).toBe(0)
+    expect(plan.counts.conflict).toBe(2)
+    expect(plan.counts.ready).toBe(362)
+    expect(plan.existingDraftCount).toBe(2)
+
+    expect(plan.items.find((item) => item.targetDate === '2026-11-30')?.title).toBe(
+      'Thánh Anrê, Tông Đồ',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2026-12-01')?.title).toBe(
+      'Thứ Ba Tuần I Mùa Vọng',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2026-12-17')?.title).toBe(
+      'Thứ Năm, Ngày 17 tháng 12 — Mùa Vọng',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2026-12-29')?.title).toBe(
+      'Thứ Ba trong Tuần Bát Nhật Giáng Sinh',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2027-01-06')?.title).toBe(
+      'Thứ Tư sau Lễ Hiển Linh',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2027-02-11')?.title).toBe(
+      'Thứ Năm sau Thứ Tư Lễ Tro',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2027-03-22')?.title).toBe(
+      'Thứ Hai Tuần Thánh',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2027-03-29')?.title).toBe(
+      'Thứ Hai trong Tuần Bát Nhật Phục Sinh',
+    )
+    expect(plan.items.find((item) => item.targetDate === '2027-11-24')?.title).toBe(
+      'Thánh Anrê Dũng Lạc, Linh Mục, và Các Bạn Tử Đạo',
+    )
+
+    // Verify every primary day across liturgical years 2026–2029 resolves to a Vietnamese title.
+    for (const year of [2026, 2027, 2028, 2029]) {
+      const yearCalendar = year === 2027 ? calendar : await generateRomanCalendar(year)
+      const untranslated = Object.values(yearCalendar)
+        .map((days) => getPrimaryCalendarDay(days))
+        .filter((day): day is NonNullable<typeof day> => Boolean(day))
+        .filter((day) => !getVietnameseLiturgicalTitle(day))
+      expect(untranslated).toEqual([])
+    }
+  })
+
+  it('publishes generated daily entries and optional existing drafts via the generate-cycle endpoint', async () => {
+    const calendar = await generateRomanCalendar(2027)
+    const allDates = Object.keys(calendar).sort()
+    const existingDocs = allDates.slice(0, -1).map((date, index) => ({
+      id: index + 1,
+      date: `${date}T12:00:00.000Z`,
+      titleVietnamese: `Existing ${date}`,
+      _status: index === 0 ? 'draft' : 'published',
+    }))
+    const missingDate = allDates.at(-1)!
+
+    const payload = {
+      create: vi.fn().mockImplementation(async ({ data }) => ({
+        id: 999,
+        titleVietnamese: data.titleVietnamese,
+      })),
+      find: vi.fn().mockResolvedValue({ docs: existingDocs }),
+      logger: { error: vi.fn() },
+      update: vi.fn().mockResolvedValue({}),
+    }
+
+    const handler = generateLiturgicalCycleEndpoint.handler as (req: never) => Promise<Response>
+    const response = await handler({
+      json: async () => ({
+        action: 'generate',
+        mode: 'daily-year',
+        publish: true,
+        publishExistingDrafts: true,
+        targetYear: 2027,
+      }),
+      payload,
+      user: { collection: 'users', role: 'administrator' },
+    } as never)
+
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as {
+      created: Array<{ date: string; id: number; title: string }>
+      published: boolean
+      publishedExistingDrafts: number
+    }
+    expect(body.published).toBe(true)
+    expect(body.created).toHaveLength(1)
+    expect(body.created[0]?.date).toBe(missingDate)
+    expect(body.publishedExistingDrafts).toBe(1)
+
+    expect(payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'liturgical-days',
+        draft: false,
+        data: expect.objectContaining({
+          _status: 'published',
+          readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${missingDate}&mass=primary`,
+        }),
+      }),
+    )
+    expect(payload.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'liturgical-days',
+        id: 1,
+        draft: false,
+        data: { _status: 'published' },
+      }),
+    )
   })
 })

@@ -18,15 +18,17 @@ import {
   type ReadingCycle,
 } from './lib/readingReference'
 
-export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup[]> {
+export async function getUpcomingCalendar(limit = 600): Promise<CalendarDateGroup[]> {
   const entries = await safeLoad(
     () =>
       readPublicContent(async () => {
         const payload = await getPayload({ config: configPromise })
-        const todayKey = getEventDateKey(new Date())
-        const today = new Date(`${todayKey ?? new Date().toISOString().slice(0, 10)}T00:00:00Z`)
-        const windowEnd = new Date(today)
-        windowEnd.setMonth(windowEnd.getMonth() + 12)
+        const todayKey = getEventDateKey(new Date()) ?? new Date().toISOString().slice(0, 10)
+        const [todayYear, todayMonth] = todayKey.split('-').map(Number)
+        // Start 3 full months back so the current month and recent months remain complete,
+        // and extend through the full month 12 months ahead.
+        const windowStart = new Date(Date.UTC(todayYear, todayMonth - 4, 1, 0, 0, 0, 0))
+        const windowEnd = new Date(Date.UTC(todayYear, todayMonth + 12, 0, 23, 59, 59, 999))
 
         const [liturgicalDays, parishEvents, readingReferences] = await Promise.all([
           payload.find({
@@ -39,7 +41,7 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
             sort: 'date',
             where: {
               and: [
-                { date: { greater_than_equal: today.toISOString() } },
+                { date: { greater_than_equal: windowStart.toISOString() } },
                 { date: { less_than_equal: windowEnd.toISOString() } },
               ],
             },
@@ -54,7 +56,7 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
             sort: 'startAt',
             where: {
               and: [
-                { startAt: { greater_than_equal: today.toISOString() } },
+                { startAt: { greater_than_equal: windowStart.toISOString() } },
                 { startAt: { less_than_equal: windowEnd.toISOString() } },
               ],
             },
@@ -76,16 +78,14 @@ export async function getUpcomingCalendar(limit = 40): Promise<CalendarDateGroup
           readingReferences.docs.map((reference) => [reference.identityKey, reference]),
         )
 
-        return groupCalendarEntries(liturgicalDays.docs, parishCalendarEvents)
-          .map((group) => {
-            if (!group.liturgy) return group
+        return groupCalendarEntries(liturgicalDays.docs, parishCalendarEvents).map((group) => {
+          if (!group.liturgy) return group
 
-            const identityKey = `${getReadingCelebrationKey(group.liturgy)}:${getReadingCycle(group.liturgy)}`
-            return { ...group, readingReference: referencesByIdentity.get(identityKey) ?? null }
-          })
-          .filter((group) => !todayKey || group.key >= todayKey)
+          const identityKey = `${getReadingCelebrationKey(group.liturgy)}:${getReadingCycle(group.liturgy)}`
+          return { ...group, readingReference: referencesByIdentity.get(identityKey) ?? null }
+        })
       }, [
-        'upcoming-calendar',
+        'upcoming-calendar-v2',
         String(limit),
         getEventDateKey(new Date()) ?? new Date().toISOString().slice(0, 10),
       ]),

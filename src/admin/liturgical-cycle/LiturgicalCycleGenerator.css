@@ -332,6 +332,30 @@
   margin-top: var(--base);
 }
 
+.liturgical-cycle-generator__action-details {
+  display: grid;
+  gap: 10px;
+}
+
+.liturgical-cycle-generator__options {
+  display: grid;
+  gap: 6px;
+}
+
+.liturgical-cycle-generator__options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--theme-elevation-800);
+  cursor: pointer;
+}
+
+.liturgical-cycle-generator__options input {
+  accent-color: var(--theme-success-500);
+}
+
 .liturgical-cycle-generator__actions button {
   flex: 0 0 auto;
 }

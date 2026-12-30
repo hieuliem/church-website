@@ -57,11 +57,15 @@ export function slugifyReadingCelebration(value: string): string {
     .join('-')
 }
 
-export function getReadingCelebrationKey(liturgy: LiturgicalDay): string {
+export function getReadingCelebrationKey(
+  liturgy: Pick<LiturgicalDay, 'liturgicalCalendarKey' | 'titleVietnamese'>,
+): string {
   return liturgy.liturgicalCalendarKey || slugifyReadingCelebration(liturgy.titleVietnamese)
 }
 
-export function getReadingCycle(liturgy: LiturgicalDay): ReadingCycle {
+export function getReadingCycle(
+  liturgy: Pick<LiturgicalDay, 'rank' | 'sundayCycle' | 'weekdayCycle'>,
+): ReadingCycle {
   if (liturgy.rank === 'sunday' && liturgy.sundayCycle) {
     return `year-${liturgy.sundayCycle}`
   }
