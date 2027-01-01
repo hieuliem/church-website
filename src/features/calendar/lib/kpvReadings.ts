@@ -186,6 +186,7 @@ type ExistingLiturgicalDayLike = Partial<
     | 'color'
     | 'liturgicalCalendarKey'
     | 'rank'
+    | 'readingsURL'
     | 'season'
     | 'sundayCycle'
     | 'titleVietnamese'
@@ -220,7 +221,9 @@ export function buildKPVLiturgicalDayData({
     color: existing?.color || metadata.color,
     sundayCycle: existing?.sundayCycle ?? fallbackSundayCycle,
     weekdayCycle: existing?.weekdayCycle ?? fallbackWeekdayCycle,
-    readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
+    readingsURL: existing?.readingsURL?.includes('i-catholic.org')
+      ? existing.readingsURL
+      : `https://kpv.vn/liturgy/mass-readings?date=${date}&mass=primary`,
     _status: 'published' as const,
   }
 }

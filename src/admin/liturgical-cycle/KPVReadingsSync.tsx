@@ -256,10 +256,11 @@ export function KPVReadingsSync() {
           padding: 20,
         }}
       >
-        <h3 style={{ margin: 0 }}>Đồng bộ Bài đọc KPV (dự phòng ngắn hạn)</h3>
+        <h3 style={{ margin: 0 }}>Đồng bộ Bài đọc KPV (tự động hằng tuần / dự phòng)</h3>
         <p style={{ marginTop: 8 }}>
-          Nhập mọi ngày trong thời hạn KPV đang cho phép (~2–4 tuần quanh hôm nay). Có thể bấm lại
-          định kỳ; dữ liệu cũ sẽ được cập nhật, không tạo bản trùng.
+          Tự động chạy mỗi sáng Thứ Hai lúc 4:00 AM (giờ miền Đông) qua Vercel Cron, hoặc bấm thủ
+          công bất cứ lúc nào để nhập mọi ngày trong thời hạn KPV đang cho phép (~2–4 tuần quanh
+          hôm nay).
         </p>
         <button disabled={kpvBusy} onClick={syncKPV} type="button">
           {kpvBusy ? 'Đang đồng bộ…' : 'Đồng bộ thời hạn KPV hiện có'}
