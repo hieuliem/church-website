@@ -258,9 +258,8 @@ export function KPVReadingsSync() {
       >
         <h3 style={{ margin: 0 }}>Đồng bộ Bài đọc KPV (tự động hằng tuần / dự phòng)</h3>
         <p style={{ marginTop: 8 }}>
-          Tự động chạy mỗi sáng Thứ Hai lúc 4:00 AM (giờ miền Đông) qua Vercel Cron, hoặc bấm thủ
-          công bất cứ lúc nào để nhập mọi ngày trong thời hạn KPV đang cho phép (~2–4 tuần quanh
-          hôm nay).
+          Tự động chạy mỗi sáng Thứ Hai lúc 4:00 AM (giờ miền Đông), hoặc bấm thủ công bất cứ lúc
+          nào để nhập mọi ngày trong thời hạn KPV đang cho phép (~2–4 tuần quanh hôm nay).
         </p>
         <button disabled={kpvBusy} onClick={syncKPV} type="button">
           {kpvBusy ? 'Đang đồng bộ…' : 'Đồng bộ thời hạn KPV hiện có'}
