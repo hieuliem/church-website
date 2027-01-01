@@ -7,6 +7,7 @@ import {
   getKPVDayMetadata,
   getLiturgicalCyclesForDate,
 } from '@/features/calendar/lib/kpvReadings'
+import { getReadingCycle } from '@/features/calendar/lib/readingReference'
 
 describe('KPV reading sync', () => {
   it('extracts citations in liturgical order', () => {
@@ -250,6 +251,23 @@ describe('KPV reading sync', () => {
       sundayCycle: 'b',
       weekdayCycle: 'i',
     })
+    expect(getReadingCycle(updated)).toBe('proper')
+
+    const holyFamily = buildKPVLiturgicalDayData({
+      date: '2026-12-27',
+      dateValue: '2026-12-27T12:00:00.000Z',
+      existing: {
+        liturgicalCalendarKey: 'holy_family_of_jesus_mary_and_joseph',
+        titleVietnamese: 'Lễ Thánh Gia Thất',
+        season: 'christmas',
+        rank: 'feast',
+        color: 'white',
+        sundayCycle: 'b',
+        weekdayCycle: 'i',
+      },
+      metadata,
+    })
+    expect(getReadingCycle(holyFamily)).toBe('year-b')
   })
 
   it('keys reading references to match pre-generated liturgical days and weekday cycles', async () => {

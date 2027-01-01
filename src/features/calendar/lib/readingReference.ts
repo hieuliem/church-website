@@ -57,6 +57,22 @@ export function slugifyReadingCelebration(value: string): string {
     .join('-')
 }
 
+/**
+ * Solemnities and feasts whose Lectionary readings follow the three-year A/B/C Sunday cycle
+ * rather than having fixed proper readings every year.
+ */
+export const SUNDAY_CYCLE_CELEBRATION_KEYS = new Set([
+  'holy_family_of_jesus_mary_and_joseph',
+  'baptism_of_the_lord',
+  'ascension_of_the_lord',
+  'pentecost_sunday',
+  'most_holy_trinity',
+  'most_holy_body_and_blood_of_christ',
+  'most_sacred_heart_of_jesus',
+  'transfiguration_of_the_lord',
+  'our_lord_jesus_christ_king_of_the_universe',
+])
+
 export function getReadingCelebrationKey(
   liturgy: Pick<LiturgicalDay, 'liturgicalCalendarKey' | 'titleVietnamese'>,
 ): string {
@@ -64,9 +80,17 @@ export function getReadingCelebrationKey(
 }
 
 export function getReadingCycle(
-  liturgy: Pick<LiturgicalDay, 'rank' | 'sundayCycle' | 'weekdayCycle'>,
+  liturgy: Pick<LiturgicalDay, 'rank' | 'sundayCycle' | 'weekdayCycle'> & {
+    liturgicalCalendarKey?: LiturgicalDay['liturgicalCalendarKey']
+  },
 ): ReadingCycle {
-  if (liturgy.rank === 'sunday' && liturgy.sundayCycle) {
+  if (
+    liturgy.sundayCycle &&
+    (liturgy.rank === 'sunday' ||
+      (liturgy.liturgicalCalendarKey
+        ? SUNDAY_CYCLE_CELEBRATION_KEYS.has(liturgy.liturgicalCalendarKey)
+        : false))
+  ) {
     return `year-${liturgy.sundayCycle}`
   }
 
