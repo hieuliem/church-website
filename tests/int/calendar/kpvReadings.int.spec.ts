@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { syncKPVReadingsEndpoint } from '@/collections/LiturgicalDays/endpoints/syncKPVReadings'
+import {
+  isAuthorizedCronRequest,
+  syncKPVReadingsEndpoint,
+} from '@/collections/LiturgicalDays/endpoints/syncKPVReadings'
 import {
   buildKPVLiturgicalDayData,
   extractKPVReferences,
@@ -418,6 +421,43 @@ describe('KPV reading sync', () => {
         }),
       }),
     )
+  })
+
+  it('preserves existing i-catholic.org readingsURL and authenticates cron Bearer tokens', () => {
+    const metadata = getKPVDayMetadata(
+      { season: 'christmas', seasonWeek: 1, weekday: 5 },
+      {
+        primary: {
+          celebrationCode: 'mary-mother-of-god',
+          celebration: {
+            code: 'mary-mother-of-god',
+            color: 'white',
+            name: 'Lễ Đức Maria',
+            rank: 'solemnity',
+          },
+          setCode: 'mary-mother-of-god',
+        },
+      },
+    )
+
+    const preserved = buildKPVLiturgicalDayData({
+      date: '2027-01-01',
+      dateValue: '2027-01-01T12:00:00.000Z',
+      existing: {
+        liturgicalCalendarKey: 'mary_mother_of_god',
+        readingsURL: 'https://i-catholic.org/lich-phung-vu/2027-01-01',
+        titleVietnamese: 'Lễ Đức Maria, Mẹ Thiên Chúa',
+      },
+      metadata,
+    })
+
+    expect(preserved.readingsURL).toBe('https://i-catholic.org/lich-phung-vu/2027-01-01')
+
+    expect(isAuthorizedCronRequest('Bearer top-secret-token', 'top-secret-token')).toBe(true)
+    expect(isAuthorizedCronRequest('Bearer wrong-token', 'top-secret-token')).toBe(false)
+    expect(isAuthorizedCronRequest('Bearer short', 'top-secret-token')).toBe(false)
+    expect(isAuthorizedCronRequest(null, 'top-secret-token')).toBe(false)
+    expect(isAuthorizedCronRequest('Bearer top-secret-token', undefined)).toBe(false)
   })
 })
 
