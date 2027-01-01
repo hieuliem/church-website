@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { ArrowUpRight, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clock3, FileText, MapPin, Music2 } from 'lucide-react'
 
 import { HymnSongList } from '@/features/calendar/components/HymnSongList'
+import { getICatholicReadingsURL } from '@/features/calendar/lib/iCatholicReadings'
 import { getReadingCelebrationKey, getReadingCycle } from '@/features/calendar/lib/readingReference'
 import { useSiteOrigin } from '@/providers/SiteOrigin'
 import { currentHostHref } from '@/utilities/currentHostHref'
@@ -44,8 +45,8 @@ function eventTime(event: ParishEvent) {
   }).format(new Date(event.startAt))
 }
 
-function kpvReadingsURL(key: string) {
-  return `https://kpv.vn/liturgy/mass-readings?date=${encodeURIComponent(key)}&mass=primary`
+function vietnameseReadingsURL(key: string) {
+  return getICatholicReadingsURL(key)
 }
 
 function usccbReadingsURL(key: string) {
@@ -206,7 +207,7 @@ export function MinistryCalendar({ events, calendarHymnSets, liturgicalDays, min
                   {readings.length ? <ol className="mt-3 divide-y divide-border rounded-2xl border border-border bg-background px-5">{readings.map((reading) => <li className="grid gap-1 py-3.5 sm:grid-cols-[7rem_minmax(0,1fr)]" key={reading.label}><span className="text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{reading.label}</span><span className="font-serif font-semibold text-foreground">{reading.citations!.map((item) => item.citation).join(' · ')}</span></li>)}</ol> : <p className="mt-3 text-sm leading-6 text-muted-foreground">Các trích dẫn sẽ được hiển thị tại đây khi đã được chuẩn bị.</p>}
                 </section>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10" href={kpvReadingsURL(selectedKey)} rel="noreferrer" target="_blank"><BookOpen aria-hidden="true" className="h-4 w-4" /> Bài đọc tiếng Việt <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a>
+                  <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10" href={vietnameseReadingsURL(selectedKey)} rel="noreferrer" target="_blank"><BookOpen aria-hidden="true" className="h-4 w-4" /> Bài đọc tiếng Việt <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a>
                   <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10" href={usccbReadingsURL(selectedKey)} rel="noreferrer" target="_blank"><BookOpen aria-hidden="true" className="h-4 w-4" /> English Readings <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" /></a>
                   {selectedHymnSet?.songbookPDFURL ? <a className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary" href={selectedHymnSet.songbookPDFURL} rel="noreferrer" target="_blank"><FileText aria-hidden="true" className="h-4 w-4" /> Songbook PDF</a> : null}
                 </div>

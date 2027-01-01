@@ -307,7 +307,7 @@ describe('liturgical cycle generator', () => {
         draft: false,
         data: expect.objectContaining({
           _status: 'published',
-          readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${missingDate}&mass=primary`,
+          readingsURL: `https://i-catholic.org/lich-phung-vu/${missingDate}`,
         }),
       }),
     )

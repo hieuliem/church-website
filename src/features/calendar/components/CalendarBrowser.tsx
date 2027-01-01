@@ -17,6 +17,7 @@ import {
 import { EditorialEyebrow, EditorialHeading } from '@/design-system'
 import type { LiturgicalDay, ParishEvent } from '@/payload-types'
 import { HymnSongList } from '@/features/calendar/components/HymnSongList'
+import { getICatholicReadingsURL } from '@/features/calendar/lib/iCatholicReadings'
 import type { CalendarDateGroup } from '@/features/calendar/types'
 
 const colorThemes: Record<LiturgicalDay['color'], { dot: string; border: string; wash: string }> = {
@@ -66,8 +67,8 @@ function getUSCCBReadingsURL(key: string) {
     : 'https://bible.usccb.org/readings/calendar'
 }
 
-function getKPVReadingsURL(key: string) {
-  return `https://kpv.vn/liturgy/mass-readings?date=${encodeURIComponent(key)}&mass=primary`
+function getVietnameseReadingsURL(key: string) {
+  return getICatholicReadingsURL(key)
 }
 
 function CalendarCard({
@@ -133,7 +134,7 @@ function CalendarCard({
                 {readings.length ? <ol className="mt-3 divide-y divide-border rounded-2xl border border-border bg-background px-5">{readings.map((reading) => <li className="grid gap-1 py-3.5 sm:grid-cols-[7rem_minmax(0,1fr)]" key={reading.label}><span className="text-xs font-bold uppercase tracking-[0.1em] text-primary/70">{reading.label}</span><span className="font-serif font-semibold text-foreground">{reading.citations!.map((item) => item.citation).join(' · ')}</span></li>)}</ol> : <p className="mt-3 text-sm leading-6 text-muted-foreground">Các trích dẫn sẽ được hiển thị tại đây khi đã được chuẩn bị.</p>}
               </section>
               <div className="mt-6 flex flex-wrap gap-2">
-                <a href={getKPVReadingsURL(selectedKey)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">
+                <a href={getVietnameseReadingsURL(selectedKey)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">
                   <BookOpen aria-hidden="true" className="h-4 w-4" /> Bài đọc tiếng Việt <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
                 <a href={getUSCCBReadingsURL(selectedKey)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10">

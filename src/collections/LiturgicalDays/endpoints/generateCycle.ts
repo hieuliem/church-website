@@ -28,6 +28,7 @@ import {
   type LiturgicalFoundationPlan,
   type CustomMassInput,
 } from '@/features/calendar/lib/liturgicalCycleGenerator'
+import { getICatholicReadingsURL } from '@/features/calendar/lib/iCatholicReadings'
 import { getSongMomentId } from '@/features/calendar/lib/songMoment'
 import { PUBLIC_CONTENT_TAG } from '@/utilities/publicContentCache'
 
@@ -375,7 +376,7 @@ export const generateLiturgicalCycleEndpoint: Endpoint = {
               sundayCycle: getPayloadSundayCycle(targetDay),
               weekdayCycle: getPayloadWeekdayCycle(targetDay),
               liturgicalCalendarKey: item.calendarKey,
-              readingsURL: `https://kpv.vn/liturgy/mass-readings?date=${item.targetDate}&mass=primary`,
+              readingsURL: getICatholicReadingsURL(item.targetDate),
               suggestedSongsURL: null,
               parishSongSetPDFURL: null,
               parishSongSet: [],

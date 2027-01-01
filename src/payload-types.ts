@@ -1260,7 +1260,7 @@ export interface ReadingReference {
         id?: string | null;
       }[]
     | null;
-  sourceName: 'kpv' | 'ktcgkpv' | 'mtghn';
+  sourceName: 'i-catholic' | 'kpv' | 'ktcgkpv' | 'mtghn';
   sourceURL: string;
   alternateSourceURL?: string | null;
   capturedAt: string;

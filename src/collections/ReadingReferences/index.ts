@@ -79,6 +79,7 @@ export const ReadingReferences: CollectionConfig<'reading-references'> = {
       type: 'select',
       required: true,
       options: [
+        { label: 'i-Catholic (TGP Sài Gòn)', value: 'i-catholic' },
         { label: 'KPV', value: 'kpv' },
         { label: 'KTCGKPV', value: 'ktcgkpv' },
         { label: 'Mến Thánh Giá Hà Nội', value: 'mtghn' },

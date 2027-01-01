@@ -48,6 +48,7 @@ import * as migration_20261225_210000_homepage_vatican_news_featured_schedule fr
 import * as migration_20261228_170000_restore_kpv_overwritten_liturgical_days from './20261228_170000_restore_kpv_overwritten_liturgical_days'
 import * as migration_20261228_180000_hymn_mp3_upload from './20261228_180000_hymn_mp3_upload'
 import * as migration_20261228_183000_hymn_alias from './20261228_183000_hymn_alias'
+import * as migration_20270101_140000_reading_reference_icatholic_source from './20270101_140000_reading_reference_icatholic_source'
 
 export const migrations = [
   {
@@ -299,5 +300,10 @@ export const migrations = [
     up: migration_20261228_183000_hymn_alias.up,
     down: migration_20261228_183000_hymn_alias.down,
     name: '20261228_183000_hymn_alias',
+  },
+  {
+    up: migration_20270101_140000_reading_reference_icatholic_source.up,
+    down: migration_20270101_140000_reading_reference_icatholic_source.down,
+    name: '20270101_140000_reading_reference_icatholic_source',
   },
 ]
