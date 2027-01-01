@@ -82,6 +82,38 @@ services:
     depends_on:
       - app
 
+  kpv-sync-cron:
+    image: node:22.17.0-alpine
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET}
+    labels:
+      com.church-website.monitor: "true"
+      com.church-website.monitor-name: KPV Sync Cron
+    depends_on:
+      app:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        cat <<'EOF' > /tmp/sync-kpv.mjs
+        const secret = process.env.CRON_SECRET
+        if (!secret) {
+          console.error('[kpv-sync-cron] CRON_SECRET is not set.')
+          process.exit(1)
+        }
+        const response = await fetch('http://app:3000/next/cron/sync-kpv-readings', {
+          headers: { Authorization: `Bearer $${secret}` },
+          signal: AbortSignal.timeout(55_000),
+        })
+        const body = await response.text()
+        console.log(`[kpv-sync-cron] $${new Date().toISOString()} HTTP $${response.status}: $${body}`)
+        if (!response.ok) process.exit(1)
+        EOF
+        printf '0 9 * * 1 /usr/local/bin/node /tmp/sync-kpv.mjs >> /proc/1/fd/1 2>> /proc/1/fd/2\n' > /etc/crontabs/root
+        exec crond -f -l 8
+
   docker-socket-proxy:
     image: tecnativa/docker-socket-proxy:0.3.0
     restart: unless-stopped
