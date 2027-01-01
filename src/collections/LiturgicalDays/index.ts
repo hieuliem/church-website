@@ -12,6 +12,7 @@ import {
   revalidateLiturgicalDayDelete,
 } from './hooks/revalidateLiturgicalDay'
 import { generateLiturgicalCycleEndpoint } from './endpoints/generateCycle'
+import { syncICatholicReadingsEndpoint } from './endpoints/syncICatholicReadings'
 import { syncKPVReadingsEndpoint } from './endpoints/syncKPVReadings'
 
 export function formatLiturgicalDayTitleWithCycle({
@@ -269,7 +270,11 @@ export const LiturgicalDays: CollectionConfig<'liturgical-days'> = {
     },
   ],
 
-  endpoints: [generateLiturgicalCycleEndpoint, syncKPVReadingsEndpoint],
+  endpoints: [
+    generateLiturgicalCycleEndpoint,
+    syncICatholicReadingsEndpoint,
+    syncKPVReadingsEndpoint,
+  ],
 
   hooks: {
     beforeValidate: [
