@@ -30,7 +30,7 @@ export function HymnSongList({ songs }: HymnSongListProps) {
     pathname && (pathname === '/' || pathname.startsWith('/ministries/')) ? pathname : null
 
   return (
-    <div className="mt-4 rounded-2xl border border-primary/10 bg-primary/[0.035] p-5">
+    <div className="mt-4 min-w-0 rounded-2xl border border-primary/10 bg-primary/[0.035] p-4 sm:p-5">
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary">
         <Music2 aria-hidden="true" className="h-4 w-4" /> Thánh ca đã chọn
       </p>
@@ -51,30 +51,30 @@ export function HymnSongList({ songs }: HymnSongListProps) {
 
           return (
             <li
-              className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)] items-center gap-x-3 py-2.5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-4"
+              className="grid grid-cols-1 gap-y-1 py-3 sm:grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] sm:items-center sm:gap-x-4 sm:gap-y-0 sm:py-2.5 xl:grid-cols-[minmax(0,10.5rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]"
               key={songKey}
             >
-              <span className="min-w-0 text-[11px] font-bold uppercase leading-tight tracking-[0.06em] text-primary/70 sm:text-xs">
+              <span className="min-w-0 break-words text-[11px] font-bold uppercase leading-tight tracking-[0.06em] text-primary/70 sm:text-xs">
                 {getSongMomentLabel(song.moment) ?? 'Thánh ca'}
               </span>
 
-              <span className="flex min-w-0 items-center gap-2.5 font-serif text-sm font-semibold leading-snug text-foreground sm:text-[15px]">
+              <span className="flex min-w-0 items-center justify-between gap-2.5 font-serif text-sm font-semibold leading-snug text-foreground sm:text-[15px]">
                 {hasPractice && practiceHref ? (
                   <Link
-                    className="min-w-0 truncate transition hover:text-primary hover:underline"
+                    className="min-w-0 break-words transition hover:text-primary hover:underline"
                     href={practiceHref}
                     title={hymnTitle}
                   >
                     {hymnTitle}
                   </Link>
                 ) : (
-                  <span className="min-w-0 truncate" title={hymnTitle}>
+                  <span className="min-w-0 break-words" title={hymnTitle}>
                     {hymnTitle}
                   </span>
                 )}
 
                 {hasPractice || pdf ? (
-                  <span className="ml-auto inline-flex shrink-0 items-center gap-2.5 font-sans">
+                  <span className="ml-auto inline-flex shrink-0 items-center gap-2 font-sans sm:gap-2.5">
                     {hasPractice && practiceHref ? (
                       <Link
                         aria-label={`Practice ${hymnTitle}`}
@@ -89,7 +89,7 @@ export function HymnSongList({ songs }: HymnSongListProps) {
                     {pdf ? (
                       <a
                         aria-label={`Open PDF for ${hymnTitle}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline sm:text-[13px]"
+                        className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-primary hover:underline sm:text-[13px]"
                         href={pdf.url}
                         rel="noreferrer"
                         target="_blank"
