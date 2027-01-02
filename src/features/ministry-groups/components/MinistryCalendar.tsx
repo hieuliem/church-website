@@ -197,7 +197,7 @@ export function MinistryCalendar({ events, calendarHymnSets, liturgicalDays, min
 
         {selectedEvents.length || selectedLiturgy ? (
           <div className="grid xl:grid-cols-[minmax(0,2fr)_minmax(250px,1fr)]">
-            <div className="p-6 sm:p-8">
+            <div className="min-w-0 p-6 sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Chuẩn bị Phụng vụ</p>
               {selectedLiturgy ? <>
                 <p className="mt-4 font-serif text-xl font-semibold text-foreground">{selectedLiturgy.titleVietnamese}</p>
@@ -215,7 +215,7 @@ export function MinistryCalendar({ events, calendarHymnSets, liturgicalDays, min
                 {selectedSongs.length ? <HymnSongList songs={selectedSongs} /> : null}
               </> : <p className="mt-4 text-sm leading-6 text-muted-foreground">No liturgical celebration has been published for this date.</p>}
             </div>
-            <div className="border-t border-border bg-muted/20 p-6 sm:p-8 xl:border-l xl:border-t-0">
+            <div className="min-w-0 border-t border-border bg-muted/20 p-6 sm:p-8 xl:border-l xl:border-t-0">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Sự kiện trong ngày</p>
               {selectedEvents.length ? <div className="mt-5 divide-y divide-border">{selectedEvents.map((event) => (
                 <div className="py-5 first:pt-0 last:pb-0" key={event.id}>
